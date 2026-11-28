@@ -1,0 +1,51 @@
+{
+  "kind": "historical-report",
+  "source": "HydroPulse M1B evaluation, sections 5 and 7",
+  "snapshots": [
+    {
+      "file": "gwl_2021_2025.csv",
+      "md5": "ca275a7216f9fe97540a31d311511f88"
+    },
+    {
+      "file": "gwl_2026_2030.csv",
+      "md5": "6e2e70cf6688fe2b41340b1e53908b23"
+    }
+  ],
+  "stations": [
+    {
+      "id": "st_9635c3144c9d",
+      "name": "Bachupally",
+      "coordinateStatus": "unverified",
+      "day": "2026-11-27",
+      "observed": "normal",
+      "forecast": "unavailable",
+      "observedEvidence": 100,
+      "forecastEvidence": null,
+      "missingDays": 0,
+      "severity": null,
+      "history": [
+        {
+          "day": "2026-11-13",
+          "depth": 75.833
+        },
+        {
+          "day": "2026-11-27",
+          "depth": 74.545
+        }
+      ],
+      "evaluation": {
+        "model": "mv_23359171571e9576a6eb2b20",
+        "outcome": "failed",
+        "reason": "Did not beat persistence by the required margin (ratio 0.984, gate 0.95)",
+        "ratio": 0.984,
+        "threshold": 0.95,
+        "modelMae": 0.488,
+        "baselineMae": 0.496,
+        "windows": 22,
+        "cutoffs": 44,
+        "calibration": 28,
+        "minimum": 30
+      }
+    }
+  ]
+}

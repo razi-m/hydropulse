@@ -62,3 +62,6 @@ body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
   .wellSection { grid-template-columns: minmax(80px, 1fr) minmax(0, 1.4fr); margin-inline: 0; gap: 12px; }
   .wellSection figcaption { padding: 0; }
 }
+
+.record code { overflow-wrap: anywhere; }
+.record details { margin-block: 1rem; }

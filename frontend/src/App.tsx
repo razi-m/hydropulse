@@ -1,11 +1,11 @@
 import { Navigation, EditorialPage, Home, Analytics, Workflow } from './components/AtlasPages';
 import './atlas.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Droplets, Maximize2, Minimize2, Search, Send, Waves, X } from 'lucide-react';
 import { FEATURED_WARD_NAMES, fetchHyderabadWeather, findWardByName, getColorForScore, getTierFromScore, getWardScoreForLayer, HYDERABAD_WARDS } from './data/hyderabadEngine';
 import { ForecastHorizon, MapLayerMode, RiskTierFilter, WardMetric, WeatherSnapshot } from './types/water';
-import { HyderabadMap } from './components/HyderabadMap';
-import { ModulesSection } from './components/ModulesSection';
+const HyderabadMap = lazy(() => import('./components/HyderabadMap').then(m => ({default:m.HyderabadMap})));
+const ModulesSection = lazy(() => import('./components/ModulesSection').then(m => ({default:m.ModulesSection})));
 
 function Logo() {
   return <span className="logo"><span className="logoicon"><Droplets size={17} strokeWidth={1.6} /></span><span>HYDRO-PULSE</span></span>;
@@ -20,6 +20,7 @@ export default function App() {
   const [showStations, setShowStations] = useState(true);
   const [showZones, setShowZones] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [scenarioOpen, setScenarioOpen] = useState(false);
   const [rain, setRain] = useState(50);
   const [mapExpanded, setMapExpanded] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -163,7 +164,7 @@ export default function App() {
                   </div>
                 </div>
                 <div className="wardShortcuts"><span>Quick select</span>{FEATURED_WARD_NAMES.map((name) => { const ward = findWardByName(name); return <button key={ward.id} className={selectedWard.id === ward.id ? 'selected' : ''} type="button" onClick={() => setSelectedWard(ward)}>{ward.name}</button>; })}</div>
-                <div className="largeMap"><button className="expandMapButton" type="button" aria-expanded={mapExpanded} aria-label={mapExpanded ? "Exit fullscreen" : "Fullscreen map"} onClick={() => setMapExpanded(!mapExpanded)}>{mapExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}{mapExpanded ? 'Exit map' : 'Expand map'}</button><HyderabadMap weather={weather} expanded={mapExpanded} active={path === "/map"} selectedWard={selectedWard} onSelectWard={setSelectedWard} layer={layer} horizon={horizon} tierFilter={tierFilter} showBorewells={showBorewells} showStations={showStations} showZones={showZones} /></div>
+                <div className="largeMap"><button className="expandMapButton" type="button" aria-expanded={mapExpanded} aria-label={mapExpanded ? "Exit fullscreen" : "Fullscreen map"} onClick={() => setMapExpanded(!mapExpanded)}>{mapExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}{mapExpanded ? 'Exit map' : 'Expand map'}</button><Suspense fallback={<p role="status">Loading map…</p>}><HyderabadMap weather={weather} expanded={mapExpanded} active={path === "/map"} selectedWard={selectedWard} onSelectWard={setSelectedWard} layer={layer} horizon={horizon} tierFilter={tierFilter} showBorewells={showBorewells} showStations={showStations} showZones={showZones} /></Suspense></div>
                 <fieldset className="atlasOverlays"><legend>Map overlays</legend><label><input type="checkbox" checked={showBorewells} onChange={(event) => setShowBorewells(event.target.checked)} />Demo borewells</label><label><input type="checkbox" checked={showStations} onChange={(event) => setShowStations(event.target.checked)} />Demo stations</label><label><input type="checkbox" checked={showZones} onChange={(event) => setShowZones(event.target.checked)} />Zone boundaries</label></fieldset>
                 {layer !== "rainfall" && <div className="mapOptions">
                   <div className="horizonControls" aria-label="Forecast horizon">{([{ id: 'current', label: 'Now' }, { id: '7d', label: '7 days' }, { id: '15d', label: '15 days' }, { id: '30d', label: '30 days' }] as { id: ForecastHorizon; label: string }[]).map((option) => <button type="button" key={option.id} className={horizon === option.id ? 'selected' : ''} onClick={() => setHorizon(option.id)}>{option.label}</button>)}</div>
@@ -186,7 +187,7 @@ export default function App() {
 
         </div>}
         {['/forecast','/report','/history'].includes(path) && <section className="atlasStory"><Analytics path={path} navigate={go}/>
-          {path === '/forecast' && <details className="scenarioDemo"><summary>Explore illustrative ward scenarios</summary><p>Development fixture · These curves use a rainfall slider and local formulas.</p><div className="forecastSection"><ModulesSection selectedWard={selectedWard} onSelectWard={setSelectedWard} weather={weather} rain={rain} setRain={setRain} compact/></div></details>}</section>}
+          {path === '/forecast' && <details className="scenarioDemo" onToggle={e => setScenarioOpen(e.currentTarget.open)}><summary>Explore illustrative ward scenarios</summary><p>Development fixture · These curves use a rainfall slider and local formulas.</p><div className="forecastSection">{scenarioOpen && <Suspense fallback={<p role="status">Loading scenario charts…</p>}><ModulesSection selectedWard={selectedWard} onSelectWard={setSelectedWard} weather={weather} rain={rain} setRain={setRain} compact/></Suspense>}</div></details>}</section>}
         {!['/','/about','/features','/workflow','/map','/impact','/forecast','/history','/report'].includes(path) && <section className="atlasStory"><h1>Page unavailable</h1><a href="/">Return to the atlas</a></section>}
       </main>
       <footer className="atlasFooter"><Logo/><span>Hyderabad, Telangana</span><a href="/map" onClick={e=>{e.preventDefault();go('/map')}}>Open the ward atlas →</a></footer>

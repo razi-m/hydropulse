@@ -34,6 +34,12 @@ try {
     });
   }
   let wetResponse = false;
+  let observingLive = false;
+  let archiveMode = 'serve';
+  let resumeArchive;
+  const archivePath = /\/assets\/retrospective-[^/]+\.json$/;
+  const hosts = new Map();
+  const failures = new Set();
   const faults=[];
   const responses=[];
   ws.onmessage=({data})=>{
@@ -41,8 +47,22 @@ try {
     if (id) {const task=pending.get(id); if(task){pending.delete(id); error ? task.reject(Error(error.message)) : task.resolve(result);} return;}
     if(method==='Runtime.exceptionThrown') faults.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
     if(method==='Runtime.consoleAPICalled' && p.type==='error') faults.push(p.args.map(v=>v.value??v.description).join(' '));
+    if (observingLive && method === 'Network.requestWillBeSent') {
+      hosts.set(p.requestId, new URL(p.request.url).hostname);
+    }
+    if (observingLive && method === 'Network.loadingFailed') {
+      failures.add([hosts.get(p.requestId), p.errorText, p.blockedReason, p.corsErrorStatus?.corsError].filter(Boolean).join(' '));
+    }
     if(method==='Network.responseReceived') responses.push([p.response.url,p.response.status]);
     if(method==='Fetch.requestPaused'){
+      if (archivePath.test(new URL(p.request.url).pathname)) {
+        const requestId = p.requestId;
+        if (archiveMode === 'hold') resumeArchive = () => call('Fetch.continueRequest',{requestId});
+        else if (archiveMode === 'offline') void call('Fetch.failRequest',{requestId,errorReason:'InternetDisconnected'});
+        else if (archiveMode === 'invalid') void call('Fetch.fulfillRequest',{requestId,responseCode:200,body:Buffer.from('{}').toString('base64')});
+        else void call('Fetch.continueRequest',{requestId});
+        return;
+      }
       if(!wetResponse || !p.request.url.includes('api.open-meteo.com')) {
         void call('Fetch.failRequest',{requestId:p.requestId,errorReason:'InternetDisconnected'}); return;
       }
@@ -66,7 +86,7 @@ try {
   const click = selector => dom('document.querySelector('+JSON.stringify(selector)+').click()');
   const nav = route => call('Page.navigate',{url:origin+route});
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
-  await call('Fetch.enable',{patterns:[{urlPattern:'https://*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'https://*'},{urlPattern:'*/assets/retrospective-*.json'}]});
   for(const width of [1440,768,360]){
     const height=width===360?800:900;
     await call('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:width===360});
@@ -115,13 +135,50 @@ try {
   assert(responses.some(([url,code])=>url.endsWith('/data/hyderabad-wards.geojson') && code===200));
   assert.deepEqual(faults,[]);
   console.log('Fullscreen, overlays, legend, history navigation, fixture chart, missing rainfall and injected grid samples passed. No application exceptions or console errors.');
+  await call('Network.setCacheDisabled', {cacheDisabled:true});
+  archiveMode='hold';
+  await nav('/history');
+  await check('document.body.innerText.includes("Loading historical station report")');
+  for (let i=0; i<100 && !resumeArchive; i++) await pause(20);
+  assert(resumeArchive);
+  await resumeArchive();
+  await check('document.body.innerText.includes("75.833")');
+  archiveMode='offline';
+  await nav('/history');
+  await check('document.body.innerText.includes("Offline copy of historical report")');
+  await click('.record details summary');
+  await dom('document.querySelector(".record input").focus()');
+  await call('Input.insertText',{text:'unknown'});
+  await check('document.body.innerText.includes("No matching stations")');
+  await dom('document.querySelector(".record input").select()');
+  await call('Input.insertText',{text:'bachu'});
+  await check('document.querySelector(".record ol button")');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',windowsVirtualKeyCode:9});
+  await check('document.activeElement === document.querySelector(".record input[type=checkbox]")');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',windowsVirtualKeyCode:9});
+  await check('document.activeElement === document.querySelector(".record ol button")');
+  await click('.record input[type=checkbox]');
+  await check('document.body.innerText.includes("No verified stations match this search.")');
+  archiveMode='invalid';
+  await nav('/forecast');
+  await check('document.querySelector("[role=alert] button")');
+  archiveMode='serve';
+  await click('[role=alert] button');
+  await check('document.body.innerText.includes("Outlook unavailable")');
+  assert.deepEqual(faults,[]);
+  console.log('Report loading, invalid payload, retry, offline cache and keyboard search passed.');
   if (process.argv.includes('--live')) {
     await call('Fetch.disable');
+    await call('Network.setCacheDisabled', {cacheDisabled:true});
+    observingLive = true;
     await nav('/map');
     await check('document.querySelectorAll(".leaflet-overlay-pane path").length > 140');
     await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b => b.textContent === "Rainfall").click()');
     for (let i = 0; i < 100 && !await dom('document.querySelector(".rainPeriod select") !== null'); i++) await pause(100);
+    for (let i = 0; i < 150 && !await dom('[...document.querySelectorAll(".leaflet-tile")].some(t=>t.naturalWidth>0)'); i++) await pause(100);
     console.log('Live browser observations', await dom('({dates:document.querySelector(".rainPeriod select")?.length ?? 0, period:document.querySelector(".rainPeriod")?.innerText.slice(0,140),tiles:[...document.querySelectorAll(".leaflet-tile")].filter(t=>t.naturalWidth>0).length})'));
+    console.log('Live network errors', [...failures]);
+    console.log('Live provider HTTP statuses', [...new Set(responses.filter(([u])=>/open-meteo|openstreetmap/.test(u)).map(([u,code])=>new URL(u).hostname+' '+code))]);
     const liveShot = await call('Page.captureScreenshot',{format:'png'});
     await writeFile(path.join(results,'live-map.png'),Buffer.from(liveShot.data,'base64'));
   }

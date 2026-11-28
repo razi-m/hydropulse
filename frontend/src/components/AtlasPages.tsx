@@ -1,3 +1,4 @@
+import { StationRecords } from './StationRecords';
 import { useState } from 'react';
 import { ArrowUpRight, Droplets, Menu, X } from 'lucide-react';
 
@@ -57,7 +58,7 @@ export function EditorialPage({ path, navigate }: {path: keyof typeof copy; navi
   const [title, body, label, url] = copy[path];
   return <section className="atlasEditorial"><div><p className="kicker">Hyderabad groundwater atlas</p><h1>{title}</h1><p className="lead">{body}</p><Link path={url} navigate={navigate} className="atlasAction">{label}<ArrowUpRight/></Link></div>
     {path === '/features' ? <div className="indexList">{[['/history','Station history','Two dated depths from the local evaluation'],['/report','Model report card','Measured error and release decision'],['/forecast','Ward scenarios','Illustrative rainfall and depth scenarios']].map(([url,label,note])=><Link key={url} path={url} navigate={navigate}><strong>{label}</strong><span>{note}</span><ArrowUpRight/></Link>)}</div> :
-    path === '/impact' ? <figure className="evaluationFigure"><figcaption>Bachupally evaluation error</figcaption><dl>{[['Persistence',0.496],['XGBoost',0.488]].map(([name,value])=><div key={name} style={{gridColumn:'1/-1'}}><dt>{name}</dt><dd><meter min={0} max={0.6} value={Number(value)}/> {value} m</dd></div>)}</dl><small>Mean absolute error · 44 weekly cutoffs · M1B evaluation</small></figure> :
+    path === '/impact' ? <StationRecords path={path}/> :
     <figure className="wellSection"><svg viewBox="0 0 190 260" role="img" aria-label="Schematic of depth measured downward from ground level to the water surface"><path d="M8 32h174M8 188h174" fill="none" stroke="#506b5d" strokeDasharray="4 4"/><path d="M64 32v194h54V32" fill="#e4e8dd" stroke="#52685c" strokeWidth="3"/><path d="M66 188h50v36H66z" fill="#739e90"/><path d="M146 35v150m-5-8 5 8 5-8" fill="none" stroke="#3b5d4e" strokeWidth="2"/></svg><figcaption>Depth below ground is measured down from the surface. A rising water level produces a smaller depth reading.</figcaption></figure>}
   </section>;
 }
@@ -68,10 +69,7 @@ export function Home({navigate}: {navigate: Navigate}) {
 }
 
 export function Analytics({path,navigate}: {path:string;navigate:Navigate}) {
-  return <><p className="kicker">Bachupally · Local evaluation · 27 Nov 2026</p><h1>{path === '/report' ? 'Model report card' : path === '/history' ? 'Station history' : 'Groundwater outlook'}</h1>
+  return <><p className="kicker">Station analytics</p><h1>{path === '/report' ? 'Model report card' : path === '/history' ? 'Station history' : 'Groundwater outlook'}</h1>
     <nav className="analyticsTabs" aria-label="Analytics pages">{[['/forecast','Outlook'],['/history','History'],['/report','Report card']].map(([url,label])=><Link key={url} path={url} navigate={navigate} className={url===path?'current':''}>{label}</Link>)}</nav>
-    {path==='/report' ? <article className="record"><h2>Forecast release gate failed</h2><p>The 14-day XGBoost model scored 0.488 m mean absolute error across 44 weekly cutoffs. Persistence scored 0.496 m. The error ratio of 0.984 exceeded the release threshold of 0.95.</p><p>22 non-overlapping windows qualified. Only 28 calibration errors were available for an interval, below the required 30.</p></article> :
-    path==='/history' ? <article className="record"><h2>Daily median depth</h2><table><caption>Two endpoints documented in the pilot evaluation</caption><thead><tr><th>Date</th><th>Metres below ground</th></tr></thead><tbody><tr><td>13 Nov 2026</td><td>75.833</td></tr><tr><td>27 Nov 2026</td><td>74.545</td></tr></tbody></table><p>The level rose 1.288 m across the 14-day window. The complete historical feed awaits publication.</p></article> :
-    <article className="record"><h2>No unusual measured decline</h2><p>Observed evidence quality was 100/100 at issue, with zero missing days in the preceding 28. A plateau of unknown cause limits interpretation.</p><h3>Outlook unavailable</h3><p>The model missed its release threshold. No day-14 prediction or forecast interval was issued.</p></article>}
-    <small className="recordSource">Source · HydroPulse M1B evaluation, local retrospective report. Station coordinates await verification.</small></>;
+    <StationRecords path={path}/></>;
 }

@@ -1,8 +1,10 @@
 import {parsePublication,type OfflinePublication} from '../data/offlinePublication';
-import { createContext,useContext,useEffect,useState } from 'react';
+import { createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { DepthHistory } from './DepthHistory';
+import { StationDiscovery,type DiscoveryStation } from './StationDiscovery';
+import { BorewellCheck } from './BorewellCheck';
 
-interface Station {
+interface Station extends DiscoveryStation {
   station_id: string;
   display_name: string;
   coord_status: string;
@@ -18,6 +20,9 @@ interface Station {
   outlook_active: boolean;
   observed_evidence: number | null;
   forecast_evidence: number | null;
+  publication_id: string | number | null;
+  is_rolled_back: boolean;
+  has_newer_readings: boolean;
 }
 interface Day { day: string; median_depth_m: number; n_readings: number; n_flagged: number }
 type Result<T> = {loading:true} | {loading:false; data:T[]} | {loading:false; error:true};
@@ -29,7 +34,7 @@ const hasSnapshot = import.meta.env.VITE_HAS_OFFLINE_PUBLICATION === 'true';
 export const publicReadsConfigured = onlineConfigured || hasSnapshot;
 const Source = createContext<{snapshot:OfflinePublication|null; fallback?:()=>void}>({snapshot:null});
 
-function useRows<T>(resource: string, params: string, validate: (value: unknown) => value is T) {
+function useRows<T>(resource: keyof OfflinePublication['collections'], params: string, validate: (value: unknown) => value is T) {
   const {snapshot,fallback} = useContext(Source);
   const [result,setResult] = useState<Result<T>>({loading:true});
   const [attempt,setAttempt] = useState(0);
@@ -39,17 +44,21 @@ function useRows<T>(resource: string, params: string, validate: (value: unknown)
     async function read() {
       if (snapshot) {
         const filter = new URLSearchParams(params).get('station_id')?.slice(3);
-        const collection = snapshot.collections[resource as keyof typeof snapshot.collections];
+        const collection = snapshot.collections[resource];
         const rows = collection.filter(row=>!filter || row.station_id===filter);
         if (resource==='daily_levels') rows.sort((a,b)=>String(b.day).localeCompare(String(a.day)));
+        const limit = Number(new URLSearchParams(params).get('limit')) || rows.length;
         const validated = (rows as unknown[]).filter(validate);
         if (validated.length !== rows.length) throw Error('Invalid offline records');
-        setResult({loading:false,data:validated});
+        setResult({loading:false,data:validated.slice(0,limit)});
         return;
       }
       const url = new URL('/rest/v1/'+resource,host);
       url.search = params;
-      const response = await fetch(url, {signal:controller.signal,headers:{apikey:key}});
+      const response = await fetch(url, {
+        signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]),
+        headers:{apikey:key},
+      });
       if (!response.ok) throw new Error('Public read failed');
       const rows: unknown = await response.json();
       if (!Array.isArray(rows) || !rows.every(validate)) throw new Error('Unexpected record');
@@ -63,7 +72,10 @@ function useRows<T>(resource: string, params: string, validate: (value: unknown)
 const object = (value:unknown): value is Record<string,unknown> => typeof value === 'object' && value !== null;
 function station(value:unknown): value is Station {
   if (!object(value)) return false;
-  return typeof value.station_id === 'string' && /^st_[a-f0-9]{12}$/.test(value.station_id) &&
+  return (value.publication_id === null || typeof value.publication_id === 'string' ||
+      (typeof value.publication_id === 'number' && Number.isSafeInteger(value.publication_id))) &&
+    typeof value.is_rolled_back === 'boolean' && typeof value.has_newer_readings === 'boolean' &&
+    typeof value.station_id === 'string' && /^st_[a-f0-9]{12}$/.test(value.station_id) &&
     typeof value.display_name === 'string' && typeof value.coord_status === 'string' &&
     typeof value.effective_status === 'string' && (value.status === null || typeof value.status === 'string') &&
     (typeof value.outlook_available === 'boolean' || value.outlook_available === null) && typeof value.outlook_active === 'boolean' &&
@@ -90,7 +102,13 @@ function Days({id}: {id:string}) {
       <caption>Latest 400 recorded days, newest first</caption><thead><tr>{['IST date','Depth (m)','Valid','Flagged'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
       <tbody>{result.data.map(d=><tr key={d.day}><td>{d.day}</td><td>{d.median_depth_m.toFixed(3)}</td><td>{d.n_readings}</td><td>{d.n_flagged}</td></tr>)}</tbody></table></details></>;
 }
-const columns = 'station_id,display_name,coord_status,effective_status,status,station_stale,input_stale,published_at,measured_at,last_measured_at,observed_evidence,forecast_evidence,outlook_unavailable_reason,outlook_available,outlook_active';
+const columns = [
+  'station_id','display_name','coord_status','effective_status','status','station_stale','input_stale',
+  'published_at','publication_id','measured_at','last_measured_at','observed_evidence','forecast_evidence',
+  'outlook_unavailable_reason','outlook_available','outlook_active','is_rolled_back','has_newer_readings',
+  'district','severity_band','trigger','observed_state','forecast_state','latest_depth_m','l0_stress',
+  'evidence_band','action_text'
+].join(',');
 const labels: Record<string,string> = {watch:'Watch',insufficient_data:'Insufficient data',no_unusual_decline:'No unusual decline'};
 function timestamp(value:string | null) {
   return value ? new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}).format(new Date(value))+' IST' : 'Unavailable';
@@ -110,26 +128,76 @@ function Cards({id}: {id:string}) {
     <p>{e.outcome_reason}</p><p>Scored cutoffs · {e.n_cutoffs_eval ?? 'Unavailable'}. Model MAE · {e.mae_xgb_m===null?'Unavailable':e.mae_xgb_m+' m'}.
     Persistence MAE · {e.mae_persistence_m===null?'Unavailable':e.mae_persistence_m+' m'}.</p></section>)}</>;
 }
+interface SnapshotRef {
+  resource_id: string;
+  md5: string;
+  fetched_at: string | null;
+  latest_measured_at: string | null;
+}
+function snapshotRef(value:unknown): value is SnapshotRef {
+  return object(value) && typeof value.resource_id === 'string' &&
+    typeof value.md5 === 'string' && /^[a-f0-9]{32}$/.test(value.md5) &&
+    [value.fetched_at,value.latest_measured_at].every(v=>v===null || (typeof v==='string' && Number.isFinite(Date.parse(v))));
+}
+interface RefreshRecord {
+  resource_id: string;
+  last_attempt_at: string | null;
+  last_success_at: string | null;
+}
+function refreshRecord(value:unknown): value is RefreshRecord {
+  return object(value) && typeof value.resource_id==='string' &&
+    [value.last_attempt_at,value.last_success_at].every(v=>v===null || (typeof v==='string' && Number.isFinite(Date.parse(v))));
+}
+function Provenance() {
+  const snapshots = useRows('v_public_snapshots','select=resource_id,md5,fetched_at,latest_measured_at&order=fetched_at.desc&limit=20',snapshotRef);
+  const refresh = useRows('public_refresh_status','select=resource_id,last_attempt_at,last_success_at&order=resource_id&limit=20',refreshRecord);
+  const {snapshot} = useContext(Source);
+  return <section aria-label="Source provenance">
+    {snapshots.result.loading ? <p role="status">Loading source snapshots…</p> : 'error' in snapshots.result ?
+      <p>Source snapshots unavailable. <button type="button" onClick={snapshots.retry}>Retry source snapshots</button></p> :
+      snapshots.result.data.length ? <><p>{snapshot ? 'Sources included in this historical snapshot' : 'Most recent sources linked to public publications'}</p>
+        <ul>{snapshots.result.data.map(source=><li key={source.resource_id+'-'+source.md5}>{source.resource_id} · MD5 {source.md5}
+          <br/>Fetched {timestamp(source.fetched_at)} · Last measurement {timestamp(source.latest_measured_at)}</li>)}</ul></> :
+      <p>No public source snapshots.</p>}
+    {refresh.result.loading ? <p role="status">Loading refresh status…</p> : 'error' in refresh.result ?
+      <p>Refresh status unavailable. <button type="button" onClick={refresh.retry}>Retry refresh status</button></p> :
+      refresh.result.data.length ? <ul>{refresh.result.data.map(source=><li key={source.resource_id}>{source.resource_id}
+        <br/>Last attempt {timestamp(source.last_attempt_at)} · Last success {timestamp(source.last_success_at)}</li>)}</ul> :
+      <p>No public refresh records.</p>}
+  </section>;
+}
 function StationBrowser({path}: {path:string}) {
   const {result,retry} = useRows('v_current_status','select='+columns+'&order=display_name,station_id',station);
   const {snapshot} = useContext(Source);
   const [selected,setSelected] = useState('');
+  const [showSources,setShowSources] = useState(false);
   if (result.loading) return <p role="status">Loading published stations…</p>;
   if ('error' in result) return <p role="alert">Published stations unavailable. <button onClick={retry}>Retry</button></p>;
-  if (!result.data.length) return <p>No published station records.</p>;
-  const row = result.data.find(s=>s.station_id===selected) ?? result.data[0];
+  const publishedStations = result.data.filter(s=>s.publication_id !== null && s.published_at !== null);
+  if (!publishedStations.length) {
+    return <article className="record publishedHistory"><h2>Groundwater publication</h2>
+      <p role="status">No groundwater publication is available yet. The historical evaluation below can still be viewed.</p>
+      <button type="button" onClick={retry}>Check for publication</button></article>;
+  }
+  const row = publishedStations.find(s=>s.station_id===selected) ?? publishedStations[0];
   return <article className="record publishedHistory"><h2>{path==='/report'?'Published model evaluations':path==='/forecast'?'Published station assessment':'Published measurements'}</h2>
     {snapshot && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}. Sources: {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}.</p>}
-    <label>Monitoring station <select value={row.station_id} onChange={e=>setSelected(e.target.value)}>
-      {result.data.map(s=><option key={s.station_id} value={s.station_id}>{s.display_name} · {s.station_id}</option>)}</select></label>
+    <StationDiscovery stations={publishedStations} selectedId={row.station_id} onSelect={setSelected}/>
     <p>Coordinate status · {row.coord_status}. {snapshot ? "Status using historical inputs today" : "Current status"} · {labels[row.effective_status] ?? 'Unavailable'}.</p>
     {row.status==='watch' && <p>This measured Watch is provisional pending individual station quality review.</p>}
     <p>Issued status · {labels[row.status ?? ''] ?? 'Unavailable'}. Published {timestamp(row.published_at)}.</p>
+    {row.is_rolled_back && <p role="status">This publication was restored to an earlier version.</p>}
+    {row.has_newer_readings && <p>Newer station readings are available than those used for this warning.</p>}
     <p>Last station measurement · {timestamp(row.last_measured_at)}{row.station_stale && ' · stale or missing'}.<br/>
       Warning input · {timestamp(row.measured_at)}{row.input_stale && ' · stale or missing'}.</p>
     {path==='/history' ? <Days key={row.station_id} id={row.station_id}/> : path==='/report' ?
       <Cards key={row.station_id} id={row.station_id}/> : <><p>Evidence at issue · observed {row.observed_evidence ?? 'Unavailable'}, forecast {row.forecast_evidence ?? 'Unavailable'} (scale 0–100).</p>
-        <p>{row.outlook_available ? (row.outlook_active ? 'Active outlook' : 'Outlook expired') : 'Outlook unavailable · '+(row.outlook_unavailable_reason ?? 'No operational outlook published.')}</p></>}</article>;
+        <p>{row.outlook_available ? (row.outlook_active ? 'Active outlook' : 'Outlook expired') : 'Outlook unavailable · '+(row.outlook_unavailable_reason ?? 'No operational outlook published.')}</p></>}
+    <details onToggle={event=>setShowSources(event.currentTarget.open)}><summary>Data sources and refresh activity</summary>
+      {showSources && <Provenance/>}</details>
+    {path==='/forecast' && <details><summary>Borewell Check</summary>
+      <BorewellCheck stationName={row.display_name}/></details>}
+  </article>;
 }
 
 export function PublishedHistory({path}: {path:string}) {
@@ -137,11 +205,12 @@ export function PublishedHistory({path}: {path:string}) {
   const [snapshot,setSnapshot] = useState<OfflinePublication|null>(null);
   const [failed,setFailed] = useState(false);
   const [attempt,setAttempt] = useState(0);
+  const switchToOffline = useCallback(()=>setOffline(true),[]);
   useEffect(()=>{
     if (!offline) return;
     const controller = new AbortController();
     setFailed(false);
-    fetch('/demo/snapshot.json',{signal:controller.signal}).then(async response=>{
+    fetch('/demo/snapshot.json',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])}).then(async response=>{
       if (!response.ok) throw Error('Historical snapshot unavailable');
       const data=parsePublication(await response.json());
       if (!controller.signal.aborted) setSnapshot(data);
@@ -151,7 +220,7 @@ export function PublishedHistory({path}: {path:string}) {
   if (offline && !snapshot) return failed ? <p role="alert">Historical snapshot unavailable. <button onClick={()=>setAttempt(a=>a+1)}>Retry</button></p> :
     <p role="status">Loading historical publication…</p>;
   return <Source.Provider value={{snapshot,fallback: !offline && hasSnapshot ? switchToOffline : undefined}}>
+    {snapshot && onlineConfigured && <button type="button" onClick={()=>{setSnapshot(null);setOffline(false);}}>Reconnect to live data</button>}
     <StationBrowser key={offline?'offline':'online'} path={path}/>
   </Source.Provider>;
-  function switchToOffline() { setOffline(true); }
 }

@@ -1,4 +1,5 @@
 import { PublishedHistory, publicReadsConfigured } from './PublishedHistory';
+import { BorewellCheck } from './BorewellCheck';
 import { StationRecords } from './StationRecords';
 import { useState } from 'react';
 import { ArrowUpRight, Droplets, Menu, X } from 'lucide-react';
@@ -61,6 +62,15 @@ export function EditorialPage({ path, navigate }: {path: keyof typeof copy; navi
     {path === '/features' ? <div className="indexList">{[['/history','Station history','Two dated depths from the local evaluation'],['/report','Model report card','Measured error and release decision'],['/forecast','Ward scenarios','Illustrative rainfall and depth scenarios']].map(([url,label,note])=><Link key={url} path={url} navigate={navigate}><strong>{label}</strong><span>{note}</span><ArrowUpRight/></Link>)}</div> :
     path === '/impact' ? <StationRecords path={path}/> :
     <figure className="wellSection"><svg viewBox="0 0 190 260" role="img" aria-label="Schematic of depth measured downward from ground level to the water surface"><path d="M8 32h174M8 188h174" fill="none" stroke="#506b5d" strokeDasharray="4 4"/><path d="M64 32v194h54V32" fill="#e4e8dd" stroke="#52685c" strokeWidth="3"/><path d="M66 188h50v36H66z" fill="#739e90"/><path d="M146 35v150m-5-8 5 8 5-8" fill="none" stroke="#3b5d4e" strokeWidth="2"/></svg><figcaption>Depth below ground is measured down from the surface. A rising water level produces a smaller depth reading.</figcaption></figure>}
+
+    {path === '/features' && <div className="record borewellFoundation">
+      <details><summary>Borewell Check</summary><BorewellCheck/></details>
+      <details><summary>Action Planner and exploitation assessments</summary>
+        <p>Area-specific recommendations are unavailable until the cited action catalog is published.</p>
+        <p>Background sources include the <a href="https://cgwb.gov.in/cgwbpnm/publication-detail/362">CGWB recharge manual</a> and <a href="https://mausam.imd.gov.in/hyderabad/mcdata/tsrfnormals.pdf">IMD district rainfall normals</a>.</p>
+        <p>Official groundwater exploitation categories and assessment years will appear when verified boundaries and source data are available.</p>
+      </details>
+    </div>}
   </section>;
 }
 

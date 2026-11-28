@@ -36,7 +36,11 @@ def verify_browser(binary, pg_port, query, folder, pg_bin):
         'snapshots',(SELECT jsonb_agg(to_jsonb(v)) FROM v_public_snapshots v),'refresh_status','[]'::jsonb);
     """)
     snapshot = folder/"offline-example.json"
-    snapshot.write_text(example,encoding="utf-8")
+    supplied = os.environ.get("HYDROPULSE_PRODUCER_SNAPSHOT")
+    if supplied:
+        snapshot = Path(supplied).resolve(strict=True)
+    else:
+        snapshot.write_text(example,encoding="utf-8")
     with (folder/"postgrest.log").open("w") as log:
         service = subprocess.Popen([str(binary)], env=env,stdout=log,stderr=log)
         try:

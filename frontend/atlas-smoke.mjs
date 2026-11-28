@@ -16,12 +16,18 @@ const profile = path.join(results, 'profile');
 await mkdir(profile);
 const databasePort = process.env.HYDROPULSE_TEST_REST_PORT;
 if (databasePort && !/^\d{1,5}$/.test(databasePort)) throw Error('Invalid local test port');
+let simulateEmptyPublication = false;
 const server = databasePort ? await createServer({
   configFile:false,envDir:false,define:{
     'import.meta.env.VITE_HAS_OFFLINE_PUBLICATION':JSON.stringify('true'),
     'import.meta.env.VITE_SUPABASE_URL':'window.location.origin',
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':JSON.stringify('disposable-test')
   },plugins:[{name:'disposable-snapshot',configureServer(vite) {
+    vite.middlewares.use('/rest/v1',(_req,res,next)=>{
+      if (!simulateEmptyPublication) { next(); return; }
+      res.setHeader('Content-Type','application/json');
+      res.end('[]');
+    });
     vite.middlewares.use('/demo/snapshot.json',async (_req,res)=>{
       res.setHeader('Content-Type','application/json');
       res.end(await readFile(process.env.HYDROPULSE_TEST_SNAPSHOT));
@@ -104,6 +110,10 @@ try {
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Fetch.enable',{patterns:[{urlPattern:'https://*'},{urlPattern:'*/assets/retrospective-*.json'}]});
   if (databasePort) {
+    simulateEmptyPublication=true;
+    await nav('/history');
+    await check('document.body.innerText.includes("No groundwater publication is available yet") && document.body.innerText.includes("75.833")');
+    simulateEmptyPublication=false;
     await nav('/history');
     await check('document.querySelector(".publishedHistory select")?.options.length === 146');
     await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
@@ -115,9 +125,18 @@ try {
       await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
       await check('document.querySelector(".publishedHistory").innerText.includes('+JSON.stringify(expected)+')');
     }
+    await click('.stationDiscovery summary');
+    await dom('document.querySelector(".stationDiscovery input[type=search]").focus()');
+    await call('Input.insertText',{text:'Bachupally'});
+    await check('document.querySelector(".stationRanked li button")?.textContent==="Bachupally"');
+    await click('.stationRanked li input');
+    await check('document.querySelector(".stationComparison").innerText.includes("Bachupally")');
+    await click('.stationFilters input[type=checkbox]');
+    await check('document.querySelectorAll(".stationRanked li").length===0');
     await call('Network.setBlockedURLs',{urls:['*/rest/v1/*']});
     await nav('/history');
     await check('document.querySelector(".publishedHistory")?.innerText.includes("Historical example from")');
+    await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
     await check('document.querySelector(".publishedHistory tbody tr")?.textContent.includes("2026-11-2774.545")');
     assert.deepEqual(faults,[]);
     console.log('Historical offline-1 fallback passed with PostgREST unreachable.');
@@ -220,6 +239,20 @@ try {
     const liveShot = await call('Page.captureScreenshot',{format:'png'});
     await writeFile(path.join(results,'live-map.png'),Buffer.from(liveShot.data,'base64'));
   }
+  await nav('/features');
+  await check('document.querySelector(".borewellFoundation summary")');
+  await click('.borewellFoundation summary');
+  await click('.borewellCheck button[type=submit]');
+  await check('document.activeElement?.name==="pumpDepth" && document.activeElement.getAttribute("aria-invalid")==="true"');
+  await call('Input.insertText',{text:'30'});
+  await click('.borewellCheck button[type=submit]');
+  await check('document.body.innerText.includes("Borewell assessment unavailable")');
+  await nav('/features');
+  await check('document.querySelector(".borewellCheck input[name=pumpDepth]")?.value==="30"');
+  await click('.borewellFoundation summary');
+  await dom('[...document.querySelectorAll(".borewellCheck button")].find(b=>b.textContent==="Delete my borewell data").click()');
+  await check('localStorage.getItem("hydropulse:borewell-profile:v1")===null');
+  console.log('Borewell form validation, local save, reload and deletion passed.');
   console.log('Screenshots: '+results);
   }
 } finally {

@@ -71,3 +71,14 @@ body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
 .depthHistory text { fill: currentColor; font-size: 12px; }
 
 .publishedHistory select { max-width: 100%; }
+
+.stationDiscovery details, .borewellFoundation { margin-block: 1rem; }
+.stationFilters, .stationComparison { display: flex; flex-wrap: wrap; gap: 1rem; }
+.stationFilters label { max-width: 100%; }
+.stationRanked { max-height: 24rem; overflow: auto; padding-inline-start: 1.75rem; }
+.stationRanked li { padding-block: .45rem; }
+.stationRanked button, .stationRanked label { margin-inline-end: .55rem; }
+.stationRanked label { display: inline-block; margin-inline-start: .55rem; }
+.stationComparison > h3, .stationComparison > p { flex-basis: 100%; }
+.stationComparison article { min-width: min(100%, 15rem); flex: 1; }
+.stationComparison dd { margin-inline-start: 0; }

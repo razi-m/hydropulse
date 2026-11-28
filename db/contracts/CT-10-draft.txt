@@ -1,0 +1,159 @@
+CT-10 observation and ingestion proposal for producer and consumer agreement
+Status: proposed, local DB-01 preparation. Source: approved Schema revision 4, sections 1, 3, 4 and 5. Database objects require CT-10 agreement before DB-02.
+
+UTC timestamps; IST calendar dates. Depth is metres below ground, increasing downward. A gap is missing and is never zero. Source identity is immutable even when display coordinates are corrected. No verified location exists for the historical example.
+
+### 3.1 `stations`
+
+**Canonical identity (the one algorithm used everywhere):**
+
+```
+source_key = upper(trim(district))
+           + "|" + collapse_spaces(NFKC(repair_encoding(source_name))).trim()
+           + "|" + format(latitude,  "%.4f")
+           + "|" + format(longitude, "%.4f")
+station_id = "st_" + lower(hex(sha1(utf8(source_key))))[0:12]
+```
+
+`repair_encoding` decodes cp1252 bytes that were mis-read as UTF-8 (e.g. `CafÃ©`/`Caf�` → `Café`). The ID is derived from the **source** coordinates and never changes. Corrected positions go in the display fields, and additional source keys for the same physical station go in `station_aliases`.
+
+| Column | Type | Constraints / notes |
+| --- | --- | --- |
+| `id` | text | PK, `~ '^st_[0-9a-f]{12}$'` |
+| `source_key` | text | not null, unique |
+| `source_name` | text | not null (after encoding repair) |
+| `display_name` | text | not null |
+| `district`, `district_lgd_code` | text | district not null |
+| `source_latitude`, `source_longitude` | numeric(9,6) | not null |
+| `display_latitude`, `display_longitude` | numeric(9,6) | not null, default = source values; corrected only from a cited source |
+| `coord_status` | text | `in ('unverified','plausible','conflict','confirmed')` default `'unverified'`. `plausible` = in bounds and not shared, **not** independent confirmation; `confirmed` = ownership confirmed by a cited independent source (TRD §5.1). Mapped: `plausible`, `confirmed`. |
+| `coord_source` | text | required when display coordinates differ from source coordinates (`CHECK`) |
+| `coord_note` | text | e.g. "Shares source coordinates with Boiguda (Hyderabad) with a different series" |
+| `is_pilot` | boolean | not null default false |
+| `quality_note` | text | e.g. suspect sensor |
+| `first_measured_at`, `last_measured_at` | timestamptz | from `ok` readings; **null when the station has no valid reading** (shown as Insufficient data, "No valid readings yet"; excluded from modelling) |
+| `created_at`, `updated_at` | timestamptz | audit |
+
+Index: (`is_pilot`, `coord_status`).
+
+### 3.2 `station_aliases`
+
+Maps any source key to a station, so a renamed or relocated source record can be linked without changing IDs.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `source_key` | text | PK |
+| `station_id` | text | FK → stations, not null |
+| `reason` | text | not null, e.g. "initial", "renamed in source 2027-01" |
+| `created_at` | timestamptz | |
+
+Every station has its own `source_key` as an alias (`reason = 'initial'`). Other aliases are added **only manually, with cited evidence**; the pipeline never merges series automatically. A relocated well (new coordinates in the source) becomes a **new station**, because a different location is a different measurement point, even under the same name.
+
+### 3.3 `areas`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | text | PK, `ar_` + station hex |
+| `name` | text | not null |
+| `station_id` | text | FK, unique, not null |
+| `boundary_geojson` | jsonb | null. Polygons are coloured only when present **and** `boundary_source` is set. |
+| `boundary_source` | text | required with a boundary (`CHECK`) |
+| `created_at`, `updated_at` | timestamptz | |
+
+### 3.4 `source_snapshots`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | bigint identity | PK |
+| `resource_id` | text | not null |
+| `source_url` | text | not null |
+| `md5` | text | not null, `~ '^[0-9a-f]{32}$'` |
+| `size_bytes` | bigint | not null > 0 |
+| `source_last_modified` | timestamptz | from `package_show` |
+| `fetched_at` | timestamptz | not null |
+| `local_path` | text | not null (private) |
+| `latest_measured_at` | timestamptz | max valid measurement in the file |
+| `validation_status` | text | `in ('pending','valid','invalid')` default `'pending'` (R07) |
+| `validated_at` | timestamptz | null |
+| `validation_note` | text | sanitized, e.g. "quality gate: 34% stations missing", "marked invalid by raw-import rollback" |
+| `retained` | boolean | not null default true (retention policy, TRD §4) |
+
+Unique (`resource_id`, `md5`). Latest downloaded / validated / published snapshots are defined in TRD §4.
+
+### 3.5 `ingestion_runs`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | bigint identity | PK |
+| `started_at`, `finished_at` | timestamptz | |
+| `trigger` | text | `in ('scheduled','manual','initial')` |
+| `status` | text | `in ('running','succeeded','skipped_unchanged','failed','quality_gate_failed','abandoned')` |
+| `processing_fingerprint` | text | computed in TRD §4 step 3 |
+| `counts` | jsonb | `{rows_read, ok, suspect:{…}, hard_invalid:{…}, duplicates:{collapsed, conflicting}, stations_present, stations_missing}` |
+| `gate_results` | jsonb | each batch quality gate with its value and threshold |
+| `note` | text | e.g. "recovered after crash" |
+| `error` | text | sanitized; no secrets or paths |
+
+Partial unique index on (`status`) `where status = 'running'`. Leftover `running` rows are resolved only while holding the advisory lock: **with** a linked publication → `succeeded` (recovered); **without** one → `abandoned` (TRD §4 step 10).
+
+### 3.6 `run_snapshots` / `publication_snapshots`
+
+| Table | Columns | Keys |
+| --- | --- | --- |
+| `run_snapshots` | `run_id` FK, `snapshot_id` FK, `role` (`'fetched'` or `'reused'`) | PK (`run_id`, `snapshot_id`) |
+| `publication_snapshots` | `publication_id` FK, `snapshot_id` FK | PK (`publication_id`, `snapshot_id`) |
+
+### 3.7 `readings`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `station_id` | text | PK part, FK |
+| `measured_at` | timestamptz | PK part |
+| `depth_m` | numeric(8,3) | not null |
+| `quality_flag` | text | `in ('ok','suspect_at_or_above_ground','suspect_depth_range','suspect_jump','conflicting_duplicate')`, default `'ok'` |
+| `snapshot_id` | bigint | FK, the snapshot that last supplied this value |
+| `created_at`, `updated_at` | timestamptz | `updated_at` changes on revision or re-flagging |
+
+Upsert on PK: a newer snapshot replaces the value and flag. Hard-invalid rows are only counted. Index: (`station_id`, `measured_at desc`).
+
+### 3.8 `daily_levels`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `station_id`, `day` | text, date | PK |
+| `median_depth_m` | numeric(8,3) | median of `ok` readings |
+| `n_readings` | smallint | `>= 1` |
+| `n_flagged` | smallint | readings excluded that day |
+| `updated_at` | timestamptz | |
+
+Recomputed for every station-day whose readings were inserted, revised or re-flagged in the run. A day left with no `ok` readings is deleted.
+
+### 3.15 `public_refresh_status`
+
+Written by the pipeline only. Safe for public reads.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `resource_id` | text | PK |
+| `resource_label` | text | e.g. "Telemetry 2026–2030" |
+| `last_attempt_at`, `last_attempt_status` | timestamptz, text | status from the run (no error text) |
+| `last_success_at` | timestamptz | |
+| `last_source_change_at` | timestamptz | when the MD5 last changed |
+| `latest_downloaded_md5`, `latest_validated_md5`, `latest_published_md5` | text | R07 snapshot states (hashes only) |
+| `latest_measured_at` | timestamptz | |
+
+The publication_snapshots row in section 3.6 is a CT-01 dependency, excluded from CT-10. Proposed sequence:
+1. CT-10 observation foundation: stations -> aliases, areas; source_snapshots; ingestion_runs -> run_snapshots; stations and snapshots -> readings -> daily_levels; public_refresh_status independent of ML.
+2. CT-01/05 publication foundation: stations and snapshots -> model_versions, model_version_snapshots; ingestion_runs -> publications -> publication_snapshots, publication_models and station_model_evaluations. Publications/stations/models -> issued_outlooks -> issued_warnings. CT-03 supplies warning vocabulary.
+3. CT-02 public views and column grants: v_current_status, v_unverified_stations, v_issued_history, v_report_card and v_public_snapshots. Model-private artifact paths and filesystem paths are excluded. Read-only public_refresh_status, areas and daily_levels. Readings limited to pilot stations by RLS; snapshot_id private. Only public station columns; source_key private. No public writes. No public reads of aliases, runs or run links. Default-deny until grants/policies are installed. Public snapshot provenance only for published snapshots via column grants plus RLS. No leakage before CT-01 supplies publication linkage.
+4. CT-04 versioned historical snapshot mirrors agreed CT-02 public fields, with generated_at, schema version and historical flag. File name, collection/ID encoding, nulls and version handling require producer agreement. This is distinct from a local evaluation fixture.
+5. M2 and M3 additions are separate migrations after their respective contracts.
+
+Local test cases after agreement:
+- Reject duplicate compound keys, invalid enums and foreign keys. Preserve flagged depth values; all-invalid days disappear. Days spanning IST midnight are distinct.
+- Attempt two simultaneous running ingestion rows. Recover a failed run and replay the same fingerprint. Verify exactly one current publication, atomic rollback, unchanged input idempotency and immutable issued rows.
+- Under anon and authenticated test pilot/non-pilot readings, hidden columns, public snapshot linkage, public refresh fields, denied writes, sanitized model summaries and invoker view grants. Exercise unpublished snapshots and no published rows.
+- Public view fixtures: missing station timestamps, stale station, fresh station with stale input after rollback, expired forecast, failed/unreleased model with null values; current and issued statuses remain independent.
+- Compare online rows and labeled offline snapshot including snapshots/version provenance; reject incompatible version. No DB test has passed until executed in disposable PostgreSQL with actual roles and migrations.
+
+For producer confirmation: Schema leaves some nullability implicit (counts, run timestamps, snapshot_id, daily count fields); confirm exact writer guarantees, revision ordering, initial alias insertion and empty refresh values before DDL. Confirm no raw filesystem path/error is exposed. Acknowledge identity normalization, corrected coordinates, quality flags, conflict upsert semantics and handling of invalidated-only station-days.

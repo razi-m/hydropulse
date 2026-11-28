@@ -1,0 +1,14 @@
+{
+  "note": "User-approved station data-quality notes (M1A decisions D1 and D6, 2026-11-29). pilot_excluded keeps a station out of the pilot.",
+  "stations": {
+    "st_9635c3144c9d": {
+      "quality_note": "Daily levels repeatedly plateau near 74.53-74.63 m below ground (24% of valid days in the M1A audit). The cause is unknown. Treat as a data-quality limitation.",
+      "pilot_excluded": false,
+      "plateau_band_m": [74.53, 74.63]
+    },
+    "st_7e3f920ee0df": {
+      "quality_note": "Conflicting duplicate readings: two series appear under one station name and position. Excluded from the pilot.",
+      "pilot_excluded": true
+    }
+  }
+}

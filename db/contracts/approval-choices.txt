@@ -1,0 +1,16 @@
+HydroPulse integration contracts · Proposed decisions for approval · 2026-11-29
+
+CT-10 · Observation and ingestion
+Approve the Schema sections reproduced in CT-10-draft.txt with the following proposed writer guarantees: every stored reading has a source snapshot; both daily counts are required (n_readings >= 1, n_flagged >= 0); stations without valid readings have null first/last valid times. A new run requires started_at; finished_at remains null while running. Permit null counts/gate results until computed, and null refresh timestamps and hashes until their corresponding event occurs. Reprocess corrections under the ingestion lock, with explicit snapshot precedence from the producer. Request Claude's confirmation of that precedence before freezing the DDL.
+
+CT-01 · Publication and rollback
+Approve the existing single-transaction publication and exactly-one-current-at-commit rules. Resolve the force/replay ambiguity: recommend that --force may recompute, but successful identical fingerprints reuse the existing publication without appending a duplicate, switching the current publication, or sending an alert. A deliberate rollback changes only the current pointer and audit note. Producer must confirm the expected run result for a forced identical replay.
+
+CT-02 · Public reads and freshness
+Approve the Schema §4 public views with separate issued and effective status, station and input timestamps, expiry and rollback flags. Recommend allowing the history and report card to show public pilot station records with unverified coordinates, while excluding those locations from map geometry. Retain coordinate provenance and distinguish confirmed from plausible in the UI. Unknown freshness remains unknown. Pending bilateral agreement on the exact public columns and nullable joins.
+
+CT-05 · Model report fields
+Approve TRD §15.2's public model column and backtest-summary allowlists, keeping artifact paths private. Recommend null error quantiles below 30 calibration errors and for an unreleased model. A passed but unreleased gate yields an unavailable outlook with no predicted values. Keep exceedance_reliability null until its M2B definition is approved separately.
+
+CT-04 · Offline publication
+Approve frontend/public/demo/snapshot.json as a historical export with a version, generation timestamp, historical flag, publication identity and the matching CT-02 public row collections. Recommend decimal strings for bigint identifiers across the JSON boundary, ISO timestamps with time zones, explicit nulls, and rejection of unknown versions. A snapshot must come from one publication and include provenance. Final keys depend on CT-02 and Claude's exporter agreement.

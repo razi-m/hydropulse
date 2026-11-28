@@ -79,6 +79,33 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
   Real L2 remains gated on real labels (M4).
 - **Verification levels for citations:** `primary` / `reported` / `unverified`. "Reported" (a dated news report of an official order) is acceptable for display, with the outlet and date shown. Added because the primary government PDFs couldn't be read from this environment.
 
+## Dual-agent development framework (2026-11-28)
+
+**Confirmed by the user's instructions** (operational framework brief, 2026-11-28):
+- **Claude Code** owns ML, data and backend (`ml/`, `backend/`) and is the initial **integration coordinator**.
+- **Codex** owns frontend and database (`frontend/`, `db/`).
+- **The user** is the final authority (`AGENTS.md` rule 15).
+- **Shared-document maintainers** as in the `AGENTS.md` table. One tracker only.
+- **Git isolation:** one worktree and branch per agent; the integration workspace on `master` holds the authoritative shared state. Commits, merges and worktree creation need user authorization.
+- **No self-approval:** independent review on committed snapshots; neither agent approves its own milestone.
+
+**Approved by the user 2026-11-28** (WF-01; subject to the mandatory milestone gates, approved product scope and independent Codex review):
+- the task ownership assignments in `docs/ImplementationPlan.md` (Owner column, §2.1), including the split tasks M1C-07a/b/v, T-PUB-B/D, T-R06-B/D, M2-06a/b, M2-11a/b, M3-04a/b and T-AUTH-2a/b;
+- the contracts registry (`docs/TRD.md` §15) and the change procedure (`docs/AgentRules.md` §6.4);
+- the single-writer handoff convention (`OPEN` / `ACKNOWLEDGED`) and the "Active claims" stages in STATE.md;
+- the worktree plan (`ImplementationPlan` §2.5): branches `claude/implementation` and `codex/implementation`; paths `D:\Projects\HydroPulse-Claude` and `D:\Projects\HydroPulse-Codex`; raw data read-only from the integration workspace via `HYDROPULSE_RAW_DIR`.
+
+**Approved and in effect (2026-11-28):** dependency amendments PA-00…PA-07 (`ImplementationPlan` §2.4), applied to the task tables and graphs.
+
+**User instructions for setup (2026-11-28):**
+- no Supabase credentials in either worktree at setup;
+- M1A and M1B run without database credentials;
+- the Claude worktree reads raw data read-only from the integration workspace;
+- datasets, artifacts and credentials stay outside Git;
+- WF-02 (commit) and WF-03 (worktrees) await separate authorization.
+
+**Approved ownership exceptions:** none.
+
 ## Scope and product
 
 - **Name:** HydroPulse.

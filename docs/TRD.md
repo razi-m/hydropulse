@@ -499,8 +499,8 @@ Full design in [Schema.md](Schema.md). Migrations in `db/migrations/NNNN_name.sq
 - **Sign-in (M3):** phone OTP only (`+91`). On the Twilio trial, only verified caller IDs receive codes; Supabase test numbers cover the demo.
 - **RLS** on every table. Public tables: `SELECT` only, with **column-level grants** that leave out internal fields (`artifact_path`, `local_path`, error text).
 - **Pipeline-only tables** (`source_snapshots`, `ingestion_runs`, `run_snapshots`, `station_aliases`) get no client grants. Public run status comes from `public_refresh_status`, a sanitized table the pipeline writes. Public provenance comes from `v_public_snapshots` (resource, MD5, dates; no file paths).
-- **Owner alert status (R05, M3):** `authenticated` gets `SELECT` on **only** the columns `id`, `user_id`, `warning_id`, `channel`, `status`, `updated_at` of `alert_deliveries`. An RLS policy `using (user_id = auth.uid())` restricts rows. `provider_message_id`, `error_code` and `attempts` have no client grant. `v_my_alert_status` is a `security_invoker` view selecting only granted columns, joined with public `issued_warnings` and `areas`, so its underlying permissions exist. This is an **M3 acceptance requirement** (T-AUTH-2) and doesn't block M1A–M2.
-- **Testing:** every public view and table is tested as `anon`; in M3, as two different signed-in users as well (T-AUTH-1, T-AUTH-2).
+- **Owner alert status (R05, M3):** `authenticated` gets `SELECT` on **only** the columns `id`, `user_id`, `warning_id`, `channel`, `status`, `updated_at` of `alert_deliveries`. An RLS policy `using (user_id = auth.uid())` restricts rows. `provider_message_id`, `error_code` and `attempts` have no client grant. `v_my_alert_status` is a `security_invoker` view selecting only granted columns, joined with public `issued_warnings` and `areas`, so its underlying permissions exist. This is an **M3 acceptance requirement** (T-AUTH-2a) and doesn't block M1A–M2.
+- **Testing:** every public view and table is tested as `anon`; in M3, as two different signed-in users as well (T-AUTH-1, T-AUTH-2a).
 
 ## 10. Security
 
@@ -559,3 +559,23 @@ Full design in [Schema.md](Schema.md). Migrations in `db/migrations/NNNN_name.sq
 | Simulator (T-SIM) | Deterministic with a seed; events match the §5.7.1 definition; output only under `ml/artifacts/simulated/`; real or proxy L2 training rejects simulated rows; every simulated metric carries the self-consistency label |
 | Borewell (T-BW) | L0 levels per condition; L1 offset matching (±3 days), unknown drawdown, missing inputs → Not assessable, no-offset → station-level only, probability from quantiles, what-if cap, risk-band edges; exceedance-probability reliability report; no network request carries profile fields |
 | End to end | M1C: Bachupally → map → details → history → Report Card. M3: OTP with a Supabase test number (UI flow) **and separately** live SMS to a verified number (delivery); save; WhatsApp to a joined number |
+
+## 15. Interface contracts registry (dual-agent workflow, approved by the user 2026-11-28)
+
+Claude and Codex communicate through these contracts, not through assumptions about each other's code. Each points to its authoritative section; this registry adds no new specification.
+
+- **Status:** `draft` until both agents have reviewed it and the user has approved it; then `agreed vN`.
+- **Agreement:** each contract must be `agreed` before the first task that depends on it starts (ImplementationPlan task CT-xx).
+- **Changes:** follow AgentRules §6.4.
+
+| ID | Contract | Authoritative source | Producer (owner) | Consumer (reviewer) | Needed by | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | draft |
+| CT-02 | **Public read model**: `v_current_status`, `v_issued_history`, `v_report_card`, `v_public_snapshots`, `public_refresh_status`, `daily_levels`, `readings`; fields, units (m below ground, IST dates), effective/stale/expired/rollback fields, grants | Schema §4–5; TRD §5.3.5, §6 | Codex | Claude | M1C-03…06 | draft |
+| CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | draft |
+| CT-04 | **Offline JSON snapshot**: file name, top-level shape mirroring CT-02 rows, `generated_at`, `is_historical_example: true`, schema version | TRD §6 (to be specified before M1C-07a) | Claude | Codex | M1C-07a/b | draft (shape to be specified) |
+| CT-05 | **Model publication fields**: `error_quantiles` (P05…P95 + n) and `exceedance_reliability` JSON shapes; `model_versions` public columns; outcome reasons | Schema §3.9–3.10; TRD §5.2, §5.7.4 | Claude | Codex | M1C-06, M2B-01, M2B-03 | draft |
+| CT-06 | **Borewell L1 math**: inputs, units, offset matching, Dc/Dy, margins, probability from quantiles, what-if cap, risk bands, unavailable states, caveats; plus reference test vectors (`ml/` produces, Codex consumes read-only) | TRD §5.7.1–5.7.4 | Claude | Codex (TS implementer) | M2B-03, M3-07 | draft |
+| CT-07 | **Action catalog and evaluators**: catalog JSON schema and version ids, fact names and threshold semantics, tie-breaking and ranking, proportionality rules; shared vectors at `backend/config/action_vectors.<version>.json` (Codex's TS tests read them read-only) | TRD §5.8; Schema §3.17–3.18 | Claude | Codex | M2-11a, M2-11b, M2-12, M2B-04 | draft |
+| CT-08 | **Exploitation layer data**: `exploitation_units` fields, geometry format, edition year, licence note | Schema §3.14 | Codex (table) + Claude (ingested values) | each other | M2-06a/b | draft |
+| CT-09 | **Alerts and personalization (M3)**: `alert_deliveries` columns and states, `v_my_alert_status`, `profiles` consent fields, `borewell_profiles`/`borewell_events`, deletion request | Schema §3.16, §3.19; TRD §5.6, §9 | Codex (DDL) + Claude (writer) | each other | M3-01, M3-04a, M3-04b, M3-06 | draft |

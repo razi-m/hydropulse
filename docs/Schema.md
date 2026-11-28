@@ -369,7 +369,7 @@ Written by the pipeline only. Safe for public reads.
 - Grant `SELECT (id, user_id, warning_id, channel, status, updated_at)` on `alert_deliveries` to `authenticated`, with **no grant** on `provider_message_id`, `error_code` or `attempts`.
 - RLS policy `alert_owner_select`: `for select to authenticated using (user_id = auth.uid())`. No client insert, update or delete.
 - `v_my_alert_status` (`security_invoker = true`) selects only those granted columns, joined with public `issued_warnings` and `areas` for the area name. Because the invoker holds the column grants and the RLS policy applies, the view works without elevated privileges and returns only the caller's rows.
-- Test T-AUTH-2: user A can't see B's rows, and selecting `provider_message_id` or `error_code` fails.
+- Test T-AUTH-2a: user A can't see B's rows, and selecting `provider_message_id` or `error_code` fails.
 
 Account deletion: `request_account_deletion()` sets `deletion_requested_at`. The pipeline deletes the user with the Admin API on its next run, and cascades remove their rows.
 

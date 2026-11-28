@@ -8,7 +8,8 @@ Update this file after every project change, including revisions to planning doc
 | --- | --- |
 | **Project status** | **Phase 0 approved (revision 4, 2026-11-28).** Ready to implement. **No production code written yet.** |
 | **Current phase / milestone** | M0 complete → **M1A next**, waiting for the user's "start" |
-| **Active task** | None. Waiting for the user to say "start" (first task: M1A-01). |
+| **Active task** | None claimed. **Dual-agent framework and PA-00…PA-07 approved 2026-11-28.** Waiting for authorization of WF-02 (commit) and WF-03 (worktrees). M1A not started. |
+| **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
 | **Last updated** | 2026-11-28 |
@@ -31,7 +32,42 @@ Update this file after every project change, including revisions to planning doc
 | 2026-11-28 | P0-10 second-audit corrections (revision 3) | R01–R07 and refinements applied; see "Second audit resolution" |
 | 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
 | 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
+| 2026-11-28 | **G-01 baseline commit** | `cc3e9bd` on `master`: 1,667 files (docs, context, tooling). `.env` files, datasets and the graph cache are excluded by `.gitignore`; a secret scan found nothing. |
+| 2026-11-28 | **WF-01 approved; PA-00…PA-07 applied** | User approval recorded (Plan §2, AgentRules §6, TRD §15, DECISIONS). Dependencies of M1A-01, the research track, CT-01/03, M1C-01…06, M1C-07b, T-PUB-B, T-R06-B, T-R07, M2-12, M2B-03 and SIM-01 updated; graphs converted; check: 0 mismatches. Credential-free setup recorded |
+| 2026-11-28 | **WF-01 dual-agent workflow documentation** | AGENTS.md, CLAUDE.md, AgentRules §6, Plan ownership and §2, TRD §15, tracker, .ai-context. Verified: 118 tasks owned, 0 duplicate IDs, graph = tables (0 mismatches), no stale split IDs. **Awaiting user approval**; uncommitted |
 | 2026-11-28 | REC-01 / REC-02 research, pass 1 | [ActionSources.md](ActionSources.md). **Reported:** HMWSSB green-water tankers (from 1 Nov 2026), RWH mandate for larger premises (reported threshold over 300 sq yd, Jul 2025), MRO/WALTA borewell permission (250 m rule; new borewells only for essential drinking water, Oct 2026). **Unverified:** CGWB manual content, staggered-pumping guidance, IMD normal rainfall. Primary PDFs blocked here (TLS or fetch policy); a direct `curl` download was denied by the permission system and not attempted again. |
+
+## Dual-agent workflow (post-approval operational amendment, **approved by the user 2026-11-28**)
+
+Phase 0 product planning is not reopened. This amendment adds ownership and coordination only.
+
+| Item | Record |
+| --- | --- |
+| Responsibility division | Claude: `ml/`, `backend/` (ML, data, backend). Codex: `frontend/`, `db/` (frontend, database). User: final authority |
+| Integration coordinator | Claude Code (initial). Maintains this tracker, the plan, the PRD and `.ai-context` PROJECT/STATE/DECISIONS. No right to modify Codex-owned files |
+| Shared-document ownership | Table in `AGENTS.md` rule 5 |
+| Task ownership | `Owner` column on every task (118 tasks) in [ImplementationPlan](ImplementationPlan.md) §3. Split tasks: M1C-07a/b/v, T-PUB-B/D, T-R06-B/D, M2-06a/b, M2-11a/b, M3-04a/b, T-AUTH-2a/b |
+| Contracts | Registry CT-01…CT-09 in [TRD](TRD.md) §15 (all `draft`); readiness tasks in ImplementationPlan §2.3 |
+| Dependency amendments | PA-00…PA-07 **approved and applied** to task tables and graphs (ImplementationPlan §2.4); subject to mandatory gates, approved scope and independent Codex review |
+| Context synchronization | Authoritative `.ai-context/*` and this tracker live in the integration workspace on `master`; single-writer rules; `HANDOFF.md` OPEN/ACKNOWLEDGED; "Active claims" stages in STATE.md (AgentRules §6.2–6.3) |
+| Planned worktrees | `claude/implementation` → `D:\Projects\HydroPulse-Claude`; `codex/implementation` → `D:\Projects\HydroPulse-Codex` (ImplementationPlan §2.5). **Not created** |
+| Setup tasks | WF-01 **done and approved**; WF-02 commit, WF-03 worktrees, WF-04 data path (no credentials), WF-05 Codex review, WF-06 initial assignment: all pending |
+| Security condition | S-00 waived: the same credentials would be placed in two worktrees. Recorded as an M1C gate condition |
+
+### Gate records
+
+| Milestone | Claude results | Codex results | Review | User approval |
+| --- | --- | --- | --- | --- |
+| M0 | Phase 0 docs | — | Two external audits | **Approved 2026-11-28** |
+| M1A | — | — | — | — |
+
+### Handoff log
+
+| Date | From → To | Task | Summary | Status |
+| --- | --- | --- | --- | --- |
+| 2026-11-28 | Claude → (none) | Phase 0 | Pre-framework status note (Phase 0 rev 4 approved; next M1A-01). Superseded by the framework handoff; archived here | Archived |
+| 2026-11-28 | Claude → Codex | WF-05 prep (rev 1) | Read AGENTS.md, AgentRules §6, Plan §2, TRD §15; review ownership and PA-00…07 | Superseded by rev 2 before acknowledgement |
+| 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 2) | Review framework, Codex responsibilities and the applied PA-00…PA-07; reply with blocking / should-fix / minor findings | OPEN |
 
 ## Post-approval amendments 4.1 (2026-11-28)
 
@@ -96,11 +132,41 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **User:** say **"start"** to begin implementation.
-2. **M1A-01 to M1A-05** (Bachupally data feasibility, local-only). First task: M1A-01, loader and canonical station identity in `ml/`.
-3. **Optional (user):** save the primary PDFs to `docs/reference/sources/` (list in [ActionSources.md](ActionSources.md)) so REC-01/REC-02 can reach `primary` level and the harvesting volume can be shown.
-4. **Optional (user authorization):** G-01 baseline commit of the approved docs.
-5. **Before M2-04b / M3:** MapTiler key (B3), Twilio Verify switch (B2).
+1. **User:** authorize **WF-02**, the documentation commit on `master` (contents and command below).
+2. **User:** authorize **WF-03**, the worktree setup (commands below), and **WF-04**, the raw-data path only; no credentials.
+3. **Codex:** **WF-05**, acknowledge the OPEN handoff and return an independent review of the framework and PA-00…PA-07.
+4. **User:** **WF-06**, approve the initial assignment (M1A-01 → Claude; REC-01/02, BW-R1/R2 → Codex).
+5. Only then: M1A (Claude, local-only, no database credentials) and the research track (Codex).
+
+### Prepared WF-02 commit (not executed)
+
+Files, all documentation:
+- `AGENTS.md`, `CLAUDE.md`;
+- `docs/AgentRules.md`, `docs/ImplementationPlan.md`, `docs/TRD.md`, `docs/TRACKER.md`, `docs/Schema.md`, `docs/ActionSources.md`;
+- `.ai-context/PROJECT.md`, `.ai-context/STATE.md`, `.ai-context/DECISIONS.md`, `.ai-context/HANDOFF.md`.
+
+This includes the three pre-existing G-01 bookkeeping edits (plan, tracker, STATE). Excluded by `.gitignore`: `**/.env`, `ml/data/*`, `ml/artifacts/*`, `.code-review-graph/`.
+
+```powershell
+cd "D:\Projects\Datanyx'26"
+git add AGENTS.md CLAUDE.md docs/AgentRules.md docs/ImplementationPlan.md docs/TRD.md docs/TRACKER.md docs/Schema.md docs/ActionSources.md .ai-context/PROJECT.md .ai-context/STATE.md .ai-context/DECISIONS.md .ai-context/HANDOFF.md
+git commit -m "Dual-agent framework: ownership, contracts registry, PA-00..PA-07 (approved)"
+```
+
+### Prepared WF-03 / WF-04 setup (not executed)
+
+```powershell
+cd "D:\Projects\Datanyx'26"
+git worktree add -b claude/implementation "D:\Projects\HydroPulse-Claude" master
+git worktree add -b codex/implementation  "D:\Projects\HydroPulse-Codex"  master
+git worktree list
+# WF-04 (Claude worktree only; non-secret, Git-ignored by **/.env):
+Set-Content -Encoding utf8 "D:\Projects\HydroPulse-Claude\ml\.env" "HYDROPULSE_RAW_DIR=D:\Projects\Datanyx'26\ml\data\raw"
+```
+
+- No `.env` files with credentials are created in either worktree.
+- Raw CSVs are not copied; Claude reads them read-only from the integration workspace path above.
+- Each worktree writes generated artifacts to its own `ml/artifacts/`.
 
 ## Outstanding decisions
 
@@ -137,6 +203,21 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 | Max 50 saved areas | Schema §3.16 |
 
 ## Files modified
+
+**WF-01 (2026-11-28, uncommitted):**
+- `AGENTS.md`: dual-agent collaboration section (15 rules);
+- `CLAUDE.md`: Claude role section;
+- `docs/AgentRules.md`: §6;
+- `docs/ImplementationPlan.md`: Owner column, task splits, §2 ownership, contracts, amendments, worktree plan, graphs; dependency references;
+- `docs/TRD.md`: §15 contracts registry; split-ID references;
+- `docs/Schema.md`: one test-ID reference;
+- `docs/ActionSources.md`: task-ID references;
+- `docs/TRACKER.md`: this section, status, pending, next actions, gate records, handoff log;
+- `.ai-context/PROJECT.md`: filled with stable facts;
+- `.ai-context/STATE.md`: framework state and Active claims;
+- `.ai-context/DECISIONS.md`: dual-agent section;
+- `.ai-context/HANDOFF.md`: new protocol and the WF-05 prep handoff.
+
 
 | Date | File | Change |
 | --- | --- | --- |
@@ -182,12 +263,14 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 
 ## Security notes
 
+- Dual-agent setup: the unrotated credentials (S-00 waived) would be placed in two worktrees. Recorded as an M1C gate security condition. Recommendation: rotate before WF-04.
+
 - 2026-11-28: the Supabase DB password and secret key were shared in chat, and the pooler string reuses the same password. **The user waived rotation (S-00) and accepted the risk.** Mitigation: strict RLS and column grants; rotate before any public deployment.
 
-## Next actions
+## Next actions (dual-agent setup)
 
-1. **User:** say "start". The agent then begins M1A-01 (local-only; no Supabase, no network).
-2. Agent: M1A-01 → M1A-05 and T-DATA / T-LOCAL, updating this tracker after each task.
-3. Optional, in parallel: user saves the primary PDFs, and the agent upgrades the citations; BW-R1 / BW-R2 research.
-4. Agent: M1B on Bachupally after the M1A gate.
-5. User before later milestones: MapTiler key, Twilio Verify, judging rules.
+1. **User:** authorize WF-02, then Claude runs the commit above.
+2. **User:** authorize WF-03/WF-04, then Claude runs the worktree commands above. No credentials are placed.
+3. **Codex:** acknowledge the handoff and return its framework review (WF-05). Claude reconciles the findings in this tracker.
+4. **User:** WF-06 assignment.
+5. **User:** "start". Claude: M1A-01 in `HydroPulse-Claude` (local-only). Codex: research track plus M1A review in `HydroPulse-Codex`.

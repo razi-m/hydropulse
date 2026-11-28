@@ -1,6 +1,6 @@
 # HydroPulse: Agent Rules
 
-**Status: Approved, revision 4 (2026-11-28).**
+**Status: Approved, revision 4 (2026-11-28).** §6 (dual-agent workflow) is a post-approval operational amendment, **approved by the user 2026-11-28**.
 
 Rules for any agent (Claude Code, Codex CLI) or person working in this repository. They add to `AGENTS.md` and `CLAUDE.md`; where they conflict, the user's latest explicit instruction wins.
 
@@ -75,3 +75,81 @@ Rules for any agent (Claude Code, Codex CLI) or person working in this repositor
 | Frontend dev | `cd frontend && npm run dev` |
 | Frontend build | `cd frontend && npm run build` |
 | Frontend tests | `cd frontend && npm test` |
+
+## 6. Dual-agent workflow (post-approval operational amendment, 2026-11-28)
+
+These rules add to `AGENTS.md` §"Dual-agent collaboration". **None of them relaxes §1–§4**: data integrity, leakage prevention, reproducibility, security, RLS testing, immutable issued history, evidence-quality integrity and user approvals all still apply to both agents.
+
+### 6.1 Ownership
+
+- **Task ownership:** the `Owner` column in `docs/ImplementationPlan.md` is binding. `Claude`, `Codex` and `User` tasks have one accountable party. `Joint` tasks name an **accountable coordinator** and each agent's contribution. Tests for a joint acceptance criterion are recorded separately per agent in the tracker.
+- **Directory ownership:** Claude → `ml/`, `backend/`. Codex → `frontend/`, `db/`. Ownership exceptions need user approval and a DECISIONS entry naming the files and duration.
+
+### 6.2 Task lifecycle
+
+1. Read the latest context in the integration workspace: STATE, HANDOFF, TRACKER, DECISIONS.
+2. Verify that you own the task, its dependencies are `done`, the milestone's entry gate is approved, and any required user approval is recorded.
+3. Claim the task in STATE.md "Active claims" (task, agent, date, files or paths in scope). Never claim a task another agent holds.
+4. Implement only that task, inside your own directories.
+5. Run its tests.
+6. Write a completion handoff (§6.3).
+7. Independent review by the other agent, where required.
+8. The coordinator reconciles the tracker.
+9. The user approves progression where required.
+
+**Stage field** (in Active claims), separate from plan status: `claimed` → `implemented-local` → `tests-passed-local` → `reviewed` → `integrated`. A plan task becomes `done` only at `integrated`. A milestone is approved only by the user, in the tracker's gate record. Existing plan status values are unchanged.
+
+### 6.3 Shared state and handoffs (single writer)
+
+- **Authoritative copies:** `.ai-context/*` and `docs/TRACKER.md` in the **integration workspace** (original folder, `master`). Worktree copies of these files are read-only snapshots and may be stale.
+- **Writers:**
+  - the coordinator writes PROJECT, STATE (except a Codex claim row, which Codex may add or update for its own tasks), DECISIONS and TRACKER;
+  - Codex proposes changes to coordinator-maintained docs through a handoff;
+  - each owner maintains its own docs (AGENTS.md table).
+- **HANDOFF.md** holds one handoff with a status line (`OPEN` / `ACKNOWLEDGED`). Write only when it's `ACKNOWLEDGED` or empty. The receiver acknowledges; the coordinator archives a one-line summary in the tracker's handoff log before it's overwritten. Required fields:
+  - sender and receiver;
+  - task ID and milestone;
+  - files changed (commit hash if committed);
+  - contract changes;
+  - summary;
+  - tests run and results;
+  - known issues and blockers;
+  - follow-ups;
+  - integration readiness.
+
+### 6.4 Interface contracts
+
+- Contracts live in the registry in `docs/TRD.md` §15 (pointing to TRD, Schema and Design sections). Each has an ID, version, owner and status (`draft` / `agreed`). Build only against `agreed` versions.
+- **Change procedure:**
+  1. identify the contract;
+  2. explain why the change is needed;
+  3. list affected tasks and files;
+  4. state backward-compatibility effects;
+  5. notify the other agent by handoff;
+  6. get the other agent's review **and** user approval;
+  7. update the authoritative doc and bump the version;
+  8. implement in the owning directories;
+  9. run the compatibility tests.
+- **Development fixtures** used before real data exists:
+  - live only in the consuming agent's directory;
+  - are labelled `DEV FIXTURE: not real data` in file names and in any UI render;
+  - are never shown as real station measurements or model outputs;
+  - never satisfy a real-data gate.
+
+### 6.5 Worktrees, review and conflicts
+
+- **Worktrees:** each agent works only in its own worktree and branch. Synchronize with `master` at an agreed integration checkpoint before starting dependent work. Never remove, reset or overwrite another agent's worktree or uncommitted changes.
+- **Independent review:** done by the non-implementing agent, on a committed snapshot (a commit hash), against the task's acceptance criteria and the relevant rules (leakage, RLS, contracts). Findings go to the owner, who fixes them. The reviewer never edits the other agent's files. Don't loop over minor style points.
+- **Conflict resolution:**
+  1. state the disagreement precisely;
+  2. cite the approved requirement;
+  3. name the ownership boundary;
+  4. state the implications;
+  5. list the options;
+  6. recommend the simplest compatible one;
+  7. escalate to the user if it touches product behaviour, architecture, security, data integrity, model validity, database compatibility, a shared contract or a gate;
+  8. record the decision;
+  9. continue only once resolved.
+  
+  Minor choices inside your own directories, which change no contract, are yours to make.
+- **Milestone approval:** the coordinator prepares the gate review with both agents' test results listed separately, and the user approves. Neither agent approves its own milestone, and one agent's reported success never substitutes for independent integration verification.

@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | **Status** | Research pass 1, 2026-11-28. Read-only web research. **Partial:** primary documents on cgwb.gov.in, mausam.imd.gov.in and indiacode.nic.in couldn't be opened from this environment (TLS errors or fetch-policy blocks). |
-| **Used by** | `backend/config/action_catalog.v1.json` (M2-11), [TRD §5.8](TRD.md) |
+| **Used by** | `backend/config/action_catalog.v1.json` (M2-11a), [TRD §5.8](TRD.md) |
 
 ## Verification levels
 
@@ -113,4 +113,4 @@ Download these in a browser and save them to `docs/reference/sources/` (create t
 3. Water, Land and Trees Act 2002, [India Code](https://www.indiacode.nic.in/handle/123456789/8587?locale=en)
 4. *Optional:* CGWB Master Plan 2020, [PDF](https://cgwb.gov.in/cgwbpnm/public/uploads/documents/168613326251844776file.pdf)
 
-This doesn't block M1A, M1B or M1C. It only affects which actions in M2-11 show `primary` sources and whether A06 shows a volume.
+This doesn't block M1A, M1B or M1C. It only affects which actions in M2-11a show `primary` sources and whether A06 shows a volume.

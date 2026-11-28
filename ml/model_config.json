@@ -1,0 +1,29 @@
+{
+  "note": "Pre-registered M1B configuration. Committed before any M1B error was computed on real data. Changing it after evaluation results are seen must be recorded and labelled 're-used after configuration change' (TRD 5.2).",
+  "model_config_version": "model-v1",
+  "feature_config_version": "features-v1",
+  "watch_config_version": "watch-v1",
+  "station_id": "st_9635c3144c9d",
+  "seed": 42,
+  "min_training_rows": 150,
+  "cutoff_weekday": 0,
+  "grid": {
+    "feature_set": ["core", "long"],
+    "max_depth": [2, 3, 4],
+    "learning_rate": [0.03, 0.1],
+    "n_estimators": [100, 300]
+  },
+  "fixed_params": {
+    "objective": "reg:squarederror",
+    "tree_method": "hist",
+    "nthread": 1,
+    "min_child_weight": 1,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 1.0
+  },
+  "gate": {"min_nonoverlap_windows": 15, "max_ratio": 0.95, "near_zero_persistence_m": 0.01},
+  "interval": {"min_errors": 30, "lower_quantile": 0.1, "upper_quantile": 0.9, "coverage_range": [0.7, 0.9]},
+  "bootstrap": {"replicates": 10000, "block_days": 14, "level": 0.9},
+  "implausible_factor": 1.5
+}

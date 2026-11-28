@@ -244,7 +244,7 @@ Taken mainly from JalDrishti (`research.md`). Each needs its own data verificati
 ## 12. Constraints
 
 - Solo build with no fixed time limit; milestones end at go/no-go gates. A working local build is enough; public hosting is optional.
-- English UI. React + Vite + TypeScript, MapLibre + OpenFreeMap, MapTiler geocoding, Supabase, Python.
+- English UI. React + Vite + TypeScript, MapLibre + OpenFreeMap, MapTiler geocoding, Supabase, Python. *(2026-11-29, G7: Leaflet + OpenStreetMap retained for now; also applies to F6.)*
 - Official data only for groundwater. Station evidence only, with no interpolation between stations.
 - No production code until all eight Phase 0 documents are approved.
 

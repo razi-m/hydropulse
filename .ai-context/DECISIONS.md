@@ -147,6 +147,25 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
 - No filesystem permission changes for now; read-only is enforced by code and by T-RAW-RO.
 - All earlier assignments, PA-00…PA-07, gates and architecture are unchanged; this only adds requirements.
 
+**M1B gate decisions (user, 2026-11-29).**
+- **G1:** M1B implementation completion and local verification results **accepted, with a failed forecast-release gate**. No Bachupally forecast is published. No merge of M1B code was authorized.
+- **G2:** Bachupally is preserved as the original experimental baseline.
+- **G3:** the completed M1B experiment is not modified or retroactively tuned. Its implementation, configuration, model artifacts, results and failed verdict are preserved.
+- **G4:** the minimum of 30 eligible calibration errors stays.
+- **G5:** CT-03 and CT-05 proposals (TRD §15.1) are to be presented for explicit approval; **not yet approved**.
+- **G6:** prepare coordinate-verification and download-folder requirements ([M1C-PreparationRequirements](../docs/M1C-PreparationRequirements.md)). **No live database access until credentials have been rotated** (replaces the 2026-11-28 S-00 waiver).
+- **G7:** Codex's adopted frontend (`1dac2e3`) is the **current frontend baseline**; **Leaflet + OpenStreetMap retained for now** (replaces MapLibre + OpenFreeMap until changed). All illustrative groundwater measurements, ward scores and forecasts must remain clearly distinguished from actual results. FE acceptance criteria unchanged; no integration into `master` authorized.
+- **Product intent:** HydroPulse is fundamentally a groundwater forecasting and early-warning system; measured-data monitoring alone is not the intended final capability.
+- **M1B-R (research):** investigation and decision report authorized only ([M1BR-InvestigationReport](../docs/M1BR-InvestigationReport.md)). No experiments, M1C, merges, Supabase access, new dependencies or application-code changes. No Codex involvement in ML research, implementation or review. The teammate frontend folder and ZIP are preserved and never staged; no `git add -A`; the uncommitted documentation moves are preserved.
+
+**M1B-R authorization and data decisions (user, 2026-11-29, second message).**
+- The M1B experiment is preserved unchanged; its artifacts are backed up with checksums.
+- **CT-03 approved** (all items; short map labels kept beside full labels); needs Codex consumer-compatibility agreement, which is not an implementation review. **CT-05: six items approved; stays incomplete** until formats, visibility, nullability and consumer rules are defined.
+- **DR-1** M1B-R approved (data foundation, screening, benchmarks, rainfall feasibility and value, multi-station design, initial comparisons; early stopping). **DR-2** official rainfall acquisition with limited network access, verified before use. **DR-3** investigate multi-station training and revised splits; document inspected data; the examined Bachupally 2026 evaluation is not reusable. **DR-4** simple research challengers (persistence, last year, trend, ridge, XGBoost); no operational model replacement without a separate decision. **DR-5** develop stronger criteria, keeping the minimum improvement; exact numbers before locked evaluation. **DR-6** experimental, locked-retrospective and prospectively validated operational forecasts are distinct; a retrospective pass is not released. **DR-7** prepare weekly snapshot collection; no unattended scheduling. **DR-8** prepare publisher questions; don't send.
+- Shared data directory outside both worktrees (`D:\Projects\HydroPulse-Data`); originals not moved; datasets and artifacts excluded from Git.
+- Independent credential-free backend preparation authorized; no migrations or Supabase.
+- Stop for: final locked protocol, release criteria, operational model replacement, external services, live database access, consequential architecture changes.
+
 ## Scope and product
 
 - **Name:** HydroPulse.

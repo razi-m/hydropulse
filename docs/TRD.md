@@ -53,7 +53,7 @@ There is no separately deployed application server. The browser reads public dat
 | Layer | Choice | Reason |
 | --- | --- | --- |
 | Frontend | React 18 + Vite + TypeScript | Agreed |
-| Map | MapLibre GL JS + OpenFreeMap dark style | Free, no key; attribution required (Design §5) |
+| Map | **Leaflet + OpenStreetMap** (current baseline, user decision G7, 2026-11-29; replaces MapLibre + OpenFreeMap “for now”. Other mentions of MapLibre, including the diagram above and Design, are not yet updated) | Adopted frontend baseline; OSM attribution required |
 | Search | Local station-name search (no key, built first) + MapTiler Geocoding (`@maptiler/geocoding-control`) bounded to Hyderabad | Station search works without any provider |
 | Charts | Recharts | Quick; paired with accessible tables |
 | Data and auth | Supabase (Postgres, PostgREST, Auth) | Agreed; RLS for privacy |
@@ -106,7 +106,7 @@ Snapshot states (R07): **latest downloaded** = newest `source_snapshots` row; **
 **Data directories (user decision 2026-11-28).**
 
 - **`HYDROPULSE_RAW_DIR`** (default `ml/data/raw/`) holds the original datasets. They are opened in read-only mode, and encoding repair and cleaning happen in memory. Nothing in this directory is ever written, overwritten, renamed or deleted, including by retention. Enforced by **T-RAW-RO** (§14).
-- **`HYDROPULSE_DOWNLOAD_DIR`** (proposed default `ml/data/downloads/` in Claude's worktree) holds future downloads. Snapshots there are checksum-verified, versioned by resource, date and MD5, and immutable once verified; they're never overwritten.
+- **`HYDROPULSE_DOWNLOAD_DIR`** (since 2026-11-29: `snapshots/` under `HYDROPULSE_DATA_DIR` = `D:\Projects\HydroPulse-Data`, outside both worktrees; rainfall is in `rainfall/` beside it) holds future downloads. Snapshots there are checksum-verified, versioned by resource, date and MD5, and immutable once verified; they're never overwritten.
 - The configuration is finalized in **M1C-00**, before M1C-02.
 - Both directories and all generated data stay Git-ignored (`/ml/data/*`, `/ml/artifacts/*`).
 
@@ -179,6 +179,8 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 - Bachupally **failed the release gate**: evaluation ratio 0.984 (gate ≤ 0.95), MAE 0.488 m vs persistence 0.496 m, 22 non-overlapping windows, 90% bootstrap interval 0.81–1.21. **No interval**: 28 calibration errors. No proposal or threshold above was changed.
 - Selected on development data: long lags, depth 4, 100 trees, learning rate 0.03 (`ml/model_config.json`, pre-registered). 0 of 24 candidates beat persistence in development.
 - As implemented where this section is silent: candidates are compared on cutoffs common to all, ties go to the simpler one; "days since last valid daily median" is constant 1 because lag 1 is required; a seasonal window wrapping New Year counts toward the earlier year; lead time searches the observed trigger up to 14 days after an event ends; evidence age is in whole days.
+
+**M1B-R development evidence (2026-11-29; experimental, targets ≤ 2024-12-31; see [M1BR-ProgressReport](M1BR-ProgressReport.md)).** Past rainfall added no meaningful skill; the best pooled model tied a seasonal-median benchmark, which itself meets ratio ≤ 0.95 against persistence at about two-thirds of stations. Stronger release criteria are **proposed, not approved**. Nothing in this section changes.
 
 ### 5.3 Watch rule (E2 MVP)
 
@@ -600,17 +602,22 @@ Claude and Codex communicate through these contracts, not through assumptions ab
 | CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; (observation and ingestion tables: CT-10); what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | draft |
 | CT-10 | **Observation and ingestion tables** (split from CT-01): stations, aliases, areas, source snapshots, ingestion runs, run snapshots, readings, daily levels, public refresh status; types, nullability, keys, quality flags, private columns | Schema §3.1–3.8, §4–5; TRD §4, §5.1 | Codex (DDL) + Claude (ingestion semantics) | each other | DB-02 | draft |
 | CT-02 | **Public read model**: `v_current_status`, `v_issued_history`, `v_report_card`, `v_public_snapshots`, `public_refresh_status`, `daily_levels`, `readings`; fields, units (m below ground, IST dates), effective/stale/expired/rollback fields, grants | Schema §4–5; TRD §5.3.5, §6 | Codex | Claude | M1C-03…06 | draft |
-| CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | draft |
+| CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | user-approved 2026-11-29; awaiting Codex agreement |
 | CT-04 | **Offline JSON snapshot**: file name, top-level shape mirroring CT-02 rows, `generated_at`, `is_historical_example: true`, schema version | TRD §6 (to be specified before M1C-07a) | Claude | Codex | M1C-07a/b | draft (shape to be specified) |
-| CT-05 | **Model publication fields**: `error_quantiles` (P05…P95 + n) and `exceedance_reliability` JSON shapes; `model_versions` public columns; outcome reasons | Schema §3.9–3.10; TRD §5.2, §5.7.4 | Claude | Codex | M1C-06, M2B-01, M2B-03 | draft |
+| CT-05 | **Model publication fields**: `error_quantiles` (P05…P95 + n) and `exceedance_reliability` JSON shapes; `model_versions` public columns; outcome reasons | Schema §3.9–3.10; TRD §5.2, §5.7.4 | Claude | Codex | M1C-06, M2B-01, M2B-03 | partial: §15.1 items approved; §15.2 proposed |
 | CT-06 | **Borewell L1 math**: inputs, units, offset matching, Dc/Dy, margins, probability from quantiles, what-if cap, risk bands, unavailable states, caveats; plus reference test vectors (`ml/` produces, Codex consumes read-only) | TRD §5.7.1–5.7.4 | Claude | Codex (TS implementer) | M2B-03, M3-07 | draft |
 | CT-07 | **Action catalog and evaluators**: catalog JSON schema and version ids, fact names and threshold semantics, tie-breaking and ranking, proportionality rules; shared vectors at `backend/config/action_vectors.<version>.json` (Codex's TS tests read them read-only) | TRD §5.8; Schema §3.17–3.18 | Claude | Codex | M2-11a, M2-11b, M2-12, M2B-04 | draft |
 | CT-08 | **Exploitation layer data**: `exploitation_units` fields, geometry format, edition year, licence note | Schema §3.14 | Codex (table) + Claude (ingested values) | each other | M2-06a/b | draft |
 | CT-09 | **Alerts and personalization (M3)**: `alert_deliveries` columns and states, `v_my_alert_status`, `profiles` consent fields, `borewell_profiles`/`borewell_events`, deletion request | Schema §3.16, §3.19; TRD §5.6, §9 | Codex (DDL) + Claude (writer) | each other | M3-01, M3-04a, M3-04b, M3-06 | draft |
 
-### 15.1 Producer proposals for CT-03 and CT-05 (Claude, 2026-11-29; **draft, not agreed**)
+### 15.1 CT-03 and CT-05 items (proposed 2026-11-29; **approved by the user 2026-11-29**)
 
-From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay authoritative. These add what those sections leave open; they bind nobody until Codex agrees and the user approves.
+From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay authoritative; these add what those sections leave open.
+
+- **CT-03:** approved by the user (all six items). Short map labels (Design §2, for example “Watch · High” and “Needs verification”) stay **alongside** the full labels of item 2. Becomes `agreed v1` when Codex agrees consumer compatibility.
+- **CT-05:** the six items are approved. **The contract stays incomplete** until §15.2 is approved and agreed.
+- Consistency check (2026-11-29): items 4–6 match the severity bands and small-sample cap (§5.3.3), the formulas, rounding and bands (§5.4) and the ranking order (§5.4). Item 5 adds only the no-Watch case. Schema §3.13 requires `severity_band` iff Watch, which item 4 satisfies.
+- Agreement on a contract is not a review of either agent's implementation.
 
 **CT-03 (status and evidence)**
 
@@ -633,3 +640,56 @@ From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay author
 | 4 | Gate failed: `error_quantiles` null |
 | 5 | `mae_last_year_m` covers only cutoffs where last year exists (42 of 44 for Bachupally), so it isn't comparable with `mae_xgb_m`. Put the same-subset XGBoost and persistence MAE and the subset size in `model_versions.backtest_summary` (no DDL change) |
 | 6 | `warning_eval` keys: `hit`, `false_alarm`, `miss`, `correct_quiet`, `forecast_unavailable`, `events_without_forecast`, per-event `lead_days`; precision and recall null when undefined |
+
+### 15.2 CT-05 completion proposal (Claude, 2026-11-29; **proposed, not approved**)
+
+**A. `error_quantiles`** (as implemented in `ml/hydropulse_ml/intervals.py`)
+
+```json
+{"n": 34, "quantiles": {"P05": -0.81, "P10": -0.55, "...": 0, "P95": 0.72}}
+```
+
+| Rule | Value |
+| --- | --- |
+| Numbers shown | Illustrative only |
+| Error | actual day-14 change − predicted change, metres. Positive: the water ended deeper than predicted. Matches §5.7.4: depth = predicted depth + e |
+| Source | Calibration-period errors only |
+| Keys | All 19: `P05`, `P10` … `P95`; linear-interpolation quantiles; non-decreasing |
+| Null | Gate not passed. **Open O1:** also null when `n` < 30 (recommended, matching the interval rule; the current code doesn't enforce it) |
+| Consumer | Null means no probability is shown. Never rebuild quantiles from other fields |
+
+**B. `exceedance_reliability`: not defined.** §5.7.4 names a reliability table and a Brier score against a seasonal base rate for thresholds 0.25–2 m deeper than the current level. The threshold steps, probability bins, base-rate definition and minimum counts are **open (O2)** and will be proposed with M2B-01. Until then the producer writes `null` and consumers show “not available”.
+
+**C. `model_versions` visibility** (matches Schema §4–5)
+
+| Public | Private |
+| --- | --- |
+| `id`, `algorithm`, `purpose`, `training_label_source`, `scope`, `station_id`, `training_subset_fingerprint`, the three config versions, `params`, `seed`, `training_cutoff`, `code_version`, `periods`, `backtest_summary`, `created_at` | `artifact_path` |
+
+`backtest_summary` is public, so it holds no paths, host names or free-text errors. Proposed keys, each nullable: `cutoffs`, `scored_cutoffs`, `non_overlapping_windows`, `mae_xgb_m`, `mae_persistence_m`, `ratio`, `ratio_interval` ([low, high]), `bias_xgb_m`, `last_year_subset` {`cutoffs`, `mae_last_year_m`, `mae_xgb_m`, `mae_persistence_m`}.
+
+**D. Forecast nullability and publication**
+
+| Case | `outcome` | `model_version_id` (evaluation / outlook) | `available` | Predicted values | Interval | `error_quantiles` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Released model, interval supported | passed | set / set | true | set | set | set |
+| Released model, no interval | passed | set / set | true | set | null | per O1 |
+| Released model, missing input or implausible output | passed | set / set | false + reason | null | null | set |
+| Gate passed but **not released** by the user | passed | set / set | false, “No released operational model” | null | null | null |
+| Gate failed | failed | set / set | false + gate reason | null | null | null |
+| Training unavailable | training_unavailable | null / null | false + reason | null | null | null |
+
+- An outlook is available only for a model the user has released for operation (DR-6). Experimental and retrospective research forecasts are **never** written to publication tables.
+- `unavailable_reason` and `outcome_reason` are display text, not codes. Consumers branch on `available` and `outcome` only.
+
+**E. Consumer semantics**
+
+| Situation | Frontend shows |
+| --- | --- |
+| `available = false` | “Outlook unavailable” with the reason; no number, line or interval |
+| `available = true`, interval null | The day-14 endpoint without a range |
+| Outlook expired (§5.3.5) | “Outlook expired”, never as current |
+| `outcome = failed` | Report Card row “failed” with reason and metrics; no accuracy claim |
+| Null metric | “not available”, never 0 |
+
+**Open for approval:** O1, this section’s public-column list and `backtest_summary` keys, and the “not released” row. O2 stays open.

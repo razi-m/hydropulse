@@ -76,7 +76,7 @@ There is no separately deployed application server. The browser reads public dat
 | Columns | `Station`, `District`, `District LGD Code`, `Latitude`, `Longitude`, `Data Acquisition Time`, `Groundwater Level Telemetry 6 Hourly (meter)`, and others mostly `-` |
 | Value | Negative metres relative to ground (−13.057 means 13.057 m below ground) |
 | Time | `DD-MM-YYYY HH:MM`, no time zone; mostly 00/06/12/18 plus irregular minutes. **Assumed IST; this can't be proven from cadence alone** (see §5.1) |
-| Quality (2026 file) | No station code; repeated names at different coordinates; shared coordinates between different series; ~2% values ≥ 0; extreme values up to 2.8 × 10⁶; ~3% duplicate station/time rows; one accented station name. Both files are **valid UTF-8** (verified by strict decode, 2026-11-28); the loader still repairs mis-encoded text in memory and flags irrecoverable replacement characters |
+| Quality (2026 file) | No station code; repeated names at different coordinates; shared coordinates between different series; ~2% values ≥ 0 (6.9% across both files, M1A); extreme values up to 2.8 × 10⁶; 1,245 duplicate rows by station identity (the earlier ~3% grouped by station name alone); one accented station name. Both files are **valid UTF-8** (verified by strict decode, 2026-11-28); the loader still repairs mis-encoded text in memory and flags irrecoverable replacement characters |
 | History | 2021-01-01 onward. About 35 pilot-district stations start late 2022 and about 100 start Feb–Sep 2024. 13 `TSGWD_####` keys stopped in Apr 2025. All 134 current keys are identical across both files. |
 | Station counts (late-Nov window) | 147 keys by prior same-season years: 0 → 5, 1 → 41, 2 → 62, 3 → 19, 4 → 20 |
 
@@ -140,6 +140,14 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 - **Map display:** `plausible` and `confirmed` stations are mapped, with provenance shown ("Location as reported by the source" vs "Location confirmed by <source>"). `conflict` and `unverified` stations are not mapped. A matching locality name never counts as confirmation.
 - **No automatic merging:** series are never merged by name. A relocated well, or a changed name or coordinates in the source, creates a new station; an alias linking two keys is added only manually, with cited evidence (Schema §3.2). Corrected display coordinates never change the station ID.
 - **No valid measurement:** a station with no `ok` reading has `last_measured_at = null`. It is excluded from modelling and shows Insufficient data with "No valid readings yet".
+
+**M1A evidence (2026-11-29; recommendations pending user approval, see [M1A-GateReview](M1A-GateReview.md)).**
+
+- Recommended: keep the sentinel, ≥ 0, > 100 m, 5 m jump and 0.01 m duplicate thresholds.
+- As implemented (`ml/`, config `clean-v1`): rows with missing fields are hard-invalid; one flag per reading in the order conflicting, ground, depth, jump; jump-flagged readings remain in the trailing reference; the later file in name order is the newer snapshot.
+- All conflicting duplicates come from one station (`st_7e3f920ee0df`).
+- 2021–2022 readings fall mostly on 03/09/15/21 of the recorded clock, moving to 00/06/12/18 later. IST remains an assumption.
+- Bachupally: 939 core-lag rows (858 with long lags); 150 training rows first available 2024-02-17; 29 Monday calibration cutoffs, below the 30 needed for an interval; a floor-like plateau near 74.55 m.
 
 ### 5.2 Forecast: XGBoost (decided)
 

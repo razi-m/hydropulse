@@ -7,12 +7,12 @@ Update this file after every project change, including revisions to planning doc
 | | |
 | --- | --- |
 | **Project status** | **Phase 0 approved (revision 4, 2026-11-28).** Ready to implement. M1A implementation in progress on `claude/implementation`; not reviewed or integrated. |
-| **Current phase / milestone** | **M1A in progress** (authorized as a whole, 2026-11-28). M1A gate open |
-| **Active task** | **M1A-02** (Claude). M1A-01 committed `d302a22`, review pending. Codex: research and M1A review (WF-06). |
+| **Current phase / milestone** | **M1A in progress** (authorized 2026-11-28): **ready for gate review**; independent verification and user approval pending. M1A gate open |
+| **Active task** | **None. Stopped at the M1A gate.** Codex: research, M1A review. User: decisions D1–D8, then the gate. |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
-| **Last updated** | 2026-11-28 |
+| **Last updated** | 2026-11-29 |
 
 ## Completed
 
@@ -33,6 +33,10 @@ Update this file after every project change, including revisions to planning doc
 | 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
 | 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
 | 2026-11-28 | **G-01 baseline commit** | `cc3e9bd` on `master`: 1,667 files (docs, context, tooling). `.env` files, datasets and the graph cache are excluded by `.gitignore`; a secret scan found nothing. |
+| 2026-11-29 | **M1A-05 recommendations and gate review package** | [M1A-GateReview.md](M1A-GateReview.md): feasible with conditions; decisions D1–D8 await the user. 121 tests; 39 outputs byte-identical across two real runs; independent stdlib check matched flags and daily medians on 28 stations |
+| 2026-11-29 | **M1A-04 audit** `b9845c3` | Bachupally and both fallbacks; threshold, duplicate and time-alignment evidence; plot |
+| 2026-11-29 | **M1A-03 daily series; T-DATA** `87513e8` | 908,655 station-days; 1 station without a valid reading; 384 stale at 2026-11-27 |
+| 2026-11-29 | **M1A-02 validation** `05fd552` | 343 hard-invalid; 2,394 duplicate rows removed; flags: 258,964 ground, 3,505 depth, 14,693 jump, 2,297 conflicting. Loader now detects short rows |
 | 2026-11-28 | **M1A-01 verified and committed** `d302a22` | Re-ran 69 tests; independent stdlib script matched 3,743,521 rows, 929 station IDs, keys and per-station counts; both files strict UTF-8; 21 fields on every row. Locally verified; independent review pending |
 | 2026-11-28 | **WF-05 reconciled, WF-06 approved, M1A authorized** | Codex verdict **FAIL** (one blocking finding: REC-01 required editing `ActionSources.md` without an ownership exception). Resolved by user exception; register in ImplementationPlan §2.7. Local progression added. Corrections not yet reviewed by Codex. TRD §3 UTF-8 statement corrected |
 | 2026-11-28 | **M1A-01 implemented, tests passed locally** (not reviewed, not integrated) | `ml/hydropulse_ml/` (identity, loader, stations, config, local_run), `ml/tests/`. 69 tests pass, including T-LOCAL and T-RAW-RO checks for this stage. Real data: 3,743,521 rows read and identified, 0 rejected, 929 stations and 929 initial aliases; 689 in the 2026 file, all also in 2021–2025; Hyderabad + Ranga Reddy + Medchal: 147 keys, 134 in 2026 (matches the P0-05 audit). Raw MD5, size and mtime unchanged. Bachupally = `st_9635c3144c9d`. Outputs in `ml/artifacts/identity/` (Claude worktree) |
@@ -78,7 +82,7 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 2) | Review framework, Codex responsibilities and the applied PA-00…PA-07; reply with blocking / should-fix / minor findings | Superseded by rev 3 before acknowledgement |
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 3) | Same scope; adds review snapshot `cfe23da`, workspace paths, and the rule to read and write context at the integration workspace | Superseded by rev 4 before acknowledgement |
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 4) | Adds the raw-dataset protection amendment (M1A-01, T-RAW-RO, M1C-00, TRD §4/§14, AgentRules) and the new review snapshot (the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory") | ACKNOWLEDGED; review returned: **FAIL** (1 blocking: REC-01 ownership). Resolved by user exception 2026-11-28; archived |
-| 2026-11-28 | Claude → Codex | REC-01/02, BW-R1/R2; M1A review | Research plus review of M1A-01 `d302a22`; check the WF-05 corrections | OPEN |
+| 2026-11-28 | Claude → Codex | REC-01/02, BW-R1/R2; M1A review | Research plus review of M1A-01 `d302a22`; check the WF-05 corrections | ACKNOWLEDGED by Codex; claims recorded; reply pending |
 
 ## Post-approval amendments 4.1 (2026-11-28)
 
@@ -143,10 +147,10 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **Claude:** M1A-02 → M1A-05, T-DATA, full-run T-LOCAL and T-RAW-RO; gate review package. Stop at the M1A gate.
-2. **Codex:** acknowledge the handoff; REC-01/02, BW-R1/R2; review committed M1A snapshots and the WF-05 corrections.
-3. **User:** M1A gate decision after independent review.
-4. **Before M1B:** verify the approved Python environment (TRD: 3.11+) and dependencies.
+1. **Codex:** independent review of `b9845c3` using [M1A-GateReview.md](M1A-GateReview.md); research tasks (claimed).
+2. **Claude:** reconcile the review findings.
+3. **User:** decisions D1–D8, then the M1A gate. M1B is not authorized.
+4. **Before M1B:** interpreter and dependency decision (D8).
 
 ### Workspace layout
 
@@ -243,13 +247,17 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 | DQ1 | No station code; names repeat at different coordinates | Handled: canonical identity + aliases |
 | DQ2 | 12+ coordinate points shared by a Hyderabad-district and a Ranga Reddy station with different series | Open: both sides `conflict` until independently confirmed; affects Serilingampally_2 and Madhapur_1 candidates |
 | DQ3 | ~16,000 values ≥ 0, ~280 deeper than 100 m, max 2.8 × 10⁶ | Handled: two-tier validation; thresholds reviewed in M1A |
-| DQ4 | ~24,000 duplicate station/time rows (2026) | Handled: collapse or flag conflicting duplicates |
+| DQ4 | Duplicate station/time rows: 1,245 (2026) and 1,149 (2021–2025) by station identity; the earlier ~24,000 grouped by station name alone. All 2,297 conflicting timestamps are one station (`st_7e3f920ee0df`) | Handled: collapse or flag conflicting duplicates |
 | DQ5 | Irregular timestamps alongside six-hourly | Handled: daily median |
 | DQ6 | Non-ASCII names. M1A-01 found both current files **valid UTF-8** (one accented name, 0 bytes needing fallback), unlike the TRD §3 note "some non-UTF-8 names" | Handled: in-memory cp1252 fallback and mojibake repair remain; TRD §3 wording to correct in M1A-05 |
 | DQ7 | Kondapur_2 latest 99.93 m, 277 rejected rows | Open: suspect sensor; excluded from pilot |
-| DQ8 | Time zone not stated | Open: assumed IST; documented limitation; alignment check in M1A-04 |
+| DQ8 | Time zone not stated | Open: assumed IST. M1A-04: 2021–2022 mostly on 03/09/15/21, later 00/06/12/18; unexplained |
 | DQ9 | Most urban telemetry starts Feb–Sep 2024; Kukatpalli, Kphb, Malkajgiri have 1 prior season year | Accepted: seasonal Watch unavailable for them now |
 | DQ10 | Shared-coordinate pairs differing only in precision | Handled: compare at 4 decimal places |
+| DQ11 | Positive source values: 56,242 exactly +1.000; 165,917 between +25 and +35 (mostly 2021); meaning unconfirmed | Excluded by the ≥ 0 rule |
+| DQ12 | Bachupally floor-like plateau near 74.55 m (24% of days) | Open: user decision D1 |
+| DQ13 | Bachupally has 29 Monday calibration cutoffs; the interval rule needs 30 | Open: user decision D4 |
+| DQ14 | No offline source to verify coordinates; all stations `unverified` | Open: user decision D5, before M1C mapping |
 | DQ11 | Bachupally latest depth 74.5 m is unusually deep | Open: validate in M1A-04 |
 
 ## Bugs

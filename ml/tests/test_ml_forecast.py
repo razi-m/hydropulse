@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 import ml_synthetic as s
-from hydropulse_ml import backtest as bt, benchmarks, evaluation, features, intervals, model
+from hydropulse_ml import backtest as bt, benchmarks, evaluation, features, intervals, model, watch
 from hydropulse_ml.daily import daily_levels
 from hydropulse_ml.validation import flag_readings
 
@@ -356,6 +356,9 @@ def test_failed_gate_publishes_no_prediction(evaluated):
     assert outlook["unavailable_reason"] == "Did not beat persistence"
     assert warning["forecast"]["state"] == "unavailable"
     assert warning["forecast_evidence"] is None
+    # The decision-table wording is the warning's label.
+    assert warning["label"] == watch.decide(warning["observed"]["state"], "unavailable")["label"]
+    assert warning["output_note"] == "local evaluation output; not published"
 
 
 def test_passed_gate_gives_forecast_and_interval_only_when_supported(evaluated):

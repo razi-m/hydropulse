@@ -208,7 +208,7 @@ def live_outlook_and_warning(series: pd.Series, params: dict, gate: dict, interv
             + (f" ({forecast.reason})" if forecast.reason else "")])),
         "action_text": evidence.action_text(decision["status"], evidence_band),
         "is_new_watch": watching,
-        "label": "local evaluation output; not published",
+        "output_note": "local evaluation output; not published",
     }
     training = {"params": params, "training_cutoff": str(t0.date()), "rows": rows,
                 "booster": booster, "target_column": TARGET}

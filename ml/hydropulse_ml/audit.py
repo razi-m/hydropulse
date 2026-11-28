@@ -83,7 +83,7 @@ def depth_report(station_daily: pd.DataFrame, as_of) -> dict:
     values = series.dropna()
     latest_day, latest = values.index[-1], values.iloc[-1]
     as_of = pd.Timestamp(as_of)
-    offset = np.abs(values.index.dayofyear - as_of.dayofyear)
+    offset = np.abs(values.index.day_of_year - as_of.day_of_year)
     season = values[(np.minimum(offset, 365 - offset) <= SEASON_HALF_WINDOW_DAYS)]
 
     # Most populated narrow depth band: a repeated limit shows up as a spike.
@@ -261,7 +261,7 @@ def station_audit(station_id: str, flagged: pd.DataFrame, levels: pd.DataFrame,
             "valid_days": int(statistics["valid_days"]),
             "span_days": None if pd.isna(statistics["span_days"]) else int(statistics["span_days"]),
             "span_coverage": _round(statistics["span_coverage"], 4),
-            "coverage_current_year": _round(len(this_year) / as_of.dayofyear, 4),
+            "coverage_current_year": _round(len(this_year) / as_of.day_of_year, 4),
             "prior_same_season_years": season_years,
             "longest_gaps": [{"start": _day(g.gap_start), "end": _day(g.gap_end),
                               "missing_days": int(g.missing_days)}

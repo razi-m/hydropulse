@@ -121,3 +121,12 @@ def test_ambiguous_station_name_is_refused():
                 {"id": "b", "district": "D", "display_name": "N"}]
     with pytest.raises(ValueError):
         audit.resolve_station(stations, "D", "N")
+
+
+def test_station_notes_cover_the_approved_stations():
+    from hydropulse_ml.local_run import station_notes
+
+    notes = station_notes()
+    assert "plateau" in notes["st_9635c3144c9d"]["quality_note"]
+    assert notes["st_9635c3144c9d"]["pilot_excluded"] is False
+    assert notes["st_7e3f920ee0df"]["pilot_excluded"] is True

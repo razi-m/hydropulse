@@ -25,7 +25,7 @@ from .stations import StationRegistry
 STATION_COLUMNS = ["id", "source_key", "source_name", "display_name", "district",
                    "district_lgd_code", "source_latitude", "source_longitude",
                    "display_latitude", "display_longitude", "coord_status", "coord_source",
-                   "coord_note", "is_pilot", "first_measured_at", "last_measured_at"]
+                   "coord_note", "is_pilot", "quality_note", "first_measured_at", "last_measured_at"]
 ALIAS_COLUMNS = ["source_key", "station_id", "reason"]
 REJECTED_COLUMNS = ["source_file", "source_row", "reject_reason", "raw_district", "raw_station",
                     "district_lgd_code", "latitude_raw", "longitude_raw", "measured_at_raw",
@@ -81,6 +81,11 @@ def _frame_text(frame: pd.DataFrame) -> str:
 def _dates(frame: pd.DataFrame, *columns: str) -> pd.DataFrame:
     """Write calendar days without a time of day."""
     return frame.assign(**{c: frame[c].dt.strftime("%Y-%m-%d") for c in columns})
+
+
+def station_notes(path: Path = config.ML_ROOT / "station_notes.json") -> dict:
+    """User-approved data-quality notes by station id."""
+    return json.loads(path.read_text(encoding="utf-8"))["stations"]
 
 
 def audit_targets(path: Path = config.ML_ROOT / "audit_stations.json") -> list[dict]:
@@ -184,7 +189,9 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
     found_gaps = daily.gaps(levels)
     coverage = daily.monthly_coverage(levels, as_of)
     measured = statistics.set_index("station_id")
+    notes = station_notes()
     for station in stations:
+        station["quality_note"] = notes.get(station["id"], {}).get("quality_note")
         for column in ("first_measured_at", "last_measured_at"):
             value = measured.at[station["id"], column]
             station[column] = None if pd.isna(value) else value.strftime("%Y-%m-%dT%H:%M+05:30")

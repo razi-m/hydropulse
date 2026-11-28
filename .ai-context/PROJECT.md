@@ -17,4 +17,5 @@
   - **Codex:** frontend and database (`frontend/`, `db/`).
   - **User:** final authority on scope, architecture, contracts, gates, commits, merges and external services.
 - **Integration workspace:** the original repository folder on `master`. It holds the authoritative `.ai-context/` and `docs/TRACKER.md`. Agents code in separate worktrees once they are set up (see ImplementationPlan §2.5).
-- **Important commands:** not yet established (no code); see `docs/AgentRules.md` §5 for the planned commands.
+- **Research ownership exception (2026-11-28):** Codex maintains `docs/ActionSources.md` for its research tasks.
+- **Important commands** (ML, from `ml/` in the Claude worktree): `python -m pytest` (includes the read-only real-data test); `python -m hydropulse_ml.local_run`. Other commands: planned, `docs/AgentRules.md` §5.

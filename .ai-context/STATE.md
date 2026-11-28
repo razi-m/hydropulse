@@ -2,27 +2,24 @@
 
 Maintained by the integration coordinator (Claude) in the integration workspace. Codex may add or update **its own** rows in "Active claims" only (AgentRules §6.3).
 
-- **Current objective:** HydroPulse (Datanyx '26, PS #1705). Phase 0 approved (revision 4). **Dual-agent framework (WF-01) and PA-00…PA-07 approved by the user, 2026-11-28.**
-- **Current milestone:** M0 complete; workspace setup pending. **M1A not started.**
-- **Git:** integration branch `master`, HEAD `cc3e9bd` (Phase 0 baseline, verified 2026-11-28). The framework docs are uncommitted, waiting for WF-02 authorization. No other branches or worktrees exist.
-- **Last verified progress:**
-  - Both NWDP CSVs are in `ml/data/raw/` (MD5s verified).
-  - Research pass 1 is in `docs/ActionSources.md`.
-  - Supabase pooler reachable over TCP (login untested).
-- **Dependency status:**
-  - WF-02 (commit) → WF-03 (worktrees) → WF-04 (data path; **no credentials**) and WF-05 (Codex acknowledgement) → WF-06 (assignment). All await user authorization.
-  - M1A-01 and the research track depend on WF-06 (PA-00).
-- **Contract versions:** CT-01…CT-09 are all `draft` (registry: `docs/TRD.md` §15). CT-01 and CT-03 drafting may start after the M1A gate (PA-06).
-- **Latest integration checkpoint:** `cc3e9bd`.
-- **Blockers:**
-  - Workspace setup authorization (WF-02, WF-03).
-  - S-00 waived (a security condition at M1C, before credentials enter any worktree).
-  - P0-09 judging criteria unknown.
+- **Current objective:** HydroPulse (Datanyx '26, PS #1705). Phase 0 approved (revision 4); dual-agent framework approved.
+- **Current milestone:** **M1A authorized** (user, 2026-11-28) and in progress. Stop at the M1A gate; M1B is not authorized.
+- **Setup:** WF-01…WF-06 done. WF-05 verdict was FAIL; reconciled (ImplementationPlan §2.7). Codex hasn't re-reviewed the corrections.
+- **Git:** `master` (documentation) holds the commit "WF-05 reconciliation, WF-06 approval, M1A authorization" on top of `7d9d1b5`. Implementation is on `claude/implementation`; M1A-01 = `d302a22`. Implementation is not merged into `master`.
+- **Workspaces:**
+  - integration: `D:\Projects\Datanyx'26` [`master`], **authoritative** for `.ai-context/*` and `docs/TRACKER.md`;
+  - Claude: `D:\Projects\HydroPulse-Claude` [`claude/implementation`];
+  - Codex: `D:\Projects\HydroPulse-Codex` [`codex/implementation`].
+- **Last verified progress:** M1A-01: 69 tests pass; real run 3,743,521 rows, 929 stations, 0 rejected; independently cross-checked with a stdlib script. Artifacts: Claude worktree `ml/artifacts/identity/`.
+- **Contract versions:** CT-01…CT-09 are all `draft` (TRD §15).
+- **Latest integration checkpoint:** the documentation commit above, synchronized into both worktrees.
+- **Blockers:** none for M1A. Later: credential rotation before M1C database access; P0-09 judging criteria unknown.
 
 ## Active claims
 
 | Task | Agent | Claimed | Stage | Scope (paths) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | No implementation task claimed |
+| M1A-01 | Claude | 2026-11-28 | tests-passed-local | `D:\Projects\HydroPulse-Claude\ml\` | Committed `d302a22`; independent review pending |
+| M1A-02 | Claude | 2026-11-28 | claimed | `D:\Projects\HydroPulse-Claude\ml\` | Local progression |
 
 Stage values: `claimed` → `implemented-local` → `tests-passed-local` → `reviewed` → `integrated` (AgentRules §6.2).

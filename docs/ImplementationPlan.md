@@ -50,9 +50,9 @@
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | WF-01 | Dual-agent documentation and ownership configuration: AGENTS.md, CLAUDE.md, AgentRules §6, plan ownership, TRD §15 registry, tracker, `.ai-context` | Claude | P0 | P0-07 | M | **done**: approved by the user 2026-11-28 (PA-00…PA-07 applied) |
-| WF-02 | Authorize a commit of the WF-01 documentation on `master` (baseline `cc3e9bd` already exists) | User | P0 | WF-01 | S | todo |
-| WF-03 | Authorize and run the worktree setup (§2.5) | User (Claude runs the commands once authorized) | P0 | WF-02 | S | todo |
-| WF-04 | Dataset and environment isolation: raw data read-only from the integration workspace; artifacts per worktree; user places `.env` files per agent (§2.5) | User (credential placement); Claude (configuration plan) | P0 | WF-03 | S | todo |
+| WF-02 | Authorize a commit of the WF-01 documentation on `master` (baseline `cc3e9bd` already exists) | User | P0 | WF-01 | S | **done**: `cfe23da` (2026-11-28) |
+| WF-03 | Authorize and run the worktree setup (§2.5) | User (Claude runs the commands once authorized) | P0 | WF-02 | S | **done**: both worktrees created from `cfe23da` (2026-11-28) |
+| WF-04 | Dataset and environment isolation: raw data read-only from the integration workspace; artifacts per worktree; user places `.env` files per agent (§2.5) | User (credential placement); Claude (configuration plan) | P0 | WF-03 | S | **done**: credential-free; `ml/.env` raw-data path only (2026-11-28) |
 | WF-05 | Initial context synchronization: Codex reads AGENTS.md, AgentRules §6, this plan and STATE, and acknowledges via HANDOFF | Joint: coordinator Claude; Codex acknowledges | P0 | WF-03 | S | todo |
 | WF-06 | Initial task assignment: M1A-01 → Claude; REC-01/02 and BW-R1/R2 → Codex; claims recorded in STATE | User approves; Claude records | P0 | WF-04, WF-05 | S | todo |
 

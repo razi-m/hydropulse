@@ -211,57 +211,36 @@ export const BOREWELL_SAMPLES: BorewellSample[] = [
   },
 ];
 
-const FALLBACK_WEATHER: WeatherSnapshot = {
-  source: 'Cached Baseline (Offline Fallback)',
-  fetchedAt: 'Baseline reference',
-  recent30dRainMm: 42.6,
-  forecast16dRainMm: 14.2,
-  latestTempMaxC: 30.8,
-  dailySeries: Array.from({ length: 14 }, (_, i) => ({
-    date: `Day ${i + 1}`,
-    rainMm: i % 5 === 0 ? 6.4 : i % 3 === 0 ? 1.8 : 0,
-    tempMaxC: 29.5 + (i % 4) * 0.6,
-    isForecast: i >= 7,
-  })),
+const unavailableWeather: WeatherSnapshot = {
+  source: 'Weather unavailable', fetchedAt: 'Unavailable', recent30dRainMm: null,
+  forecast16dRainMm: null, latestTempMaxC: null, dailySeries: [],
 };
 
 export async function fetchHyderabadWeather(): Promise<WeatherSnapshot> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    const url =
-      'https://api.open-meteo.com/v1/forecast?latitude=17.3850&longitude=78.4867&daily=temperature_2m_max,precipitation_sum&past_days=30&forecast_days=16&timezone=Asia%2FKolkata';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=17.3850&longitude=78.4867&daily=temperature_2m_max,precipitation_sum&past_days=30&forecast_days=16&timezone=Asia%2FKolkata';
     const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) return unavailableWeather;
     const data = await res.json();
-    const dates: string[] = data.daily.time;
-    const rain: number[] = data.daily.precipitation_sum;
-    const temp: number[] = data.daily.temperature_2m_max;
-    const splitIdx = 30;
-    const recent30dRainMm = Number(
-      rain.slice(0, splitIdx).reduce((a, b) => a + (b || 0), 0).toFixed(1)
-    );
-    const forecast16dRainMm = Number(
-      rain.slice(splitIdx).reduce((a, b) => a + (b || 0), 0).toFixed(1)
-    );
-    const dailySeries = dates.slice(16).map((d, idx) => ({
-      date: d.slice(5),
-      rainMm: Number((rain[idx + 16] || 0).toFixed(1)),
-      tempMaxC: Number((temp[idx + 16] || 30).toFixed(1)),
-      isForecast: idx + 16 >= splitIdx,
+    const dates = data.daily?.time;
+    const amounts = data.daily?.precipitation_sum;
+    if (!Array.isArray(dates) || dates.length !== 46 || !Array.isArray(amounts) || amounts.length !== dates.length ||
+        !dates.every(day => typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) ||
+        !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude) || data.daily_units?.precipitation_sum !== 'mm') return unavailableWeather;
+    const rainDays = dates.map((date: string, i: number) => ({
+      date, value: Number.isFinite(amounts[i]) && amounts[i] >= 0 ? Number(amounts[i]) : null,
+      forecast: i >= 30,
     }));
-    return {
-      source: 'Open-Meteo Live (Hyderabad)',
-      fetchedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-      recent30dRainMm,
-      forecast16dRainMm,
-      latestTempMaxC: Number((temp[splitIdx - 1] || 30).toFixed(1)),
-      dailySeries,
-    };
-  } catch {
-    return FALLBACK_WEATHER;
-  }
+    const total = (rows: typeof rainDays) => rows.some(row => row.value === null) ? null :
+      Number(rows.reduce((sum,row) => sum + (row.value ?? 0), 0).toFixed(1));
+    const temperature = (i: number) => Number.isFinite(data.daily.temperature_2m_max?.[i]) ? Number(data.daily.temperature_2m_max[i]) : null;
+    return { source: 'Open-Meteo Live (Hyderabad)', grid:[data.latitude,data.longitude], rainDays,
+      fetchedAt:new Date().toISOString(), recent30dRainMm:total(rainDays.slice(0,30)), forecast16dRainMm:total(rainDays.slice(30)),
+      latestTempMaxC:temperature(29), dailySeries:rainDays.map((row,i)=>({date:row.date,rainMm:row.value,tempMaxC:temperature(i),isForecast:row.forecast})) };
+  } catch { return unavailableWeather; }
+  finally { clearTimeout(timeout); }
 }
 
 /**

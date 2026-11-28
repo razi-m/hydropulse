@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
+import { preview } from 'vite';
+
+const executable = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/chromium', '/usr/bin/google-chrome']
+  .find(file => file && existsSync(file));
+assert(executable, 'Set CHROME_BIN to a local Chromium executable.');
+const results = await mkdtemp(path.join(os.tmpdir(), 'hydropulse-atlas-'));
+const profile = path.join(results, 'profile');
+await mkdir(profile);
+const server = await preview({ preview: {host:'127.0.0.1', port:0} });
+const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+const chrome = spawn(executable, ['--headless=new','--disable-sync','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'], {windowsHide:true,stdio:'ignore'});
+let ws;
+try {
+  const portFile = path.join(profile, 'DevToolsActivePort');
+  for (let i=0; i<120 && !existsSync(portFile); i++) await pause(100);
+  const debug = 'http://127.0.0.1:' + (await readFile(portFile,'utf8')).split(/\r?\n/)[0];
+  const target = (await fetch(debug+'/json/list').then(r=>r.json())).find(t=>t.type==='page');
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.onopen=resolve; ws.onerror=reject;});
+  let seq = 0;
+  const pending = new Map();
+  function call(method,params={}) {
+    const id=++seq;
+    return new Promise((resolve,reject)=>{
+      pending.set(id,{resolve,reject}); ws.send(JSON.stringify({id,method,params}));
+    });
+  }
+  let wetResponse = false;
+  const faults=[];
+  const responses=[];
+  ws.onmessage=({data})=>{
+    const {id,method,params:p,result,error}=JSON.parse(data);
+    if (id) {const task=pending.get(id); if(task){pending.delete(id); error ? task.reject(Error(error.message)) : task.resolve(result);} return;}
+    if(method==='Runtime.exceptionThrown') faults.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text);
+    if(method==='Runtime.consoleAPICalled' && p.type==='error') faults.push(p.args.map(v=>v.value??v.description).join(' '));
+    if(method==='Network.responseReceived') responses.push([p.response.url,p.response.status]);
+    if(method==='Fetch.requestPaused'){
+      if(!wetResponse || !p.request.url.includes('api.open-meteo.com')) {
+        void call('Fetch.failRequest',{requestId:p.requestId,errorReason:'InternetDisconnected'}); return;
+      }
+      const dates=Array.from({length:46},(_,i)=>new Date(Date.UTC(2026,9,i+1)).toISOString().slice(0,10));
+      const payload={latitude:17.4,longitude:78.5,daily_units:{precipitation_sum:'mm'},daily:{
+        time:dates,precipitation_sum:dates.map((_,i)=>i===1?null:i%12),temperature_2m_max:dates.map(()=>28)}};
+      void call('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:200,responseHeaders:[
+        {name:'Content-Type',value:'application/json'}, {name:'Access-Control-Allow-Origin',value:'*'}
+      ],body:Buffer.from(JSON.stringify(payload)).toString('base64')});
+    }
+  };
+  async function dom(expression) {
+    const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});
+    if(r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    return r.result.value;
+  }
+  async function check(expression) {
+    for(let i=0;i<70;i++){if(await dom('Boolean('+expression+')')) return;await pause(100);}
+    throw Error('Browser assertion: '+expression+' at '+await dom('location.pathname'));
+  }
+  const click = selector => dom('document.querySelector('+JSON.stringify(selector)+').click()');
+  const nav = route => call('Page.navigate',{url:origin+route});
+  await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
+  await call('Fetch.enable',{patterns:[{urlPattern:'https://*'}]});
+  for(const width of [1440,768,360]){
+    const height=width===360?800:900;
+    await call('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:width===360});
+    await call('Emulation.setTouchEmulationEnabled',{enabled:width===360});
+    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:width===360?'reduce':'no-preference'}]});
+    for(const route of ['/','/about','/workflow','/features','/map','/forecast','/history','/report','/impact']){
+      await nav(route);
+      await check('location.pathname === '+JSON.stringify(route)+' && document.querySelector("main h1") && document.querySelector(".atlasHeader")');
+      if(route==='/map') await check('document.querySelectorAll(".leaflet-overlay-pane path").length > 140');
+      await pause(420);
+      const size = await dom('({content:document.documentElement.scrollWidth, viewport:document.documentElement.clientWidth})');
+      assert(size.content <= size.viewport+1,route+' overflow '+JSON.stringify(size)+' at '+width);
+      if(width!==768){
+        const shot=await call('Page.captureScreenshot',{format:'png'});
+        await writeFile(path.join(results,width+'-'+(route.slice(1)||'home')+'.png'),Buffer.from(shot.data,'base64'));
+      }
+      if(route==='/workflow'){
+        await click('.workflowRail button:last-child');await check('document.querySelector(".workPanel h2").textContent.includes("residents")');
+      }
+      if(route==='/report') await check('document.body.innerText.includes("0.984") && document.body.innerText.includes("0.95")');
+    }
+    console.log('Routes and layout passed at '+width+'px');
+  }
+  await nav('/map');await check('document.querySelectorAll(".leaflet-overlay-pane path").length>140');
+  await click('.wardShortcuts button:not(.selected)');
+  const ward=await dom('document.querySelector(".wardDetailHeading h3").textContent');
+  await click('.expandMapButton');await check('document.querySelector(".mapExpanded")');
+  await click('.atlasLegend summary');await check('document.querySelector(".atlasLegend").open');
+  await click('.atlasOverlays input');await check('!document.querySelector(".atlasOverlays input").checked');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await check('!document.querySelector(".mapExpanded")');
+  await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b=>b.textContent==="Rainfall").click()');
+  await check('document.querySelector(".rainPeriod").innerText.includes("Rainfall unavailable")');
+  await click('.atlasMenu');await click('#atlas-nav a[href="/forecast"]');await check('location.pathname==="/forecast"');
+  await click('.scenarioDemo summary');await check('document.querySelector(".scenarioDemo").open && document.querySelector(".recharts-surface")');
+  await dom('history.back()');await check('location.pathname==="/map" && !document.querySelector(".mapSection").parentNode.hidden');
+  assert.equal(await dom('document.querySelector(".wardDetailHeading h3").textContent'),ward);
+  await dom('history.forward()');await check('location.pathname==="/forecast"');
+  wetResponse=true;await nav('/map');await check('document.querySelectorAll(".leaflet-overlay-pane path").length>140');
+  await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b=>b.textContent==="Rainfall").click()');
+  await check('document.querySelector(".rainPeriod select")');
+  for(const [index,color] of [[0,'#ad5148'],[1,'#89908c'],[11,'#35745e']]){
+    await dom('(()=>{const s=document.querySelector(".rainPeriod select");s.selectedIndex='+index+';s.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await check('document.querySelector(".leaflet-overlay-pane path[fill=\''+color+'\']")');
+  }
+  assert(responses.some(([url,code])=>url.endsWith('/data/hyderabad-wards.geojson') && code===200));
+  assert.deepEqual(faults,[]);
+  console.log('Fullscreen, overlays, legend, history navigation, fixture chart, missing rainfall and injected grid samples passed. No application exceptions or console errors.');
+  if (process.argv.includes('--live')) {
+    await call('Fetch.disable');
+    await nav('/map');
+    await check('document.querySelectorAll(".leaflet-overlay-pane path").length > 140');
+    await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b => b.textContent === "Rainfall").click()');
+    for (let i = 0; i < 100 && !await dom('document.querySelector(".rainPeriod select") !== null'); i++) await pause(100);
+    console.log('Live browser observations', await dom('({dates:document.querySelector(".rainPeriod select")?.length ?? 0, period:document.querySelector(".rainPeriod")?.innerText.slice(0,140),tiles:[...document.querySelectorAll(".leaflet-tile")].filter(t=>t.naturalWidth>0).length})'));
+    const liveShot = await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(path.join(results,'live-map.png'),Buffer.from(liveShot.data,'base64'));
+  }
+  console.log('Screenshots: '+results);
+} finally {
+  ws?.close(); chrome.kill(); await new Promise(resolve=>server.httpServer.close(resolve));
+}

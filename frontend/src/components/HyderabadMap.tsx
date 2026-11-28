@@ -11,10 +11,16 @@ import {
   ForecastHorizon,
   MapLayerMode,
   RiskTierFilter,
-  WardMetric,
+  WardMetric, WeatherSnapshot,
 } from '../types/water';
 
+const rainColors = ['#ad5148','#cc894e','#ddc067','#9ebb78','#35745e'];
+const missingColor = '#89908c';
+
 interface HyderabadMapProps {
+  weather: WeatherSnapshot;
+  expanded: boolean;
+  active: boolean;
   selectedWard: WardMetric;
   onSelectWard: (ward: WardMetric) => void;
   layer: MapLayerMode;
@@ -26,6 +32,7 @@ interface HyderabadMapProps {
 }
 
 export function HyderabadMap({
+  weather, expanded, active,
   selectedWard,
   onSelectWard,
   layer,
@@ -45,6 +52,30 @@ export function HyderabadMap({
   const [zonesGeo, setZonesGeo] = useState<GeoJSON.FeatureCollection | null>(null);
   const [mapReady, setMapReady] = useState(false);
 
+  const [boundaryError, setBoundaryError] = useState(false);
+  const [tileError, setTileError] = useState(false);
+  const [date, setDate] = useState('');
+  const days = weather.rainDays ?? [];
+  const day = days.find(entry => entry.date === date) ?? days.filter(entry => !entry.forecast).slice(-1)[0];
+  const wet = useMemo(() => (weather.rainDays ?? []).filter(entry => !entry.forecast && entry.value !== null && entry.value > 0)
+    .map(entry => entry.value as number).sort((a, b) => a - b), [weather.rainDays]);
+  const cuts = [0.25,0.5,0.75].map(q => wet[Math.max(0, Math.ceil(wet.length*q)-1)]);
+  const value = day?.value ?? null;
+  const rainColor = value === null ? missingColor : value === 0 ? rainColors[0] :
+    !wet.length ? missingColor : rainColors[1 + cuts.filter(limit => value > limit).length];
+  useEffect(() => {
+    if (!active) return;
+    const handle = requestAnimationFrame(() => mapRef.current?.invalidateSize({animate:false,pan:false}));
+    return () => cancelAnimationFrame(handle);
+  }, [expanded, active]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || layer !== 'rainfall' || !weather.grid || !day) return;
+    const marker = L.circleMarker(weather.grid, {radius:10,color:'#253a32',weight:2,fillColor:rainColor,fillOpacity:1})
+      .bindTooltip('Hyderabad model grid · ' + day.date + ' · ' + (value === null ? 'No data' : value + ' mm')).addTo(map);
+    return () => { marker.remove(); };
+  }, [mapReady,layer,weather.grid,day,value,rainColor]);
+
   // Load processed GHMC GeoJSON files once
   useEffect(() => {
     let active = true;
@@ -57,7 +88,7 @@ export function HyderabadMap({
         setWardsGeo(w);
         setZonesGeo(z);
       })
-      .catch(() => {});
+      .catch(() => { if (active) setBoundaryError(true); });
     return () => {
       active = false;
     };
@@ -91,7 +122,7 @@ export function HyderabadMap({
       attribution: '&copy; OpenStreetMap contributors | GHMC Boundaries (DataMeet)',
       maxZoom: 19,
       className: 'jd-dark-osm-tiles',
-    }).addTo(map);
+    }).on('tileerror', () => setTileError(true)).addTo(map);
 
     markersGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -120,6 +151,7 @@ export function HyderabadMap({
         }
         const score = getWardScoreForLayer(props, layer, horizon);
         const tier = getTierFromScore(score);
+        if (layer === 'rainfall') return { fillColor: '#c4c8be', fillOpacity:0.22, color:'#74877a', weight:0.8 };
         const isSelected = props.id === selectedWard.id;
         const matchesFilter = tierFilter === 'all' || tierFilter === tier;
 
@@ -135,15 +167,9 @@ export function HyderabadMap({
         const props = feature.properties as WardMetric;
         const score = getWardScoreForLayer(props, layer, horizon);
         const tier = getTierFromScore(score);
-        const tierLabel =
-          tier === 'critical'
-            ? 'RED · LESS WATER / CRITICAL'
-            : tier === 'watch'
-            ? 'AMBER · WATCH'
-            : 'GREEN · MORE WATER / HEALTHY';
-
+        const tierLabel = 'Illustrative ' + tier + ' tier';
         layerObj.bindTooltip(
-          `<div class="jd-tooltip">
+          layer === 'rainfall' ? props.name + ' · No ward rainfall measurement' : `<div class="jd-tooltip">
             <div class="jd-tt-zone">${props.zone} · Ward ${props.wardNo}</div>
             <div class="jd-tt-name">${props.name}</div>
             <div class="jd-tt-badge ${tier}">${tierLabel}</div>
@@ -230,7 +256,7 @@ export function HyderabadMap({
           fillOpacity: 0.95,
         });
         marker.bindTooltip(
-          `<div class="jd-tooltip"><div class="jd-tt-zone">${st.agency}</div><div class="jd-tt-name">${st.name}</div><div class="jd-tt-grid"><span>Depth: <b>${st.latestDepthM} m</b></span><span>Trend: <b>${st.trend}</b></span></div></div>`,
+          `<div class="jd-tooltip"><div class="jd-tt-zone">Demo station · ${st.agency}</div><div class="jd-tt-name">${st.name}</div><div class="jd-tt-grid"><span>Depth: <b>${st.latestDepthM} m</b></span><span>Trend: <b>${st.trend}</b></span></div></div>`,
           { className: 'jd-leaflet-tooltip' }
         );
         marker.addTo(group);
@@ -249,7 +275,7 @@ export function HyderabadMap({
           fillOpacity: 0.95,
         });
         marker.bindTooltip(
-          `<div class="jd-tooltip"><div class="jd-tt-zone">Borewell ${bw.code} · ${bw.wardName}</div><div class="jd-tt-name">${bw.tier} Failure Risk (${bw.riskScore}%)</div><div class="jd-tt-grid"><span>Yield: <b>${bw.yieldLpm}/${bw.expectedYieldLpm} LPM</b></span><span>Pump: <b>${bw.pumpingHoursPerDay} h/d</b></span></div></div>`,
+          `<div class="jd-tooltip"><div class="jd-tt-zone">Demo borewell ${bw.code} · ${bw.wardName}</div><div class="jd-tt-name">${bw.tier} Failure Risk (${bw.riskScore}%)</div><div class="jd-tt-grid"><span>Yield: <b>${bw.yieldLpm}/${bw.expectedYieldLpm} LPM</b></span><span>Pump: <b>${bw.pumpingHoursPerDay} h/d</b></span></div></div>`,
           { className: 'jd-leaflet-tooltip' }
         );
         marker.addTo(group);
@@ -265,29 +291,24 @@ export function HyderabadMap({
     if (prevIdRef.current !== selectedWard.id) {
       prevIdRef.current = selectedWard.id;
       map.flyTo([selectedWard.lat, selectedWard.lng], Math.max(map.getZoom(), 12.2), {
-        duration: 0.75,
+        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 0.55,
       });
     }
   }, [selectedWard, mapReady]);
 
-  const legendText = useMemo(() => {
-    if (layer === 'recharge') return ['LOWER RECHARGE', 'HIGH RECHARGE POTENTIAL'];
-    if (layer === 'wsi') return ['SEVERE WATER DEFICIT (RED)', 'SURPLUS / BALANCED (GREEN)'];
-    if (layer === 'borewell') return ['HIGH FAILURE RISK (RED)', 'LOW RISK / SAFE (GREEN)'];
-    return ['LESS WATER / CRITICAL (RED)', 'MORE WATER / HEALTHY (GREEN)'];
-  }, [layer]);
-
-  return (
-    <div className="leafletWrap">
-      <div ref={containerRef} className="leafletCanvas" />
-      <div className="mapLegend">
-        <span>{legendText[0]}</span>
-        <i className={layer === 'recharge' ? 'rechargeRamp' : 'ragRamp'} />
-        <span>{legendText[1]}</span>
-      </div>
-      <div className="mapCreditBadge">
-        145 GHMC WARDS · HYDERABAD GEOJSON (DATAMEET/OSM) + ILLUSTRATIVE WATER LAYER
-      </div>
-    </div>
-  );
+  const stops = layer === 'recharge' ? [0,50,70] : [0,32,42,53,65,76];
+  const colors = layer === 'rainfall' ? rainColors : stops.map(score => getColorForScore(score,layer));
+  return <div className="leafletWrap">
+    <div ref={containerRef} className="leafletCanvas" aria-label="Hyderabad ward map"/>
+    {layer === 'rainfall' && <div className="rainPeriod">{days.length ? <label>Daily rainfall <select aria-label="Rainfall date" value={day?.date} onChange={e => setDate(e.target.value)}>
+      {days.map(row => <option key={row.date} value={row.date}>{row.date} · {row.forecast ? 'forecast' : 'model estimate'}</option>)}</select><span>{value === null ? 'No reading' : value + ' mm'}</span></label> :
+      <span>{weather.fetchedAt === 'Loading' ? 'Loading Hyderabad rainfall…' : 'Rainfall unavailable · No verified grid sample'}</span>}</div>}
+    <details className="atlasLegend"><summary>Legend <span aria-hidden="true" className="swatches">{colors.map(c=><i key={c} style={{background:c}}/>)}</span></summary>
+      {layer === 'rainfall' ? <><p>Open-Meteo · daily model grid estimate, mm (IST). One grid point. Ward rainfall is unavailable.</p>
+        <p>Red = 0 mm. Positive totals use wet-day quartiles of the previous 30 model days.</p>
+        {wet.length > 0 && <p>Orange ≤ {cuts[0]} · Yellow ≤ {cuts[1]} · Light green ≤ {cuts[2]} · Deep green above {cuts[2]} mm.</p>}
+        <p>Gray = missing or insufficient reference.</p></> : <p>Illustrative {layer} score, 0–100. Swatches begin at {stops.join(', ')} respectively.</p>}
+    </details>
+    {(boundaryError || tileError) && <span role="status" className="atlasMapStatus">{boundaryError ? 'Boundary files unavailable' : 'Some basemap tiles unavailable'}</span>}
+  </div>;
 }

@@ -1,0 +1,64 @@
+/* The atlas uses the adopted ink, straw and field-green palette. */
+:root{--paper:#f7f6ef;--forest:#22483b;--rule:#bdc8bb;--sub:#4e6258;--hover:160ms;--press:90ms;--reveal:360ms;--ease:cubic-bezier(.2,.7,.25,1);--focus-glow:0 0 0 3px #8faf8760;--hover-lift:-1px;--press-scale:.99;--particle-life:620ms;--page:var(--paper);--ink:#18372d;--surface:#fffef8;--raised:#e6ebdf;--secondary:var(--sub);--hairline:var(--rule)}
+body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.atlasHeader,.atlasFooter{display:flex;align-items:center;gap:24px;padding:0 clamp(16px,4vw,72px);background:var(--paper);color:var(--ink)}
+.atlasHeader{position:sticky;top:0;z-index:85;height:68px;width:100%;border-bottom:1px solid var(--rule)}
+.atlasLogo{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.04em;white-space:nowrap}
+.atlasLogo svg{width:24px;height:24px;stroke-width:1.6}
+.atlasHeader nav{margin-left:auto;display:flex;align-items:center;gap:clamp(8px,1.8vw,32px)}
+.atlasHeader nav a{display:block;padding:12px 0;font-size:14px;color:var(--sub);border-bottom:2px solid transparent}
+.atlasHeader nav [aria-current] a,.atlasHeader nav a:hover{color:var(--forest);border-color:var(--forest)}
+.atlasSkip{position:absolute;top:-80px}.atlasSkip:focus{top:8px;background:white;padding:12px;z-index:2}
+.atlasMenu{display:none}
+.atlasMain{min-height:calc(100svh - 152px);outline:none}
+.atlasHome,.atlasEditorial,.atlasStory,.atlasMain .mapSection>.wrap{max-width:1440px;width:calc(100% - clamp(32px,8vw,144px));margin:auto}
+.atlasHome,.atlasEditorial{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.15fr);align-items:center;gap:clamp(28px,6vw,96px);padding:clamp(48px,8vh,112px) 0;min-height:calc(100svh - 152px)}
+.atlasMain h1,.atlasMain .sectionHeader h1{font-family:Manrope,Arial,sans-serif;font-size:clamp(46px,6vw,96px);font-weight:500;line-height:1.03;letter-spacing:-.06em;margin:20px 0;color:var(--ink);text-wrap:balance}
+.atlasHome h1{font-size:clamp(56px,7.3vw,116px)}
+.kicker,.atlasMain .eyebrow,.plate figcaption,.recordSource,.workPanel small{font:13px/1.5 'DM Mono',monospace;letter-spacing:0;text-transform:none;color:var(--sub)}
+.kicker{display:flex;align-items:center;gap:12px}.surveyMark{width:22px;height:10px;border-block:2px solid var(--forest);transform:skewY(-12deg)}
+.lead,.record p,.workPanel p{font-size:clamp(16px,1.35vw,21px);max-width:58ch;line-height:1.65;color:var(--sub)}
+.heroActions{display:flex;align-items:center;flex-wrap:wrap;gap:24px;margin-top:32px}.heroActions>a:last-child,.atlasFooter>a{text-decoration:underline;text-underline-offset:4px}
+.atlasAction,.atlasExport,.atlasMenu{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:8px 16px;border:1px solid var(--forest);border-radius:5px;background:var(--forest);color:#fff;line-height:1.3}
+.atlasMenu{display:none}.atlasAction svg,.atlasMenu svg,.indexList svg{width:18px;height:18px}.atlasEditorial .atlasAction{margin-top:20px}
+.plate{margin:0;border:1px solid var(--rule);background:#edf0e5}.plate img{display:block;width:100%;height:auto}.plate figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--rule);background:var(--paper)}
+.atlasStory{padding:clamp(32px,5vw,80px) 0}.atlasStory h1{font-size:clamp(44px,4.9vw,76px)}
+.atlasFooter{border-top:1px solid var(--rule);min-height:84px;padding-block:16px;padding-right:max(160px,10vw);flex-wrap:wrap;font-size:13px}.atlasFooter .logo,.atlasFooter .logo span{color:var(--forest);letter-spacing:0}.atlasFooter .logoicon{color:white}
+.atlasFooter>a{margin-left:auto}.workflowLayout{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;gap:clamp(16px,5vw,84px);margin-top:32px;max-width:1060px}
+.workflowRail{border-left:1px solid var(--rule);display:grid}.workflowRail button{position:relative;display:flex;align-items:center;text-align:left;gap:16px;padding:12px 18px;border:0;background:transparent;color:var(--sub)}
+.workflowRail button span{font:13px 'DM Mono',monospace}.workflowRail button[aria-pressed=true]{background:#e5ebde;color:var(--forest)}
+.workflowRail button[aria-pressed=true]:before{content:'';position:absolute;left:-2px;inset-block:8px;width:3px;background:var(--forest);box-shadow:var(--focus-glow);animation:rail-in var(--hover) var(--ease)}
+@keyframes rail-in{from{transform:scaleY(.2)}}.workPanel,.record{border-block:1px solid var(--rule);padding:24px 0}.workPanel h2,.record h2{font-size:clamp(28px,3vw,48px);line-height:1.12;letter-spacing:-.035em;font-weight:500;margin:16px 0}.workPanel dl{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;margin:24px 0 0}.workPanel dt{color:var(--sub)}.workPanel dd{margin:0}
+.indexList{display:grid}.indexList a{display:grid;grid-template-columns:1fr auto;gap:8px;padding:20px 0;border-top:1px solid var(--rule)}.indexList strong{font-size:24px;font-weight:500}.indexList span{grid-column:1;color:var(--sub)}.indexList svg{grid-column:2;grid-row:1/3;align-self:center}
+.analyticsTabs{display:flex;gap:8px;margin:24px 0}.analyticsTabs a,.scenarioDemo summary{padding:12px 16px;border:1px solid var(--rule);border-radius:4px}.analyticsTabs .current{background:var(--forest);color:white}.record{max-width:900px}.record h3{margin-top:24px}.recordSource{display:block;margin-top:16px}.record table{width:100%;max-width:640px;border-collapse:collapse}.record caption{text-align:left;color:var(--sub);padding:12px 0}.record td,.record th{padding:12px 4px;border-bottom:1px solid var(--rule);text-align:left}.record td:last-child,.record th:last-child{text-align:right}.scenarioDemo{margin-top:32px}.scenarioDemo summary,.atlasLegend summary{cursor:pointer}.scenarioDemo .section.wrap{width:100%}
+.atlasMain .mapSection{padding:32px 0}.atlasMain .sectionHeader h1{font-size:clamp(40px,5vw,72px);margin:8px 0}.atlasExport{margin-top:8px}.atlasMain .mapToolbar,.atlasMain .mapOptions,.atlasMain .mapControlGroup,.atlasMain .wardShortcuts{flex-wrap:wrap}.atlasMain .mapWorkspace{min-width:0}.atlasMain .mapPanel,.atlasMain .wardDetails{min-width:0}
+.atlasOverlays{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:8px 12px;margin:0;border:1px solid var(--rule);font-size:13px}.atlasOverlays legend{padding-inline:4px}.atlasOverlays label{display:flex;gap:4px;align-items:center;min-height:32px}.atlasMain .mapOptions{order:initial}
+.atlasLegend{position:absolute;bottom:28px;left:12px;z-index:700;max-width:min(300px,90%);max-height:65%;overflow:auto;border:1px solid var(--rule);border-radius:6px;background:#fffef8;color:var(--ink);font-size:12px;padding:8px 12px}.atlasLegend summary{font-weight:600}.atlasLegend p{margin:8px 0}.swatches{display:inline-flex;margin-left:8px;vertical-align:middle}.swatches i{width:10px;height:6px}.rainPeriod{position:absolute;left:12px;top:12px;z-index:700;background:#fffef8;color:var(--ink);padding:8px;max-width:70%;border:1px solid var(--rule);border-radius:4px}.rainPeriod select{max-width:100%;font:inherit}.atlasMain .mapExpanded .wardDetails{display:block}.atlasMain .mapWorkspace.mapExpanded{inset:0;z-index:200;display:block;border:0;padding:16px;background:var(--paper)}.atlasMain .mapExpanded .largeMap{height:65dvh}.atlasMain .leafletWrap{position:relative}.atlasMain .wardShortcuts{overflow:visible}.atlasMain .mapSearch{min-width:0}.atlasMain .largeMap{position:relative}.atlasMain .largeMap>.expandMapButton{position:absolute;top:80px;right:10px;z-index:710;background:#fffef8;color:var(--ink);font-size:0;gap:0;width:36px;padding:0;justify-content:center}
+.atlasHeader a,.atlasMain button,.atlasMain a{transition:background-color var(--hover),color var(--hover),border-color var(--hover),box-shadow var(--hover),transform var(--press)}
+.atlasMain button:hover,.atlasMain a:hover,.atlasMenu:hover{box-shadow:var(--focus-glow)}.atlasMain button:active,.atlasAction:active{transform:scale(var(--press-scale))}
+:focus-visible{outline:3px solid #427b67;outline-offset:3px}.chatLauncher{z-index:82}.chatPanel[hidden]{display:none}.cursorParticle{animation-duration:var(--particle-life);opacity:.45}.cursorGlow{opacity:.12}
+.atlasHome,.atlasEditorial,.atlasStory,.workPanel{animation:atlas-enter var(--reveal) var(--ease) both}@keyframes atlas-enter{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:850px){.atlasHeader{height:60px}.atlasMenu{display:inline-flex;margin-left:auto}.atlasHeader nav{display:none}.atlasHeader nav.isOpen{display:grid;position:absolute;inset:100% 0 auto;background:var(--paper);padding:12px 20px;grid-template-columns:1fr 1fr;gap:0 16px;border-bottom:1px solid var(--rule)}.atlasHome,.atlasEditorial{grid-template-columns:1fr;gap:32px;min-height:auto}.plate{max-width:650px}.atlasMain .mapWorkspace{grid-template-columns:minmax(0,1fr)}.atlasMain .mapUtilityControls,.atlasMain .mapControlGroup,.atlasMain .mapSearch{width:100%}.atlasMain .mapControlGroup{overflow:visible}.atlasMain .mapSection .wrap{max-width:100%}.atlasMain .wardShortcuts button{white-space:normal}.atlasFooter{padding-right:16px;padding-bottom:72px}.atlasMain .mapWorkspace.mapExpanded{padding:8px}}
+@media(max-width:600px){.workflowLayout{grid-template-columns:minmax(96px,.65fr) minmax(0,1.4fr);gap:12px}.workflowRail button{padding:8px;font-size:13px;gap:6px}.workPanel{padding:12px 0}.workPanel dl{display:block}.workPanel dd{margin-bottom:8px}.workPanel p{font-size:15px}.atlasMain .sectionHeader{display:block}.heroActions{gap:16px}.atlasMain .largeMap{min-height:360px}.atlasMain .mapOptions,.atlasMain .tierControls{max-width:100%;flex-wrap:wrap}.record th,.record td{font-size:14px}.atlasMain .mapControlGroup button{flex:0 0 auto}.atlasMain .sectionHeader>div{min-width:0}.atlasHome{padding-block:40px}.atlasFooter>a{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.atlasHome,.atlasEditorial,.atlasStory,.workPanel,.workflowRail button:before{animation:none!important}.atlasMain *{transition-duration:0s!important}}
+
+.atlasMapStatus{position:absolute;bottom:4px;left:8px;z-index:690;background:#fffef8;color:#314d40;font:11px/1.4 monospace}.rainPeriod span{display:block}.atlasMain .mapExpanded .expandMapButton{position:absolute;top:80px;left:auto;right:10px;bottom:auto}.atlasMain .mapCaption{flex-wrap:wrap}
+
+/* Scope legacy navigation and map surfaces to the current atlas. */
+.atlasMain nav.analyticsTabs{position:static;inset:auto;display:flex;flex-flow:row wrap;align-items:center;width:auto;height:auto;background:transparent;border:0;padding:0;z-index:auto}
+.atlasMain .mapSection,.atlasMain .forecastSection{background:var(--paper);color:var(--ink)}
+.atlasMain .wardDetails,.atlasMain .mapControlGroup,.atlasMain .mapSearch,.atlasMain .wardShortcuts button,.atlasMain .horizonControls button,.atlasMain .tierControls button{background:var(--surface);border-color:var(--rule);color:var(--ink)}
+.atlasMain .mapControlGroup .selected,.atlasMain .horizonControls .selected,.atlasMain .wardShortcuts .selected,.atlasMain .tierControls .selected{background:var(--forest);color:white}
+.atlasMain .leaflet-container,.atlasMain .largeMap{background:#e3e9de}
+.atlasFooter .logoicon{background:var(--forest)}
+.plate text{font-family:monospace}.atlasFooter>a{margin-right:24px}
+.evaluationFigure{margin:0;padding:24px 0;border-block:1px solid var(--rule)}.evaluationFigure figcaption{font-size:20px;margin-bottom:16px}
+.evaluationFigure dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px}.evaluationFigure dt,.evaluationFigure dd{margin:0}.evaluationFigure meter{width:100%;height:18px;accent-color:var(--forest)}.evaluationFigure small{color:var(--sub)}
+.wellSection{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px}.wellSection svg{width:100%;height:auto;max-height:300px}.wellSection figcaption{font:14px/1.6 'DM Mono',monospace;padding:12px}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.atlasHome .plate img{animation:atlas-survey linear both;animation-timeline:view();animation-range:exit 0% exit 100%}@keyframes atlas-survey{from{clip-path:inset(0)}to{clip-path:inset(0 0 6%)}}}}
+
+@media (max-width: 600px) {
+  .wellSection { grid-template-columns: minmax(80px, 1fr) minmax(0, 1.4fr); margin-inline: 0; gap: 12px; }
+  .wellSection figcaption { padding: 0; }
+}

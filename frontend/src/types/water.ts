@@ -1,4 +1,4 @@
-export type MapLayerMode = 'availability' | 'wsi' | 'borewell' | 'recharge';
+export type MapLayerMode = 'availability' | 'wsi' | 'borewell' | 'recharge' | 'rainfall';
 export type ForecastHorizon = 'current' | '7d' | '15d' | '30d';
 export type RiskTierFilter = 'all' | 'critical' | 'watch' | 'healthy';
 
@@ -32,15 +32,17 @@ export interface WardMetric {
 }
 
 export interface WeatherSnapshot {
-  source: 'Open-Meteo Live (Hyderabad)' | 'Cached Baseline (Offline Fallback)';
+  grid?: [number, number];
+  rainDays?: {date:string; value:number | null; forecast:boolean}[];
+  source: 'Open-Meteo Live (Hyderabad)' | 'Weather unavailable';
   fetchedAt: string;
-  recent30dRainMm: number;
-  forecast16dRainMm: number;
-  latestTempMaxC: number;
+  recent30dRainMm: number | null;
+  forecast16dRainMm: number | null;
+  latestTempMaxC: number | null;
   dailySeries: Array<{
     date: string;
-    rainMm: number;
-    tempMaxC: number;
+    rainMm: number | null;
+    tempMaxC: number | null;
     isForecast: boolean;
   }>;
 }

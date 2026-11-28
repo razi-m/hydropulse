@@ -98,7 +98,7 @@ export function ModulesSection({
   return (
     <>
       {/* SECTION 04: MODULE A — GROUNDWATER FORECASTING & LIVE RAINFALL */}
-      <section className="section wrap" id="forecast">
+      <section className="section wrap" id="ward-scenarios">
         <div className="sectionTitle">
           <div>
             <label>Groundwater forecast</label>
@@ -120,18 +120,18 @@ export function ModulesSection({
             <div className="weatherStats">
               <div>
                 <CloudRain size={15} />
-                <span>30d Observed Rain:</span>
-                <b>{weather.recent30dRainMm} mm</b>
+                <span>Past 30 days · modeled rain</span>
+                <b>{weather.recent30dRainMm === null ? 'Unavailable' : weather.recent30dRainMm + ' mm'}</b>
               </div>
               <div>
                 <Sparkles size={15} />
                 <span>16d Forecast Rain:</span>
-                <b>{weather.forecast16dRainMm} mm</b>
+                <b>{weather.forecast16dRainMm === null ? 'Unavailable' : weather.forecast16dRainMm + ' mm'}</b>
               </div>
               <div>
                 <ThermometerSun size={15} />
                 <span>Hyderabad Max Temp:</span>
-                <b>{weather.latestTempMaxC} °C</b>
+                <b>{weather.latestTempMaxC === null ? 'Unavailable' : weather.latestTempMaxC + ' °C'}</b>
               </div>
             </div>
           </div>
@@ -167,14 +167,14 @@ export function ModulesSection({
             </div>
 
             <div className="chartLegend">
-              <span>— Observed (m bgl)</span>
+              <span>— Illustrative history (m bgl)</span>
               {forecastMode === 'short' && (
                 <span style={{ color: '#94a3b8' }}>- - Linear Baseline</span>
               )}
               <span style={{ color: scenarioColor }}>
-                — SARIMA / {scenarioName}
+                — Scenario / {scenarioName}
               </span>
-              <span>▰ Forecast uncertainty range</span>
+              <span>▰ Illustrative range</span>
             </div>
 
             <div className="chart">
@@ -371,7 +371,7 @@ export function ModulesSection({
                 Monsoon outlook for <em>{selectedWard.name}</em>
               </h3>
               <p>
-                Change the assumed rainfall to see how the model shifts its projection.
+                Change the assumed rainfall to see how the scenario curve changes.
               </p>
 
               <div className="rain">

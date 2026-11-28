@@ -1,3 +1,4 @@
+import { DepthHistory } from './DepthHistory';
 import { useEffect, useState } from 'react';
 import { loadReport, type HistoricalStation } from '../data/reportArchive';
 import { evidence, rankStations, warningLabel, gateTitle } from '../data/stationStatus';
@@ -25,9 +26,9 @@ function dateLabel(value: string) {
 }
 
 function History({station}: {station: HistoricalStation}) {
-  return <><h2>Daily median depth</h2><table><caption>Measurements included in the historical report</caption>
+  return <><h2>Daily median depth</h2><DepthHistory rows={station.history}/><table><caption>Measurements included in the historical report</caption>
     <thead><tr><th scope="col">Date (IST)</th><th scope="col">Metres below ground</th></tr></thead>
-    <tbody>{station.history.map(row => <tr key={row.day}><td>{dateLabel(row.day)}</td>
+    <tbody>{station.history.map(row => <tr key={row.day}><td><time dateTime={row.day}>{dateLabel(row.day)}</time></td>
       <td>{row.depth?.toFixed(3) ?? 'Unavailable'}</td></tr>)}</tbody></table>
     <p>Dates between reported measurements have no published readings here.</p></>;
 }
@@ -38,6 +39,8 @@ function Report({station}: {station: HistoricalStation}) {
     <p>Across {e.cutoffs} scored cutoffs, XGBoost mean absolute error was {e.modelMae === null ? 'unavailable' : e.modelMae+' m'}.
     Persistence scored {e.baselineMae === null ? 'unavailable' : e.baselineMae+' m'}. {e.windows} windows were non-overlapping.</p>
     <p>{e.calibration} calibration errors were available. The interval requires {e.minimum}.</p>
+    <p>The 90% bootstrap interval for the error ratio was {e.ratioInterval[0]}–{e.ratioInterval[1]}. It includes 1, where the two models have equal error.</p>
+    <p>The measured warning identified {e.observedEvents} historical decline events. Forecast lead time was unavailable.</p>
     <small>Model {e.model}</small></>;
 }
 
@@ -70,8 +73,8 @@ export function StationRecords({path}: {path: string}) {
       <><h2>{warningLabel(station)}</h2><p>Observed evidence at issue · {evidence(station.observedEvidence)}. Forecast evidence · {evidence(station.forecastEvidence)}.</p>
         <p>Days missing in the preceding 28 · {station.missingDays ?? 'Unavailable'}. A plateau of unknown cause limits interpretation.</p>
         <h3>Outlook unavailable</h3><p>{station.evaluation.reason}.</p></>}
-    <p className="recordSource">Last measurement in this report · {dateLabel(station.day)}. Current freshness awaits a published feed. Station coordinates are unverified.</p>
+    <p className="recordSource">Last measurement in this report · <time dateTime={station.day}>{dateLabel(station.day)}</time> (IST day). The source provides no time of day for this daily median. Current freshness awaits a published feed. Station coordinates are unverified.</p>
     <details><summary>Source and provenance</summary><p>{archive.source} · {station.id}</p>
-      <ul>{archive.snapshots.map(s=><li key={s.md5}>{s.file} · MD5 <code>{s.md5}</code></li>)}</ul></details>
+      <p>Evaluation report SHA-256 (UTF-8, LF) · <code>{archive.reportSha256}</code></p><ul>{archive.snapshots.map(s=><li key={s.md5}>{s.file} · MD5 <code>{s.md5}</code></li>)}</ul></details>
   </article>;
 }

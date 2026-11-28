@@ -1,5 +1,6 @@
 """Extract public retrospective display fields from the accepted M1B report only."""
 import argparse
+from hashlib import sha256
 import json
 import re
 from pathlib import Path
@@ -31,7 +32,10 @@ calibration, minimum = fields(r"Only (\d+) eligible calibration errors \(minimum
 fields(r"Status \| \x60no_unusual_decline\x60")
 sources = re.findall(r"\x60(gwl_[\d_]+\.csv)\x60 \(MD5 \x60([a-f0-9]{32})\x60\)", source)
 assert len(sources) == 2
+ratio_low, ratio_high = fields(r"90% bootstrap interval of the ratio \| ([\d.]+) – ([\d.]+)")
+n_events, = fields(r"Cutoffs followed by a realised unusual decline \| \d+, in (\d+) events")
 record = {
+    "reportSha256": sha256(source.replace("\r\n", "\n").encode("utf-8")).hexdigest(),
     "kind": "historical-report", "source": "HydroPulse M1B evaluation, sections 5 and 7",
     "snapshots": [{"file": file, "md5": digest} for file, digest in sources],
     "stations": [{"id": station_id, "name": name, "coordinateStatus": "unverified",
@@ -39,6 +43,7 @@ record = {
         "forecastEvidence": None, "missingDays": int(missing), "severity": None,
         "history": [{"day": day[:5] + month_day, "depth": float(before)}, {"day": day, "depth": float(after)}],
         "evaluation": {"model": model_id, "outcome": "failed", "reason": reason,
+            "ratioInterval": [float(ratio_low), float(ratio_high)], "observedEvents": int(n_events),
             "ratio": metric("Ratio (below 1 favours XGBoost)"), "threshold": float(threshold),
             "modelMae": metric("MAE XGBoost (m)"), "baselineMae": metric("MAE persistence (m)"),
             "windows": int(metric("Non-overlapping 14-day windows")), "cutoffs": int(metric("Scored")),

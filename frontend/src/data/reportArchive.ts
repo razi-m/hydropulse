@@ -5,14 +5,14 @@ interface Reading { day: string; depth: number | null }
 interface Evaluation {
   model: string; outcome: 'failed'; reason: string; ratio: number | null; threshold: number;
   modelMae: number | null; baselineMae: number | null; cutoffs: number; windows: number;
-  calibration: number; minimum: number;
+  calibration: number; minimum: number; ratioInterval: [number, number]; observedEvents: number;
 }
 export interface HistoricalStation extends Assessment {
   id: string; name: string; day: string; coordinateStatus: 'unverified' | 'confirmed' | 'plausible' | 'conflict';
   history: Reading[]; missingDays: number | null; evaluation: Evaluation;
 }
 interface Archive {
-  kind: 'historical-report'; source: string; stations: HistoricalStation[];
+  kind: 'historical-report'; reportSha256: string; source: string; stations: HistoricalStation[];
   snapshots: { file: string; md5: string }[];
 }
 
@@ -36,12 +36,15 @@ function station(value: unknown) {
     (value.observedEvidence === null || (count(value.observedEvidence) && Number(value.observedEvidence) <= 100)) &&
     (value.missingDays === null || (count(value.missingDays) && Number(value.missingDays) <= 28)) &&
     Array.isArray(value.history) && value.history.every(r => object(r) && date(r.day) && (r.depth === null || numeric(r.depth))) &&
-    e.outcome === 'failed' && typeof e.reason === 'string' && typeof e.model === 'string' &&
+    new Set(value.history.map(row => row.day)).size === value.history.length &&
+    value.history.every(row => row.day <= String(value.day)) &&
+    Array.isArray(e.ratioInterval) && e.ratioInterval.length === 2 && e.ratioInterval.every(numeric) &&
+    e.ratioInterval[0] <= e.ratioInterval[1] && count(e.observedEvents) && e.outcome === 'failed' && typeof e.reason === 'string' && typeof e.model === 'string' &&
     numeric(e.threshold) && [e.modelMae,e.baselineMae,e.ratio].every(n => n === null || numeric(n)) &&
     [e.cutoffs,e.windows,e.calibration,e.minimum].every(count);
 }
 function valid(value: unknown): value is Archive {
-  return object(value) && value.kind === 'historical-report' && typeof value.source === 'string' &&
+  return object(value) && value.kind === 'historical-report' && typeof value.reportSha256 === 'string' && /^[a-f0-9]{64}$/.test(value.reportSha256) && typeof value.source === 'string' &&
     Array.isArray(value.stations) && value.stations.every(station) &&
     new Set(value.stations.map(s => s.id)).size === value.stations.length &&
     Array.isArray(value.snapshots) && value.snapshots.every(s => object(s) && typeof s.file === 'string' &&

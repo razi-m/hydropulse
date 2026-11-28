@@ -150,7 +150,12 @@ export default function App() {
           <div className="wrap">
             <div className="sectionHeader">
               <div><p className="eyebrow">Hyderabad · GHMC geography</p><h1>Ward atlas</h1></div>
-              <div><p>Ward indicators are illustrative.</p><button className="atlasExport" onClick={exportWard}><Download size={16}/>Export selected ward</button></div>
+              <div><p>Ward indicators are illustrative. <a href="/history" onClick={event => {
+                if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                  event.preventDefault();
+                  go('/history');
+                }
+              }}>Measured station history</a></p><button className="atlasExport" onClick={exportWard}><Download size={16}/>Export selected ward</button></div>
             </div>
             <div role={mapExpanded ? "dialog" : undefined} aria-modal={mapExpanded || undefined} aria-label={mapExpanded ? "Fullscreen ward atlas" : undefined} className={`mapWorkspace${mapExpanded ? ' mapExpanded' : ''}`}>
               <div className="mapPanel">

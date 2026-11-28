@@ -301,10 +301,10 @@ export function HyderabadMap({
   return <div className="leafletWrap">
     <div ref={containerRef} className="leafletCanvas" aria-label="Hyderabad ward map"/>
     {layer === 'rainfall' && <div className="rainPeriod">{days.length ? <label>Daily rainfall <select aria-label="Rainfall date" value={day?.date} onChange={e => setDate(e.target.value)}>
-      {days.map(row => <option key={row.date} value={row.date}>{row.date} · {row.forecast ? 'forecast' : 'model estimate'}</option>)}</select><span>{value === null ? 'No reading' : value + ' mm'}</span></label> :
+      {days.map(row => <option key={row.date} value={row.date}>{row.date} · {row.forecast ? 'forecast' : 'model estimate'}</option>)}</select><span>{value === null ? 'No reading' : value + ' mm'} · One model grid point</span></label> :
       <span>{weather.fetchedAt === 'Loading' ? 'Loading Hyderabad rainfall…' : 'Rainfall unavailable · No verified grid sample'}</span>}</div>}
     <details className="atlasLegend"><summary>Legend <span aria-hidden="true" className="swatches">{colors.map(c=><i key={c} style={{background:c}}/>)}</span></summary>
-      {layer === 'rainfall' ? <><p>Open-Meteo · daily model grid estimate, mm (IST). One grid point. Ward rainfall is unavailable.</p>
+      {layer === 'rainfall' ? <><p>Open-Meteo · daily model grid estimate, mm (IST). Best Match uses global weather models for Hyderabad. Cell spacing varies by model and is unavailable for this sample. {weather.grid && <>Returned point {weather.grid[0].toFixed(3)}° N, {weather.grid[1].toFixed(3)}° E. </>}Ward rainfall is unavailable.</p>
         <p>Red = 0 mm. Positive totals use wet-day quartiles of the previous 30 model days.</p>
         {wet.length > 0 && <p>Orange ≤ {cuts[0]} · Yellow ≤ {cuts[1]} · Light green ≤ {cuts[2]} · Deep green above {cuts[2]} mm.</p>}
         <p>Gray = missing or insufficient reference.</p></> : <p>Illustrative {layer} score, 0–100. Swatches begin at {stops.join(', ')} respectively.</p>}

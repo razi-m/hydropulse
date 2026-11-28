@@ -1,4 +1,5 @@
 {
+  "reportSha256": "0acc601ca0979360376025a44a06102e8daa5aaeaddc7b1e5b09d9bd6dcf138d",
   "kind": "historical-report",
   "source": "HydroPulse M1B evaluation, sections 5 and 7",
   "snapshots": [
@@ -37,6 +38,11 @@
         "model": "mv_23359171571e9576a6eb2b20",
         "outcome": "failed",
         "reason": "Did not beat persistence by the required margin (ratio 0.984, gate 0.95)",
+        "ratioInterval": [
+          0.812,
+          1.207
+        ],
+        "observedEvents": 4,
         "ratio": 0.984,
         "threshold": 0.95,
         "modelMae": 0.488,

@@ -65,3 +65,7 @@ body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
 
 .record code { overflow-wrap: anywhere; }
 .record details { margin-block: 1rem; }
+
+.depthHistory { margin: 1rem 0; }
+.depthHistory svg { display: block; max-width: 32rem; width: 100%; }
+.depthHistory text { fill: currentColor; font-size: 12px; }

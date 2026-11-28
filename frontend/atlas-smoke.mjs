@@ -143,6 +143,8 @@ try {
   assert(resumeArchive);
   await resumeArchive();
   await check('document.body.innerText.includes("75.833")');
+  await check('document.querySelectorAll(".depthHistory circle").length === 2 && document.body.innerText.includes("rose 1.288 m")');
+  await check('document.querySelector(".record time").dateTime === "2026-11-13"');
   archiveMode='offline';
   await nav('/history');
   await check('document.body.innerText.includes("Offline copy of historical report")');

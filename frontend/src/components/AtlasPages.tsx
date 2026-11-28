@@ -1,3 +1,4 @@
+import { ActionPlanner } from './ActionPlanner';
 import { PublishedHistory, publicReadsConfigured } from './PublishedHistory';
 import { BorewellCheck } from './BorewellCheck';
 import { StationRecords } from './StationRecords';
@@ -65,10 +66,10 @@ export function EditorialPage({ path, navigate }: {path: keyof typeof copy; navi
 
     {path === '/features' && <div className="record borewellFoundation">
       <details><summary>Borewell Check</summary><BorewellCheck/></details>
-      <details><summary>Action Planner and exploitation assessments</summary>
-        <p>Area-specific recommendations are unavailable until the cited action catalog is published.</p>
-        <p>Background sources include the <a href="https://cgwb.gov.in/cgwbpnm/publication-detail/362">CGWB recharge manual</a> and <a href="https://mausam.imd.gov.in/hyderabad/mcdata/tsrfnormals.pdf">IMD district rainfall normals</a>.</p>
-        <p>Official groundwater exploitation categories and assessment years will appear when verified boundaries and source data are available.</p>
+      <details><summary>Action Planner</summary><ActionPlanner/></details>
+      <details><summary>Groundwater exploitation assessments</summary>
+        <p>The official categories apply to assessment units, such as mandals. Groundwater extraction categories and assessment years will appear when matching boundaries and reuse terms are verified.</p>
+        <p><a href="https://cgwb.gov.in/cgwbpnm/public/publication-detail/2123">CGWB Telangana assessment, 2025</a> · <a href="https://ingres.iith.ac.in/home">IN-GRES reports and maps</a></p>
       </details>
     </div>}
   </section>;

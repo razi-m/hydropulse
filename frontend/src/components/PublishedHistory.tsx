@@ -1,7 +1,8 @@
+import { ActionPlanner } from './ActionPlanner';
 import {parsePublication,type OfflinePublication} from '../data/offlinePublication';
 import { createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { DepthHistory } from './DepthHistory';
-import { StationDiscovery,type DiscoveryStation } from './StationDiscovery';
+import { coordinateLabel, StationDiscovery,type DiscoveryStation } from './StationDiscovery';
 import { BorewellCheck } from './BorewellCheck';
 
 interface Station extends DiscoveryStation {
@@ -183,7 +184,7 @@ function StationBrowser({path}: {path:string}) {
   return <article className="record publishedHistory"><h2>{path==='/report'?'Published model evaluations':path==='/forecast'?'Published station assessment':'Published measurements'}</h2>
     {snapshot && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}. Sources: {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}.</p>}
     <StationDiscovery stations={publishedStations} selectedId={row.station_id} onSelect={setSelected}/>
-    <p>Coordinate status · {row.coord_status}. {snapshot ? "Status using historical inputs today" : "Current status"} · {labels[row.effective_status] ?? 'Unavailable'}.</p>
+    <p>Coordinate status · {coordinateLabel(row.coord_status)}. {snapshot ? "Status using historical inputs today" : "Current status"} · {labels[row.effective_status] ?? 'Unavailable'}.</p>
     {row.status==='watch' && <p>This measured Watch is provisional pending individual station quality review.</p>}
     <p>Issued status · {labels[row.status ?? ''] ?? 'Unavailable'}. Published {timestamp(row.published_at)}.</p>
     {row.is_rolled_back && <p role="status">This publication was restored to an earlier version.</p>}
@@ -195,6 +196,7 @@ function StationBrowser({path}: {path:string}) {
         <p>{row.outlook_available ? (row.outlook_active ? 'Active outlook' : 'Outlook expired') : 'Outlook unavailable · '+(row.outlook_unavailable_reason ?? 'No operational outlook published.')}</p></>}
     <details onToggle={event=>setShowSources(event.currentTarget.open)}><summary>Data sources and refresh activity</summary>
       {showSources && <Provenance/>}</details>
+    {path==='/forecast' && <details><summary>Action Planner</summary><ActionPlanner areaName={row.display_name}/></details>}
     {path==='/forecast' && <details><summary>Borewell Check</summary>
       <BorewellCheck stationName={row.display_name}/></details>}
   </article>;

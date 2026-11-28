@@ -41,3 +41,13 @@ test('reads browser records by shape and discards unrelated fields', () => {
   assert.equal(readBorewellDraft('{broken json'), null);
   assert.equal(readBorewellDraft(null), null);
 });
+
+
+test('validates optional well history and restores drafts saved before that field existed', () => {
+  assert.deepEqual(validate({ pumpDepth: '22', pastEpisodes: '2025-01-09, 2026-11-29' }), {});
+  assert.match(validate({ pumpDepth: '22', pastEpisodes: '2026-01-09,2026-01-09' }).pastEpisodes, /only once/);
+  assert.match(validate({ pumpDepth: '22', pastEpisodes: '2026-02-30,2026-12-01' }).pastEpisodes, /past dates/);
+  const stored = { ...borewellFields, pumpDepth: '22' };
+  delete stored.pastEpisodes;
+  assert.deepEqual(readBorewellDraft(JSON.stringify(stored)), { ...borewellFields, pumpDepth: '22' });
+});

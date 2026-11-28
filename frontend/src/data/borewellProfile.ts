@@ -10,6 +10,7 @@ export const borewellFields = {
   dailyNeed: '',
   pumpingHours: '',
   sumpSize: '',
+  pastEpisodes: '',
 };
 
 export type BorewellDraft = typeof borewellFields;
@@ -20,6 +21,12 @@ function decimal(value: string): number {
   const input = value.trim();
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(input)) return NaN;
   return Number(input);
+}
+
+function observedDate(value: string, today: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value > today) return false;
+  const day = new Date(value);
+  return Number.isFinite(day.valueOf()) && day.toISOString().startsWith(value);
 }
 
 export function validateBorewell(draft: BorewellDraft, today: string): Errors {
@@ -56,11 +63,17 @@ export function validateBorewell(draft: BorewellDraft, today: string): Errors {
   }
 
   const date = draft.restingDate;
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(Date.parse(date)) &&
-    new Date(date).toISOString().startsWith(date);
-  if (date && (!validDate || date > today)) errors.restingDate = 'Enter a valid measurement date no later than today.';
+  if (date && !observedDate(date, today)) errors.restingDate = 'Enter a valid measurement date no later than today.';
   if (draft.restingLevel.trim() && !date) errors.restingDate = 'Enter the date of your resting measurement.';
   if (date && !draft.restingLevel.trim()) errors.restingLevel = 'Enter the resting water level for this date.';
+  if (draft.pastEpisodes.trim()) {
+    const days = draft.pastEpisodes.split(',').map(day => day.trim());
+    if (days.some(day => !observedDate(day, today))) {
+      errors.pastEpisodes = 'Separate past dates in YYYY-MM-DD format with commas.';
+    } else if (new Set(days).size !== days.length) {
+      errors.pastEpisodes = 'List each date only once.';
+    }
+  }
   return errors;
 }
 
@@ -74,6 +87,7 @@ export function readBorewellDraft(value: string | null): BorewellDraft | null {
   const saved = data as Record<string, unknown>;
   const draft = { ...borewellFields };
   for (const field of Object.keys(draft) as BorewellField[]) {
+    if (field === 'pastEpisodes' && saved[field] === undefined) continue;
     if (typeof saved[field] !== 'string') return null;
     draft[field] = saved[field];
   }

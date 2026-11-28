@@ -21,6 +21,15 @@ export interface DiscoveryStation {
 
 const groups: Record<string, number> = {watch:0, insufficient_data:1, no_unusual_decline:2};
 const labels: Record<string, string> = {watch:'Provisional Watch', insufficient_data:'Insufficient data', no_unusual_decline:'No unusual decline'};
+export function coordinateLabel(status: string) {
+  switch (status) {
+    case 'confirmed': return 'Independently confirmed';
+    case 'plausible': return 'Plausible · not independently confirmed';
+    case 'conflict': return 'Coordinates conflict';
+    case 'unverified': return 'Coordinates unverified';
+    default: return 'Coordinate status unavailable';
+  }
+}
 function scores(row: DiscoveryStation) {
   const observed = row.observed_evidence ?? -1, forecast = row.forecast_evidence ?? -1;
   if (row.trigger === 'forecast') return [forecast, observed];
@@ -75,7 +84,7 @@ export function StationDiscovery({stations,selectedId,onSelect}: {
       <ol className="stationRanked">
         {results.map(row=><li key={row.station_id}>
           <button type="button" aria-pressed={selectedId===row.station_id} onClick={()=>onSelect(row.station_id)}>{row.display_name}</button>
-          <span>{labels[row.effective_status] ?? 'Unavailable'} · {row.coord_status}</span>
+          <span>{labels[row.effective_status] ?? 'Unavailable'} · {coordinateLabel(row.coord_status)}</span>
           <label><input type="checkbox" checked={comparison.includes(row.station_id)}
             disabled={comparison.length>=2 && !comparison.includes(row.station_id)}
             onChange={event=>setComparison(current=>event.target.checked ? [...current,row.station_id].slice(0,2) : current.filter(id=>id!==row.station_id))}/>

@@ -241,6 +241,9 @@ try {
   }
   await nav('/features');
   await check('document.querySelector(".borewellFoundation summary")');
+  await dom('[...document.querySelectorAll(".borewellFoundation > details > summary")].find(e=>e.textContent==="Action Planner").click()');
+  await check('document.querySelector(".actionPlanner [role=status]")?.textContent.includes("No area action plan has been issued") && !document.querySelector(".actionPlanner ol")');
+
   await click('.borewellFoundation summary');
   await click('.borewellCheck button[type=submit]');
   await check('document.activeElement?.name==="pumpDepth" && document.activeElement.getAttribute("aria-invalid")==="true"');

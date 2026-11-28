@@ -18,7 +18,15 @@ const usageFields = [
   ['dailyNeed', 'Minimum daily water need (kL)'],
   ['pumpingHours', 'Typical pumping hours per day'],
   ['sumpSize', 'Sump capacity (kL)'],
+  ['pastEpisodes', 'Dates when the well ran dry or yielded less water'],
 ] as const;
+
+const fieldHints: Partial<Record<BorewellField, string>> = {
+  waterStruckDepths: 'Separate the depths with commas.',
+  restingLevel: 'Use a measurement taken with the pump off after the level has settled.',
+  pumpingLevel: 'Use a depth measured while the pump is running.',
+  pastEpisodes: 'Use YYYY-MM-DD and separate dates with commas. Dates stay here for your reference.',
+};
 
 function todayInHyderabad() {
   const parts = new Intl.DateTimeFormat('en', {
@@ -96,16 +104,16 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
   function input([field, label]: readonly [BorewellField, string]) {
     const date = field === 'restingDate';
-    const hasList = field === 'waterStruckDepths';
+    const hint = fieldHints[field];
     const fieldId = id + '-' + field;
     const helpId = fieldId + '-help';
     return <div key={field} className="grid min-w-0 gap-1">
       <label htmlFor={fieldId}>{label}{field === 'pumpDepth' ? ' (required)' : ''}</label>
       <input id={fieldId} name={field} type={date ? 'date' : 'text'}
-        inputMode={date || hasList ? undefined : 'decimal'} max={date ? today : undefined}
+        inputMode={date || field === 'waterStruckDepths' || field === 'pastEpisodes' ? undefined : 'decimal'} max={date ? today : undefined}
         value={draft[field]} autoComplete="off" required={field === 'pumpDepth'}
         aria-invalid={errors[field] ? true : undefined}
-        aria-describedby={errors[field] || hasList ? helpId : undefined}
+        aria-describedby={errors[field] || hint ? helpId : undefined}
         className="w-full min-w-0 rounded-sm border border-[var(--rule)] bg-transparent px-3 py-2"
         onChange={event => {
           const value = event.target.value;
@@ -113,7 +121,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
           setReviewed(false);
           setNotice('');
         }}/>
-      {(errors[field] || hasList) && <small id={helpId}>{errors[field] || 'Separate the depths with commas.'}</small>}
+      {(errors[field] || hint) && <small id={helpId}>{errors[field] || hint}</small>}
     </div>;
   }
 
@@ -128,8 +136,8 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
         {measurementFields.map(input)}
       </fieldset>
       <details ref={optional} className="my-4">
-        <summary>Optional water use details</summary>
-        <fieldset aria-label="Water use details" className="my-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
+        <summary>Optional water use and well history</summary>
+        <fieldset aria-label="Water use and well history" className="my-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
           {usageFields.map(input)}
         </fieldset>
       </details>

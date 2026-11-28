@@ -118,6 +118,15 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
 - **Credential rotation remains a security requirement**, to be resolved before M1C database access. Not performed now.
 - This replaces the PA-00 limited exception, which is now moot.
 
+**Parallel development correction (user, 2026-11-29)** — supersedes the earlier "No self-approval: independent review" and "independent Codex review" conditions above:
+- Claude implements ML and backend, Codex implements frontend and database, **simultaneously**. Each tests and verifies its own work.
+- **No routine cross-agent implementation review**; only on user request. All technical and security tests and user gate approvals are unchanged. The WF-05 review and its findings stay as history.
+- Collaboration continues through contracts, handoffs and integration checkpoints. The coordinator role confers no supervision or audit.
+- **Frontend foundation FE-01…FE-07 and DB-01 authorized now** (fixtures only; no Supabase client or database access; essential dependencies of the TRD §2 stack may be installed in `frontend/`). Research is secondary.
+- Dependencies are split into implementation, contract and integration (PA-08…PA-11); CT-10 splits observation tables from CT-01; DB-02 added.
+- The pending Codex review of M1A is cancelled. M1A stays at its gate; M1B isn't authorized.
+- One documentation-only commit authorized; no other new Git operations.
+
 **Raw-dataset protection (user decision 2026-11-28):**
 - Originals under `HYDROPULSE_RAW_DIR` are opened read-only, and encoding repair and cleaning happen in memory. Nothing there is written, overwritten, renamed or deleted. Outputs go to `ml/artifacts/`.
 - **T-RAW-RO** is a mandatory M1A gate test: MD5, size and modification time are unchanged before and after the full local run, and a write guard fails on any write in the raw directory. Owner Claude, review Codex.

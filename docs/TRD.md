@@ -579,17 +579,18 @@ Full design in [Schema.md](Schema.md). Migrations in `db/migrations/NNNN_name.sq
 | Borewell (T-BW) | L0 levels per condition; L1 offset matching (±3 days), unknown drawdown, missing inputs → Not assessable, no-offset → station-level only, probability from quantiles, what-if cap, risk-band edges; exceedance-probability reliability report; no network request carries profile fields |
 | End to end | M1C: Bachupally → map → details → history → Report Card. M3: OTP with a Supabase test number (UI flow) **and separately** live SMS to a verified number (delivery); save; WhatsApp to a joined number |
 
-## 15. Interface contracts registry (dual-agent workflow, approved by the user 2026-11-28)
+## 15. Interface contracts registry (dual-agent workflow, approved by the user 2026-11-28; amended 2026-11-29)
 
 Claude and Codex communicate through these contracts, not through assumptions about each other's code. Each points to its authoritative section; this registry adds no new specification.
 
-- **Status:** `draft` until both agents have reviewed it and the user has approved it; then `agreed vN`.
+- **Status:** `draft` until both agents agree it and the user approves it; then `agreed vN`. Agreeing a contract is not a review of the other agent's implementation.
 - **Agreement:** each contract must be `agreed` before the first task that depends on it starts (ImplementationPlan task CT-xx).
 - **Changes:** follow AgentRules §6.4.
 
-| ID | Contract | Authoritative source | Producer (owner) | Consumer (reviewer) | Needed by | Status |
+| ID | Contract | Authoritative source | Producer (owner) | Consumer | Needed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | draft |
+| CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; (observation and ingestion tables: CT-10); what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | draft |
+| CT-10 | **Observation and ingestion tables** (split from CT-01): stations, aliases, areas, source snapshots, ingestion runs, run snapshots, readings, daily levels, public refresh status; types, nullability, keys, quality flags, private columns | Schema §3.1–3.8, §4–5; TRD §4, §5.1 | Codex (DDL) + Claude (ingestion semantics) | each other | DB-02 | draft |
 | CT-02 | **Public read model**: `v_current_status`, `v_issued_history`, `v_report_card`, `v_public_snapshots`, `public_refresh_status`, `daily_levels`, `readings`; fields, units (m below ground, IST dates), effective/stale/expired/rollback fields, grants | Schema §4–5; TRD §5.3.5, §6 | Codex | Claude | M1C-03…06 | draft |
 | CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | draft |
 | CT-04 | **Offline JSON snapshot**: file name, top-level shape mirroring CT-02 rows, `generated_at`, `is_historical_example: true`, schema version | TRD §6 (to be specified before M1C-07a) | Claude | Codex | M1C-07a/b | draft (shape to be specified) |

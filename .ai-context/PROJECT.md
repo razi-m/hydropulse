@@ -15,6 +15,7 @@
 - **Agents and ownership** (operating policy: `AGENTS.md`; rules: `docs/AgentRules.md` §6):
   - **Claude Code:** ML, data, backend (`ml/`, `backend/`), and the initial integration coordinator.
   - **Codex:** frontend and database (`frontend/`, `db/`).
+  - **Parallel tracks** (2026-11-29): both implement at once, each verifies its own work, no routine cross-agent review (AgentRules §6.6).
   - **User:** final authority on scope, architecture, contracts, gates, commits, merges and external services.
 - **Integration workspace:** the original repository folder on `master`. It holds the authoritative `.ai-context/` and `docs/TRACKER.md`. Agents code in separate worktrees once they are set up (see ImplementationPlan §2.5).
 - **Research ownership exception (2026-11-28):** Codex maintains `docs/ActionSources.md` for its research tasks.

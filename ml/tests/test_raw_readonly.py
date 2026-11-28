@@ -120,6 +120,7 @@ def test_full_local_run_leaves_original_datasets_unchanged():
     assert writes.violations == [] and network.violations == []
     assert writes.writes, "the guard saw no writes, so it is not observing the run"
     assert after == before, "an original dataset changed"
+    assert all(s["station_id"] for s in manifest["audited_stations"]), "audit station missing"
     assert {i["file"]: i["md5"] for i in manifest["inputs"]} == {
         name: values[0] for name, values in before.items() if name.lower().endswith(".csv")}
     assert manifest["rows_read"] == manifest["rows_identified"] + sum(

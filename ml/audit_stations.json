@@ -1,0 +1,8 @@
+{
+  "note": "Stations audited in M1A-04. The first is the proposed M1 station; the others are the approved fallbacks (ImplementationPlan section 4).",
+  "stations": [
+    {"district": "MEDCHAL", "name": "Bachupally", "role": "m1"},
+    {"district": "MEDCHAL", "name": "Uppal Ghmc", "role": "fallback"},
+    {"district": "MEDCHAL", "name": "Chengicherla", "role": "fallback"}
+  ]
+}

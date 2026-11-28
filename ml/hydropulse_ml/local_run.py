@@ -1,4 +1,4 @@
-"""Local-only run: load the original datasets, identify stations, validate, build daily levels.
+"""Local-only run: load the original datasets, identify, validate, build daily levels, audit.
 
     cd ml
     python -m hydropulse_ml.local_run
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import config, daily, validation
+from . import audit, config, daily, plots, validation
 from .loader import DEFAULT_CHUNK_ROWS, LoadStats, file_md5, iter_chunks, list_source_files
 from .stations import StationRegistry
 
@@ -54,6 +54,13 @@ def _write_text(path: Path, text: str) -> None:
     os.replace(temporary, path)
 
 
+def _write_bytes(path: Path, content: bytes) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    with open(temporary, "wb") as handle:
+        handle.write(content)
+    os.replace(temporary, path)
+
+
 def _csv_text(columns: list[str], records: list[dict]) -> str:
     buffer = io.StringIO()
     writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
@@ -76,9 +83,49 @@ def _dates(frame: pd.DataFrame, *columns: str) -> pd.DataFrame:
     return frame.assign(**{c: frame[c].dt.strftime("%Y-%m-%d") for c in columns})
 
 
+def audit_targets(path: Path = config.ML_ROOT / "audit_stations.json") -> list[dict]:
+    return json.loads(path.read_text(encoding="utf-8"))["stations"]
+
+
+def write_audit(directory: Path, targets: list[dict], flagged, levels, stations, summary,
+                hard_invalid, as_of) -> list[dict]:
+    """Write one folder per audited station, plus network-wide threshold evidence."""
+    directory.mkdir(parents=True, exist_ok=True)
+    audited = []
+    for target in targets:
+        identifier = audit.resolve_station(stations, target["district"], target["name"])
+        if identifier is None:
+            audited.append({**target, "station_id": None, "note": "not found in the inputs"})
+            continue
+        report, tables = audit.station_audit(identifier, flagged, levels, stations, summary, as_of)
+        folder = directory / identifier
+        folder.mkdir(parents=True, exist_ok=True)
+        report["hard_invalid_rows"] = int((hard_invalid["station_id"] == identifier).sum())
+        _write_text(folder / "audit.json", _json_text(report))
+        _write_text(folder / "readings.csv", _frame_text(tables["readings"][FLAGGED_COLUMNS]))
+        _write_text(folder / "flagged_readings.csv",
+                    _frame_text(tables["flagged_readings"][FLAGGED_COLUMNS]))
+        _write_text(folder / "daily_series.csv",
+                    _frame_text(_dates(tables["daily_series"], "day")))
+        _write_text(folder / "monthly_coverage.csv", _frame_text(tables["monthly_coverage"]))
+        _write_text(folder / "gaps.csv",
+                    _frame_text(_dates(tables["gaps"], "gap_start", "gap_end")))
+        _write_text(folder / "observed_window_distribution.csv",
+                    _frame_text(tables["observed_window_distribution"]))
+        _write_bytes(folder / "series.png", plots.station_figure(
+            f"{target['name']} ({target['district']}) {identifier}", tables))
+        audited.append({**target, "station_id": identifier})
+    _write_text(directory / "threshold_evidence.json",
+                _json_text(audit.threshold_report(flagged)))
+    _write_text(directory / "audited_stations.json", _json_text(audited))
+    return audited
+
+
 def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS_ROOT,
         chunk_rows: int = DEFAULT_CHUNK_ROWS,
-        cleaning: validation.CleaningConfig = validation.CleaningConfig()) -> dict:
+        cleaning: validation.CleaningConfig = validation.CleaningConfig(),
+        targets: list[dict] | None = None) -> dict:
+    targets = audit_targets() if targets is None else targets
     output = check_output_dir(output_dir, raw_dir, artifacts_root)
     files = list_source_files(raw_dir)
 
@@ -143,7 +190,7 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
             station[column] = None if pd.isna(value) else value.strftime("%Y-%m-%dT%H:%M+05:30")
 
     manifest = {
-        "tasks": ["M1A-01", "M1A-02", "M1A-03"],
+        "tasks": ["M1A-01", "M1A-02", "M1A-03", "M1A-04"],
         "as_of": as_of.strftime("%Y-%m-%d"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "inputs": inputs,
@@ -182,6 +229,8 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
         _dates(statistics, "longest_gap_start", "longest_gap_end")))
     _write_text(daily_dir / "gaps.csv", _frame_text(_dates(found_gaps, "gap_start", "gap_end")))
     _write_text(daily_dir / "monthly_coverage.csv", _frame_text(coverage))
+    manifest["audited_stations"] = write_audit(
+        output / "audit", targets, flagged, levels, stations, summary, hard_invalid, as_of)
     _write_text(output / "load_manifest.json", _json_text(manifest))
     return manifest
 

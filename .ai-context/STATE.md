@@ -24,7 +24,7 @@ Maintained by the integration coordinator (Claude) in the integration workspace.
 | M1A-04, T-LOCAL, T-RAW-RO | Claude | 2026-11-29 | integrated | `D:\Projects\HydroPulse-Claude\ml\` | `b9845c3`; M1A approved; `cd3d807` |
 | M1A-05 | Claude | 2026-11-29 | integrated | `docs/` | Decisions approved |
 | M1B-01…07, T-ML | Claude | 2026-11-29 | claimed | `D:\Projects\HydroPulse-Claude\ml\` | Authorized; local only |
-| FE-01 through FE-07 (adoption) | Codex | 2026-11-29 | claimed | `D:\Projects\HydroPulse-Codex\frontend\` | User replaced scratch implementation with teammate frontend adoption and verification only |
+| FE-01 through FE-07 (adoption) | Codex | 2026-11-29 | tests-passed-local | `D:\Projects\HydroPulse-Codex\frontend\` | `1dac2e3`: adoption only. Locked install, dev/build/preview and desktop/mobile smoke passed. FE-01 through FE-07 product criteria pending reconciliation |
 | REC-01 | Codex | 2026-11-28 | claimed | `docs/ActionSources.md` | WF-06 research evidence |
 | REC-02 | Codex | 2026-11-28 | claimed | `docs/ActionSources.md` | WF-06 research evidence |
 | BW-R1 | Codex | 2026-11-28 | claimed | `docs/ActionSources.md` | WF-06 research evidence |

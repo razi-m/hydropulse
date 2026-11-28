@@ -174,6 +174,12 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 | Reproducibility | Model identity per [Schema §3.9](Schema.md#39-model_versions): station identity (single-station) or training-subset fingerprint (pooled), training scope, source MD5s, cleaning/feature/model-config versions, hyperparameters, random seed, training cutoff and code version. Two single-station models trained on the same files therefore get different IDs. Artifacts: model file, feature config, evaluation JSON, plots. |
 | Revised data caveat | As-of copies of earlier source files don't exist, so backtests use the latest imported values and are labelled **retrospective (latest-revision data)**. |
 
+**M1B evidence (2026-11-29, awaiting the gate decision; see [M1B-EvaluationReport](M1B-EvaluationReport.md)).**
+
+- Bachupally **failed the release gate**: evaluation ratio 0.984 (gate ≤ 0.95), MAE 0.488 m vs persistence 0.496 m, 22 non-overlapping windows, 90% bootstrap interval 0.81–1.21. **No interval**: 28 calibration errors. No proposal or threshold above was changed.
+- Selected on development data: long lags, depth 4, 100 trees, learning rate 0.03 (`ml/model_config.json`, pre-registered). 0 of 24 candidates beat persistence in development.
+- As implemented where this section is silent: candidates are compared on cutoffs common to all, ties go to the simpler one; "days since last valid daily median" is constant 1 because lag 1 is required; a seasonal window wrapping New Year counts toward the earlier year; lead time searches the observed trigger up to 14 days after an event ends; evidence age is in whole days.
+
 ### 5.3 Watch rule (E2 MVP)
 
 #### 5.3.1 Windows
@@ -601,3 +607,29 @@ Claude and Codex communicate through these contracts, not through assumptions ab
 | CT-07 | **Action catalog and evaluators**: catalog JSON schema and version ids, fact names and threshold semantics, tie-breaking and ranking, proportionality rules; shared vectors at `backend/config/action_vectors.<version>.json` (Codex's TS tests read them read-only) | TRD §5.8; Schema §3.17–3.18 | Claude | Codex | M2-11a, M2-11b, M2-12, M2B-04 | draft |
 | CT-08 | **Exploitation layer data**: `exploitation_units` fields, geometry format, edition year, licence note | Schema §3.14 | Codex (table) + Claude (ingested values) | each other | M2-06a/b | draft |
 | CT-09 | **Alerts and personalization (M3)**: `alert_deliveries` columns and states, `v_my_alert_status`, `profiles` consent fields, `borewell_profiles`/`borewell_events`, deletion request | Schema §3.16, §3.19; TRD §5.6, §9 | Codex (DDL) + Claude (writer) | each other | M3-01, M3-04a, M3-04b, M3-06 | draft |
+
+### 15.1 Producer proposals for CT-03 and CT-05 (Claude, 2026-11-29; **draft, not agreed**)
+
+From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay authoritative. These add what those sections leave open; they bind nobody until Codex agrees and the user approves.
+
+**CT-03 (status and evidence)**
+
+| # | Proposal |
+| --- | --- |
+| 1 | `status` is one of `watch`, `no_unusual_decline`, `insufficient_data`; `trigger` (`observed`, `forecast`, `both`) only for `watch`; `observed_state` and `forecast_state` are `unusual`, `normal` or `unavailable` |
+| 2 | Display labels (exact strings): "Watch: observed and forecast decline"; "Watch: observed decline"; "Watch: forecast decline"; "No unusual decline detected (measured or forecast)"; "No unusual measured decline · Outlook unavailable"; "No unusual decline in the forecast · Measured evidence unavailable"; "Insufficient data", or "Insufficient data: no new readings since YYYY-MM-DD" when stale. Schema §3.13 has no label column, so the frontend derives them from status, trigger, states and `measurement_day` |
+| 3 | Changes in metres below ground; positive means the water level fell |
+| 4 | `severity_band` 1–3 only for `watch`; `severity_capped` marks the small-sample cap |
+| 5 | Headline evidence for a Watch: the severity-setting trigger's score (the higher score if both share the band). **Without a Watch** (not defined in §5.4): the observed score, else the forecast score, else null; `evidence_band` follows it |
+| 6 | Evidence scores are integers 0–100, rounded half up; null when that trigger is unavailable |
+
+**CT-05 (model publication fields)**
+
+| # | Proposal |
+| --- | --- |
+| 1 | Gate failed: `outcome = 'failed'` with `outcome_reason`; `issued_outlooks.available = false` with `unavailable_reason`; predicted change, depth and interval null; `model_version_id` still set because a model was trained |
+| 2 | `outcome` comes from the unrounded ratio. `numeric(6,3)` could show a failing 0.9504 as 0.950, so consumers must not recompute pass or fail |
+| 3 | No interval: `interval_lo_m`, `interval_hi_m`, `interval_coverage_eval` null; `n_calibration_errors` filled |
+| 4 | Gate failed: `error_quantiles` null |
+| 5 | `mae_last_year_m` covers only cutoffs where last year exists (42 of 44 for Bachupally), so it isn't comparable with `mae_xgb_m`. Put the same-subset XGBoost and persistence MAE and the subset size in `model_versions.backtest_summary` (no DDL change) |
+| 6 | `warning_eval` keys: `hit`, `false_alarm`, `miss`, `correct_quiet`, `forecast_unavailable`, `events_without_forecast`, per-event `lead_days`; precision and recall null when undefined |

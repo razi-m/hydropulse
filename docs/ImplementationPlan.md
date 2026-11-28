@@ -413,14 +413,14 @@ Authorized by the user 2026-11-29 (FE-01…FE-07, DB-01). Fixtures only; no Supa
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1B-01 | Feature builder with an explicit `as_of` cutoff; leakage guard | Claude | P0 | M1A gate | in-progress (authorized 2026-11-29) |
-| M1B-02 | Benchmarks: persistence, same period last year | Claude | P0 | M1B-01 | S | todo |
-| M1B-03 | Rolling-origin XGBoost backtest with **purged period boundaries** (R04): dev-only tuning then frozen config, evaluation-period metrics, actual non-overlapping window count, block bootstrap, gate, near-zero-persistence and implausible-output handling; model identity per Schema §3.9 | Claude | P0 | M1B-02 | L | todo |
-| M1B-04 | Calibration-period interval; evaluation-period coverage check | Claude | P0 | M1B-03 | S | todo |
-| M1B-05 | Watch logic: baseline ±2 days with same-duration reference, observed completeness, seasonal references (t0 and t0+14), mid-rank percentile, minimum decline, small-sample severity cap, decision table | Claude | P0 | M1B-01 | M | todo |
-| M1B-06 | Evidence-quality scores (R02 formulas, rounding, bands, ranking); historical warning evaluation per TRD §5.3.6 | Claude | P0 | M1B-04, M1B-05 | M | todo |
-| M1B-07 | Evaluation report (JSON + Markdown summary + plots) with model version ID, reference-sample sizes and severity-cap effect; review with the user | Claude | P0 | M1B-06 | S | todo |
-| T-ML | Tests: **R04** leakage at every cutoff and period-boundary purging (no dev target after 2025-03-31, no calibration target after 2025-12-31, selection reads dev only, intervals read calibration only, gate reads evaluation only); decision-table rows; percentile ties and year-wrap; **R02** evidence formulas, rounding and band edges, ranking ties; gate with near-zero persistence; **R03** reproducibility (same seed → same ID; two single-station models on the same files → different IDs) | Claude | P0 | M1B-06 | M | todo |
+| M1B-01 | Feature builder with an explicit `as_of` cutoff; leakage guard | Claude | P0 | M1A gate | S | tests-passed-local: `2efed36`; not integrated |
+| M1B-02 | Benchmarks: persistence, same period last year | Claude | P0 | M1B-01 | S | tests-passed-local: `2efed36`; not integrated |
+| M1B-03 | Rolling-origin XGBoost backtest with **purged period boundaries** (R04): dev-only tuning then frozen config, evaluation-period metrics, actual non-overlapping window count, block bootstrap, gate, near-zero-persistence and implausible-output handling; model identity per Schema §3.9 | Claude | P0 | M1B-02 | L | tests-passed-local: `2ea8734`; release gate result **failed** (valid outcome); not integrated |
+| M1B-04 | Calibration-period interval; evaluation-period coverage check | Claude | P0 | M1B-03 | S | tests-passed-local: `2ea8734`; interval unavailable (28 < 30); not integrated |
+| M1B-05 | Watch logic: baseline ±2 days with same-duration reference, observed completeness, seasonal references (t0 and t0+14), mid-rank percentile, minimum decline, small-sample severity cap, decision table | Claude | P0 | M1B-01 | M | tests-passed-local: `4cb0194`; built from TRD §5.3 with CT-03 still draft; not integrated |
+| M1B-06 | Evidence-quality scores (R02 formulas, rounding, bands, ranking); historical warning evaluation per TRD §5.3.6 | Claude | P0 | M1B-04, M1B-05 | M | tests-passed-local: `4cb0194`; not integrated |
+| M1B-07 | Evaluation report (JSON + Markdown summary + plots) with model version ID, reference-sample sizes and severity-cap effect; review with the user | Claude | P0 | M1B-06 | S | report delivered ([M1B-EvaluationReport](M1B-EvaluationReport.md); `39e1691`, `76328d6`); **awaiting user review and gate decision** |
+| T-ML | Tests: **R04** leakage at every cutoff and period-boundary purging (no dev target after 2025-03-31, no calibration target after 2025-12-31, selection reads dev only, intervals read calibration only, gate reads evaluation only); decision-table rows; percentile ties and year-wrap; **R02** evidence formulas, rounding and band edges, ranking ties; gate with near-zero persistence; **R03** reproducibility (same seed → same ID; two single-station models on the same files → different IDs) | Claude | P0 | M1B-06 | M | passed locally: 237 tests in the full suite at `76328d6` |
 
 ### M1C: one station end to end
 

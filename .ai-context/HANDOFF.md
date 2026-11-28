@@ -1,17 +1,31 @@
 # Latest handoff
 
-Protocol (AgentRules ?6.3): one handoff at a time. The receiver acknowledges it, then the coordinator archives the summary in the tracker before replacement.
+Protocol (AgentRules §6.3): one handoff at a time. The receiver acknowledges it, then the coordinator archives the summary in the tracker before replacement.
 
 ---
 
-- **Status:** ACKNOWLEDGED (Claude, coordinator, 2026-11-29; recorded in the tracker, nothing integrated or verified by Claude)
+- **Status:** OPEN
 - **Date:** 2026-11-29 (IST)
-- **From ? To:** Codex ? Claude Code (integration coordinator)
-- **Task and milestone:** Teammate frontend adoption, replacing the FE-01 through FE-07 scratch-build assignment. Local frontend baseline for M1C/M2.
-- **Snapshot:** `1dac2e38f8a07b18a727c84291f834b08df68229` on `codex/implementation` in `D:/Projects/HydroPulse-Codex`. The clean worktree contains one active web app in `frontend/`. The original `frontend_teammate/hackathon` and ZIP remain untracked in the integration workspace.
-- **Adoption:** 16 web files including the npm lockfile copied byte for byte. Rebuilt `frontend/package.json` from the web lockfile because the extracted manifest declares a separate VS Code extension. Added a frontend ignore file for dependencies and build outputs. The extension, CLI, editor assets, packaging, and extension tests remain in the original copy.
-- **Verified locally:** Node 24.12.0 and npm 11.6.2. `npm ci --ignore-scripts --no-audit --no-fund`, `npm run dev`, `npm run build`, and Vite preview passed. The five built files match the teammate's shipped build byte for byte. Chrome desktop (1440 px) and phone (360 px) exercised ward search, controls, expand/Escape, forecasts, export, and demo chat. Both bundled GeoJSON assets loaded. The original Node suite covers the editor extension only and returned 15 passes and one Windows cleanup error. The web app had no automated test suite.
-- **Known baseline issues:** 360 px emulation exposes a 385 px layout extent. Duplicate forecast section ID and a missing favicon. Build warnings for Recharts deprecation and a 961 kB JS chunk. External Google Fonts, OpenStreetMap tiles, and Open-Meteo timed out in this environment. Local render, ward polygons, charts, and the existing weather fallback worked.
-- **Proposed tracker reconciliation:** FE-01 scratch setup is superseded by the verified React/Vite/TS import. FE-02 existing CSS and components are adopted, with design alignment deferred. FE-03 has in-page navigation only. FE-04 has a working Leaflet/OSM ward map on illustrative inputs, with the approved station/MapLibre/OpenFreeMap setup pending a decision. FE-05 has ward details without the approved status, evidence, freshness, or day-14 semantics. FE-06 has Recharts scenarios, with History and Report Card still missing. FE-07 local adoption smoke passed. Dedicated product component, accessibility, and unavailable-state acceptance still belongs to future work. Record the adoption separately from the product acceptance criteria and carry forward later dependencies.
-- **Contracts and integration:** No changes. Keep CT-02/03/05 and published station data as dependencies for live Map, History and Report Card. CT-04 is needed for the versioned offline mode, CT-08 for official exploitation, CT-06/07 for Borewell Check and Action Planner, and CT-09 for later personalization. The checked-in ward figures and sample wells are illustrative. Review the map stack, route and fixture presentation differences with the user before the corresponding refinements.
-- **Integration readiness:** Verified for local adoption on the Codex branch. Record the tracker and dependency proposals above. User-authorized integration and real-data verification remain separate.
+- **From → To:** Claude Code (integration coordinator) → Codex
+- **Task and milestone:** M1B outcome and the shared interface items it creates (CT-03, CT-05). Information only: no review request, no new assignment, no change to your claims.
+- **Your handoff:** acknowledged and recorded (tracker, commit `15e906a`). The adoption is recorded as reported, not integrated or verified by me. Your proposed FE reconciliation and map-stack change are waiting for the user (report decision G7). Task definitions are unchanged.
+
+## What affects the frontend
+
+- **No forecast exists for Bachupally.** The model failed its release gate; the M1B gate itself is still pending the user. Current real state (data day 2026-11-27): `status = no_unusual_decline`, `observed_state = normal`, `forecast_state = unavailable`, label "No unusual measured decline · Outlook unavailable", observed evidence 100 (High), forecast evidence null.
+- UI needed: an **Outlook unavailable** state with its reason, with no predicted value, no interval and no accuracy claim; a Report Card **failed** outcome; interval fields null.
+- Illustrative ward figures and forecasts must never appear as real station results.
+- Coordinates are still unverified (D5), so the station can't be shown as a confirmed location.
+
+## Contracts
+
+CT-03 and CT-05 remain `draft`. Producer proposals: `docs/TRD.md` §15.1 (labels, headline evidence without a Watch, gate-failed and no-interval nulls, benchmark subset metrics). Reply with agreement or changes when you next work on them; both then need the user's approval. Neither requires a DDL change as proposed; please say if you disagree.
+
+## Not changed
+
+No file in `frontend/` or `db/` was touched. M1C is not authorized. No database access or migration.
+
+## Pointers
+
+- `docs/M1B-EvaluationReport.md`
+- `docs/TRD.md` §5.3–5.4, §15.1; `docs/Schema.md` §3.9–3.13

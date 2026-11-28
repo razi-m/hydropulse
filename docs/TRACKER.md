@@ -6,9 +6,9 @@ Update this file after every project change, including revisions to planning doc
 
 | | |
 | --- | --- |
-| **Project status** | Phase 0 approved. Parallel development. **M1A approved and integrated** (`cd3d807`). M1B in progress |
-| **Current phase / milestone** | Claude: **M1B** (authorized 2026-11-29). Codex: frontend (see STATE claims) |
-| **Active task** | Claude: M1B-01…07, T-ML. Codex: FE work claimed |
+| **Project status** | Phase 0 approved. Parallel development. **M1A approved and integrated** (`cd3d807`). **M1B at its gate**: implemented, tests passed locally, model release gate failed; awaiting the user |
+| **Current phase / milestone** | Claude: **M1B gate** (M1C not authorized). Codex: frontend (see STATE claims) |
+| **Active task** | Claude: none; waiting for the M1B gate decision. Codex: see STATE claims |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
@@ -33,6 +33,7 @@ Update this file after every project change, including revisions to planning doc
 | 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
 | 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
 | 2026-11-28 | **G-01 baseline commit** | `cc3e9bd` on `master`: 1,667 files (docs, context, tooling). `.env` files, datasets and the graph cache are excluded by `.gitignore`; a secret scan found nothing. |
+| 2026-11-29 | **M1B-01…07, T-ML: implemented and evaluated** (`76328d6`; not integrated) | [M1B-EvaluationReport.md](M1B-EvaluationReport.md). Release gate **failed**: ratio 0.984 vs ≤ 0.95, MAE 0.488 m vs 0.496 m, 22 non-overlapping windows. Interval unavailable (28 calibration errors). Forecast warnings unavailable 45/45. 237 tests pass; repeat run byte-identical; raw files unchanged. Model `mv_23359171571e9576a6eb2b20` (stored, serves no forecast). Config `04fc7a84a4e67595` committed before evaluation and unchanged. **Post-run fix:** the warning `label` was overwritten; fixed in `76328d6` and rerun; only label fields, code version and model ID differ; metrics identical |
 | 2026-11-29 | **Codex report: frontend adoption** `1dac2e3` (recorded as reported; not integrated) | Teammate React/Vite/TS web app adopted into `frontend/`. Reported passing: locked install, dev, build, preview, desktop and phone smoke. Reported gaps: no web-app tests, 385 px layout at 360 px, duplicate section ID, no favicon, illustrative ward figures and sample wells, in-page navigation only, no History or Report Card, Leaflet/OSM instead of the approved map stack. FE-01…07 acceptance criteria are not met by the adoption; task definitions unchanged until the user decides |
 | 2026-11-29 | **M1A gate approved; integrated** | User approved D1–D8 with conditions. Station notes `a4f8563`; Python 3.11.9 venv with pinned XGBoost 3.2.0, pandas 3.1.1, NumPy 2.4.6, scikit-learn 1.9.1, matplotlib 3.11.2, pytest 9.2.0 (one corrupted download rejected by pip's hash check, retried). Merged to `master` at `cd3d807`; 122 tests pass on the integrated tree under 3.11; 3.11 and 3.14 outputs identical apart from the new notes and plot rendering. M1B authorized |
 | 2026-11-29 | Codex claim noted | STATE: "FE-01 through FE-07 (adoption)": the user replaced from-scratch frontend work with adopting and verifying a teammate frontend (`frontend_teammate/`, untracked). Task definitions in the plan are unchanged |
@@ -75,7 +76,8 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | Milestone | Claude results | Codex results | Review | User approval |
 | --- | --- | --- | --- | --- |
 | M0 | Phase 0 docs | — | Two external audits | **Approved 2026-11-28** |
-| M1A | — | — | — | — |
+| M1A | 121 tests at review snapshot; 122 on the integrated tree | — | Removed (PA-08) | **Approved 2026-11-29** with conditions |
+| M1B | 237 tests; release gate failed; [report](M1B-EvaluationReport.md) | — | None (PA-08) | **Pending** |
 
 ### Handoff log
 
@@ -88,7 +90,8 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 4) | Adds the raw-dataset protection amendment (M1A-01, T-RAW-RO, M1C-00, TRD §4/§14, AgentRules) and the new review snapshot (the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory") | ACKNOWLEDGED; review returned: **FAIL** (1 blocking: REC-01 ownership). Resolved by user exception 2026-11-28; archived |
 | 2026-11-28 | Claude → Codex | REC-01/02, BW-R1/R2; M1A review | Research plus review of M1A-01 `d302a22`; check the WF-05 corrections | ACKNOWLEDGED; research claimed. M1A review **cancelled by the user** 2026-11-29 before any findings were delivered; archived (full text in commit `bdb963f`) |
 | 2026-11-29 | Claude → Codex | Parallel tracks: FE-01…07, DB-01 | New assignments; no implementation review; research secondary | ACKNOWLEDGED by Codex |
-| 2026-11-29 | Codex → Claude | Teammate frontend adoption (FE-01…07) | `1dac2e3` on `codex/implementation`: adopted web app in `frontend/`; install, dev, build, preview and desktop/phone smoke reported passing; no web-app test suite; illustrative ward data; proposes reconciling FE task definitions and the map stack | ACKNOWLEDGED 2026-11-29; proposals await the user; not integrated (full text in the commit that records this row) |
+| 2026-11-29 | Codex → Claude | Teammate frontend adoption (FE-01…07) | `1dac2e3` on `codex/implementation`: adopted web app in `frontend/`; install, dev, build, preview and desktop/phone smoke reported passing; no web-app test suite; illustrative ward data; proposes reconciling FE task definitions and the map stack | ACKNOWLEDGED 2026-11-29; proposals await the user; not integrated (full text in commit `15e906a`) |
+| 2026-11-29 | Claude → Codex | M1B outcome; CT-03/CT-05 proposals | Forecast unavailable for Bachupally; proposals in TRD §15.1 for agreement | OPEN |
 
 **2026-11-29:** rows above that mention review of implementation are superseded by PA-08. Ownership by stage: ImplementationPlan §2.1.
 
@@ -155,9 +158,9 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **Claude:** M1B-01…07 and T-ML; stop at the M1B gate.
+1. **User:** M1B gate decisions G1–G7 ([report §11](M1B-EvaluationReport.md#11-decisions-for-you)).
 2. **Codex:** frontend work per its claim.
-3. **User:** M1B gate. Later: coordinate verification source (D5) before mapping; credential rotation before database access.
+3. **Claude:** nothing further until the gate decision; M1C needs authorization. Later (user): coordinate verification source (D5) before mapping; credential rotation before database access.
 
 ### Workspace layout
 
@@ -262,8 +265,8 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 | DQ9 | Most urban telemetry starts Feb–Sep 2024; Kukatpalli, Kphb, Malkajgiri have 1 prior season year | Accepted: seasonal Watch unavailable for them now |
 | DQ10 | Shared-coordinate pairs differing only in precision | Handled: compare at 4 decimal places |
 | DQ11 | Positive source values: 56,242 exactly +1.000; 165,917 between +25 and +35 (mostly 2021); meaning unconfirmed | Excluded by the ≥ 0 rule |
-| DQ12 | Bachupally floor-like plateau near 74.55 m (24% of days) | Open: user decision D1 |
-| DQ13 | Bachupally has 29 Monday calibration cutoffs; the interval rule needs 30 | Open: user decision D4 |
+| DQ12 | Bachupally floor-like plateau near 74.55 m (24% of days) | Decided (D1): documented limitation. M1B diagnostic: removing plateau cutoffs still fails the gate |
+| DQ13 | Bachupally has 29 Monday calibration cutoffs; the interval rule needs 30 | Decided (D4): Mondays kept. M1B: 28 eligible errors with the selected long lags, so no interval |
 | DQ14 | No offline source to verify coordinates; all stations `unverified` | Open: user decision D5, before M1C mapping |
 | DQ11 | Bachupally latest depth 74.5 m is unusually deep | Open: validate in M1A-04 |
 

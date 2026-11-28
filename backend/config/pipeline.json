@@ -1,0 +1,12 @@
+{
+  "note": "Local publication pipeline settings (TRD section 4). Quality-gate thresholds are the TRD proposals, not yet approved values. Changing this file changes the processing fingerprint.",
+  "version": "pipeline-v1",
+  "dataset": "ground-water-level-telemetry-daily-telangana-gw",
+  "pilot_districts": ["HYDERABAD", "MEDCHAL", "RANGA REDDY"],
+  "gates": {
+    "max_missing_station_share": 0.2,
+    "max_hard_invalid_share": 0.1
+  },
+  "evaluation_report": "m1b/report.json",
+  "no_model_reason": "No released operational model"
+}

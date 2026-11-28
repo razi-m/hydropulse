@@ -1,0 +1,215 @@
+{
+  "version": "readtime-v1",
+  "contract": "CT-02 (proposed)",
+  "rules": "TRD section 5.3.5",
+  "dates": "calendar days in Asia/Kolkata",
+  "cases": [
+    {
+      "name": "fresh, no outlook",
+      "now": "2026-11-29T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-11-27T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "watch",
+        "station_stale": false,
+        "input_stale": false,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "seven days old is not stale",
+      "now": "2026-12-04T23:59:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-11-27T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "watch",
+        "station_stale": false,
+        "input_stale": false,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "eight days old is stale",
+      "now": "2026-12-05T00:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-11-27T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "insufficient_data",
+        "station_stale": true,
+        "input_stale": true,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "IST calendar day, not UTC",
+      "now": "2026-12-04T18:30:00+00:00",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-11-27T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "insufficient_data",
+        "station_stale": true,
+        "input_stale": true,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "newer readings exist",
+      "now": "2026-11-29T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-11-28T18:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "watch",
+        "station_stale": false,
+        "input_stale": false,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": true,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "rolled back to old input although station is fresh",
+      "now": "2026-12-09T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-11-27T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-12-08T06:00:00+05:30",
+      "is_rolled_back": true,
+      "expected": {
+        "effective_status": "insufficient_data",
+        "station_stale": false,
+        "input_stale": true,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": true,
+        "is_rolled_back": true
+      }
+    },
+    {
+      "name": "never measured",
+      "now": "2026-11-29T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": null,
+        "status": "insufficient_data"
+      },
+      "issued_outlook": {
+        "available": false,
+        "target_day": null
+      },
+      "station_last_measured_at": null,
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "insufficient_data",
+        "station_stale": true,
+        "input_stale": true,
+        "outlook_active": false,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "active outlook on target day",
+      "now": "2026-12-11T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-12-09T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": true,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-12-09T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "watch",
+        "station_stale": false,
+        "input_stale": false,
+        "outlook_active": true,
+        "outlook_expired": false,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    },
+    {
+      "name": "outlook expired after target day",
+      "now": "2026-12-12T09:00:00+05:30",
+      "issued_warning": {
+        "measured_at": "2026-12-09T06:00:00+05:30",
+        "status": "watch"
+      },
+      "issued_outlook": {
+        "available": true,
+        "target_day": "2026-12-11"
+      },
+      "station_last_measured_at": "2026-12-09T06:00:00+05:30",
+      "is_rolled_back": false,
+      "expected": {
+        "effective_status": "watch",
+        "station_stale": false,
+        "input_stale": false,
+        "outlook_active": false,
+        "outlook_expired": true,
+        "has_newer_readings": false,
+        "is_rolled_back": false
+      }
+    }
+  ]
+}

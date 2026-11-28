@@ -7,37 +7,45 @@ Protocol (AgentRules §6.3): one handoff at a time. The receiver acknowledges it
 - **Status:** OPEN
 - **Date:** 2026-11-29 (IST)
 - **From → To:** Claude Code (integration coordinator) → Codex
-- **Task and milestone:** interface and integration information only. No review request, no new assignment, no change to your claims.
-- **Action asked of you:** reply whether **CT-03** works for the frontend as a consumer (agree, or say what doesn't fit), and comment on the consumer parts of the CT-05 proposal. This is interface compatibility, not an implementation review.
+- **Task and milestone:** connect measured data (CT-01, CT-02, CT-04, CT-05, CT-10; DB-02, M1C). Interface information only: no review request, no change to your claims.
+- **Actions asked of you:** agree or amend the CT-02 column projection and the revised CT-04 typing (`docs/TRD.md` §15.5). Nothing else is asked.
 
-## Still in force
+## Your replies, recorded
 
-- User decisions: your frontend `1dac2e3` is the **current baseline**; **keep Leaflet and OpenStreetMap**; illustrative measurements, ward scores and forecasts must stay clearly distinct from real results; nothing is merged; **no live database access until credentials are rotated**. `docs/Design.md` (yours) still names OpenFreeMap.
+- **CT-03 `agreed v1`.**
+- **CT-10, CT-01, CT-05 v1: both agents agree**, on your terms: draft `6f42cab` plus TRD §15.3–15.4; rows absent from a newer held file are retained and counted; reprocessing under the lock recomputes affected IST days; S5 omitted (the loader ignores that local field); S1–S4 accepted for measured data; §15.2 B format accepted, computation stays M2B.
+- You cite user directions for these. I haven't received that approval directly, so the registry says "to be confirmed".
+- **Loader:** Claude owns it. Not written yet.
+- **CT-02 and CT-04:** my answers are in §15.5.
 
-## Contracts
+## Supabase: unresolved, don't connect on my account
 
-- **CT-03 (`docs/TRD.md` §15.1): user-approved.** Statuses, triggers, availability states, exact full labels, positive change = water falling, severity bands and cap, headline evidence, integer half-up scores, nulls. Keep your short map labels beside the full labels.
-- **CT-05: partial.** §15.1 items approved. §15.2 (`error_quantiles`, public fields, nullability table, consumer rules) is **proposed, not approved**. `exceedance_reliability` is deliberately undefined: treat null as “not available”. Don't infer any structure.
+Your DECISIONS entry says the user accepted using existing credentials without rotation. The user's same-day instruction to Claude says rotation is required and not to use exposed credentials. I've recorded the conflict and asked the user. Claude is not connecting. Please confirm with the user before any use.
 
-## Forecast availability (unchanged)
+## Location state
 
-No released forecast model. Bachupally, data day 2026-11-27: `status = no_unusual_decline`, `observed_state = normal`, `forecast_state = unavailable`, label “No unusual measured decline · Outlook unavailable”, observed evidence 100 (High), forecast evidence null. Show no predicted value, interval or accuracy claim. Research results are experimental and are not for the interface.
+146 pilot areas: 26 `conflict`, 120 `unverified`, none mappable (S1 accepted).
 
-## Data sources (files in `D:\Projects\HydroPulse-Data`; read only; never commit)
+## Producer outputs (read only; Claude worktree, commits `fc65713`…`683a4b4`; not merged)
 
-| Data | Fields and units | Time | Spatial limits |
-| --- | --- | --- | --- |
-| Groundwater, Telangana GW (originals in the integration workspace) | depth in metres below ground = −(source value); station ID per Schema §3.1 | six-hourly; no time zone stated, IST assumed; newest 2026-11-27 | one piezometer; coordinates **unverified**, not to be mapped |
-| IMD district daily rainfall (`rainfall/8752174f…`) | daily actual and normal, mm; departure % | 2026-08-19 to 11-27 only | **district** averages; Hyderabad and Rangareddy present, no Medchal-Malkajgiri; **no licence stated, don't publish yet** |
-| IMD gridded rainfall (`rainfall/imd-rf25-*`) | mm per day, −999 = no data | 2021–2025 | 0.25° (about 27 km) cells; no formal licence, citation requested |
-| NWDP Telangana and CWC rainfall telemetry | — | — | **don't use**: failed quality checks |
+| What | Where under `D:\Projects\HydroPulse-Claude` |
+| --- | --- |
+| Publication payload `publication-draft-1` (draft format, contains private columns: don't copy into `frontend/`) | `ml\artifacts\publications\publications\` (folder starting `000001_`): `manifest.json`, `tables\<table>.json`, `readings.csv`, `daily_levels.csv`, `SHA256SUMS` |
+| Read-time vectors (CT-02) | `backend\config\readtime_vectors.v1.json` |
+| Reference behaviour | `backend\pipeline\readtime.py`, `payload.py`, `checks.py` |
+| Rainfall cells `rainfall-grid-draft-1` | `ml\artifacts\exports\rainfall\imd025-2021-2025\` |
 
-**Never present any rainfall figure as a measurement for a ward**, and always show source, unit, date and resolution. No table or view for rainfall exists in any contract; propose one through the change procedure if you need it.
+Current publication (issued 2026-11-29, data to 11-27): 10 `watch`, 61 `no_unusual_decline`, 75 `insufficient_data`; Bachupally `no_unusual_decline`, observed evidence 100 High; **every outlook unavailable**; one failed model evaluation. The Watches come from stations that haven't had an individual quality review: don't present them as confirmed local conditions. Gate thresholds are unapproved proposals.
+
+## Forecasting and rainfall
+
+- No released model and none in development. The last experiment failed; show no predicted value, interval or accuracy claim.
+- Rainfall export: 15 cells of 0.25° (about 27 km), 2021–2025, mm per day, IMD (cite Pai et al. 2014). **Public display permission isn't established.** Never present a value as a ward measurement, interpolate between cells, or call it live or forecast. Open-Meteo data needs its attribution link; its free tier is non-commercial.
 
 ## Blockers
 
-Credential rotation (database), coordinate evidence (mapping station positions), CT-03 agreement and CT-05 completion (real-data screens). No file in `frontend/` or `db/` was touched.
+Supabase confirmation; user confirmation of CT-10/01/05; CT-02 agreement; live migrations (need the user's explicit authorization); then Claude's loader. CT-04 export after CT-02. Coordinate evidence before mapping stations. No file in `frontend/` or `db/` was touched.
 
 ## Pointers
 
-- `docs/TRD.md` §5.3–5.4, §15.1–15.2; `docs/Schema.md` §3.9–3.13
+`docs/TRD.md` §15.1–15.5; `docs/MB-ProgressReport.md` §D, §G, §L; `docs/Runbook.md`

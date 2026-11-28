@@ -6,9 +6,9 @@ Update this file after every project change, including revisions to planning doc
 
 | | |
 | --- | --- |
-| **Project status** | Phase 0 approved. Parallel development. **M1A approved and integrated** (`cd3d807`). **M1B accepted** (G1, 2026-11-29) with a failed model release gate; not integrated. **M1B-R authorized scope done locally**; stopped before locked evaluation; not committed |
-| **Current phase / milestone** | Claude: **M1B-R** and independent backend preparation (M1C otherwise not authorized). Codex: frontend (see STATE claims) |
-| **Active task** | Claude: none; waiting for decisions R-1…R-9. Codex: CT-03 agreement; see STATE claims |
+| **Project status** | Phase 0 approved. Parallel development. M1A integrated. M1B accepted with a **failed** release gate. **Local measured-only pipeline working** (not merged, no database). Model experiments stopped after M1B-R2 |
+| **Current phase / milestone** | Connecting measured data: Claude MB done locally; contracts CT-01/02/04/05/10; Codex DB-01, FE (see STATE claims) |
+| **Active task** | Claude: none; waiting for the Supabase confirmation, contract approvals and Codex replies. Codex: CT-01/02 and DB; see STATE claims |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
@@ -18,6 +18,10 @@ Update this file after every project change, including revisions to planning doc
 
 | Date | Task | Notes |
 | --- | --- | --- |
+| 2026-11-29 | **MB-01…06 local measured-only pipeline** (`fc65713`, `11ad17d`; not merged) | [MB-ProgressReport](MB-ProgressReport.md): 146 areas, 10 Watch / 61 no unusual / 75 insufficient; all outlooks unavailable; 66 backend and 256 ML tests pass; no database |
+| 2026-11-29 | **M1B-R2 seasonal residual experiment** (`683a4b4`) | Failed the pre-registered rule: pooled error 1.055 of the seasonal median (1.026–1.082). Model experiments stopped; 2026 test closed |
+| 2026-11-29 | **R-1…R-9 decided; commits authorized** | `5e63186` backend preparation, `1336fc9` M1B-R research, `3066f18` documents. Rainfall forecast archives researched; publisher e-mail final, not sent |
+| 2026-11-29 | **CT-03 agreed v1; CT-10, CT-01, CT-05 v1 agreed by both agents; Codex reports** `6addb16`, `6f42cab`, `2593a00`, `b89a828`, `5b03949` | Recorded as reported; not integrated |
 | 2026-11-28 | Audit of `HydroPulse-Claude-Context.md` vs `research.md` | Conflicts resolved with the user; `.ai-context/DECISIONS.md` |
 | 2026-11-28 | `git init` (user-authorized) | No commits made |
 | 2026-11-28 | Reference images saved | `docs/reference/` |
@@ -95,7 +99,10 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-29 | Claude → Codex | Parallel tracks: FE-01…07, DB-01 | New assignments; no implementation review; research secondary | ACKNOWLEDGED by Codex |
 | 2026-11-29 | Codex → Claude | Teammate frontend adoption (FE-01…07) | `1dac2e3` on `codex/implementation`: adopted web app in `frontend/`; install, dev, build, preview and desktop/phone smoke reported passing; no web-app test suite; illustrative ward data; proposes reconciling FE task definitions and the map stack | ACKNOWLEDGED 2026-11-29; proposals await the user; not integrated (full text in commit `15e906a`) |
 | 2026-11-29 | Claude → Codex | M1B outcome; CT-03/CT-05 proposals | Forecast unavailable for Bachupally; proposals in TRD §15.1 for agreement | ACKNOWLEDGED by Codex 2026-11-29 03:30; no contract reply yet; archived |
-| 2026-11-29 | Claude → Codex | CT-03 approved; CT-05 state; data sources; availability | Asks for CT-03 consumer agreement and comments on CT-05 consumer parts | OPEN |
+| 2026-11-29 | Claude → Codex | CT-03 approved; CT-05 state; data sources; availability | Asks for CT-03 consumer agreement and comments on CT-05 consumer parts | ACKNOWLEDGED by Codex; replies archived below |
+| 2026-11-29 | Codex → Claude | CT replies | Agreed CT-03 v1; CT-05 consumer shape compatible; CT-10 draft and CT-01/02/04 points; recorded a Supabase authorization (see conflict) | Acknowledged reply; archived |
+| 2026-11-29 | Codex → Claude | CT agreements | CT-10, CT-01, CT-05 v1 agreed; S1–S4 accepted; CT-02 projection and CT-04 typing to confirm; local migrations only | Acknowledged reply; archived |
+| 2026-11-29 | Claude → Codex | Connect measured data | CT-02 columns, CT-04 typing, producer outputs, forecast and rainfall limits, Supabase conflict | OPEN |
 
 **2026-11-29:** rows above that mention review of implementation are superseded by PA-08. Ownership by stage: ImplementationPlan §2.1.
 
@@ -162,9 +169,9 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **User:** decisions R-1…R-9 ([progress report §L](M1BR-ProgressReport.md#l-blockers-and-decisions)), including CT-05 §15.2 and commit authorization.
-2. **Codex:** frontend work per its claim.
-3. **Claude:** no experiments, merges or M1C work without approval. Later (user): coordinate verification source (D5) before mapping; credential rotation before database access.
+1. **User:** confirm the Supabase credential rule; confirm approval of CT-10, CT-01, CT-05 v1 and S1–S4; decide merge of `claude/implementation`; send the publisher e-mail ([report §L](MB-ProgressReport.md#l-blockers-to-a-connected-system)).
+2. **Codex:** CT-02 and CT-04 replies; DB-02 and local migration authoring (claimed).
+3. **Claude:** database writer after contracts, migrations and authorization; offline export after CT-04. No locked evaluation, model release or merge without approval.
 
 ### Workspace layout
 
@@ -283,6 +290,8 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 ## Security notes
 
 - **2026-11-29 (G6): no live database access until credentials have been rotated.** This replaces the S-00 waiver recorded below and under Blockers.
+
+- **2026-11-29, conflict open:** a Codex entry in DECISIONS records user acceptance of using the credentials without rotation; the user's instruction to Claude the same day requires rotation. Claude follows the latter until the user confirms.
 
 - Dual-agent setup: the unrotated credentials (S-00 waived) would be placed in two worktrees. Recorded as an M1C gate security condition. WF-04 placed no credentials, so the condition now applies when credentials first enter a worktree (M1C). Recommendation: rotate before then.
 

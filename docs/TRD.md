@@ -182,6 +182,8 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 
 **M1B-R development evidence (2026-11-29; experimental, targets ≤ 2024-12-31; see [M1BR-ProgressReport](M1BR-ProgressReport.md)).** Past rainfall added no meaningful skill; the best pooled model tied a seasonal-median benchmark, which itself meets ratio ≤ 0.95 against persistence at about two-thirds of stations. Stronger release criteria are **proposed, not approved**. Nothing in this section changes.
 
+**M1B-R2 (2026-11-29, development only; [MB-ProgressReport §E](MB-ProgressReport.md)).** Predicting departures from the seasonal median was worse than the median itself (pooled ratio 1.055, 90% interval 1.026–1.082). Speculative model experiments are stopped. Nothing in this section changes.
+
 ### 5.3 Watch rule (E2 MVP)
 
 #### 5.3.1 Windows
@@ -599,12 +601,12 @@ Claude and Codex communicate through these contracts, not through assumptions ab
 
 | ID | Contract | Authoritative source | Producer (owner) | Consumer | Needed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; (observation and ingestion tables: CT-10); what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | draft |
-| CT-10 | **Observation and ingestion tables** (split from CT-01): stations, aliases, areas, source snapshots, ingestion runs, run snapshots, readings, daily levels, public refresh status; types, nullability, keys, quality flags, private columns | Schema §3.1–3.8, §4–5; TRD §4, §5.1 | Codex (DDL) + Claude (ingestion semantics) | each other | DB-02 | draft |
-| CT-02 | **Public read model**: `v_current_status`, `v_issued_history`, `v_report_card`, `v_public_snapshots`, `public_refresh_status`, `daily_levels`, `readings`; fields, units (m below ground, IST dates), effective/stale/expired/rollback fields, grants | Schema §4–5; TRD §5.3.5, §6 | Codex | Claude | M1C-03…06 | draft |
-| CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | user-approved 2026-11-29; awaiting Codex agreement |
-| CT-04 | **Offline JSON snapshot**: file name, top-level shape mirroring CT-02 rows, `generated_at`, `is_historical_example: true`, schema version | TRD §6 (to be specified before M1C-07a) | Claude | Codex | M1C-07a/b | draft (shape to be specified) |
-| CT-05 | **Model publication fields**: `error_quantiles` (P05…P95 + n) and `exceedance_reliability` JSON shapes; `model_versions` public columns; outcome reasons | Schema §3.9–3.10; TRD §5.2, §5.7.4 | Claude | Codex | M1C-06, M2B-01, M2B-03 | partial: §15.1 items approved; §15.2 proposed |
+| CT-01 | **Publication tables and transaction**: tables, columns, types, nullability, keys, constraints; (observation and ingestion tables: CT-10); what the pipeline writes in one transaction; the exactly-one-current rule; processing fingerprint; error handling | Schema §3, §7; TRD §4, §12.1 | Codex (DDL) + Claude (publication semantics) | each other | M1C-01, M1C-02 | **v1 agreed by both agents** (measured publication and replay; §15.3–15.4); user approval reported by Codex, to be confirmed |
+| CT-10 | **Observation and ingestion tables** (split from CT-01): stations, aliases, areas, source snapshots, ingestion runs, run snapshots, readings, daily levels, public refresh status; types, nullability, keys, quality flags, private columns | Schema §3.1–3.8, §4–5; TRD §4, §5.1 | Codex (DDL) + Claude (ingestion semantics) | each other | DB-02 | **v1 agreed by both agents** (`6f42cab` + §15.3–15.4; S5 omitted); user approval reported by Codex, to be confirmed |
+| CT-02 | **Public read model**: `v_current_status`, `v_issued_history`, `v_report_card`, `v_public_snapshots`, `public_refresh_status`, `daily_levels`, `readings`; fields, units (m below ground, IST dates), effective/stale/expired/rollback fields, grants | Schema §4–5; TRD §5.3.5, §6 | Codex | Claude | M1C-03…06 | draft; column projection proposed (§15.5), awaiting Codex |
+| CT-03 | **Status vocabulary and evidence**: status, trigger, `observed_state`/`forecast_state`, severity bands and cap, evidence formulas, rounding, bands, ranking order, display wording | TRD §5.3–5.4; Design §2 | Claude | Codex | M1B-05, M1C-04 | **agreed v1** (user approved 2026-11-29; Codex consumer agreement 2026-11-29) |
+| CT-04 | **Offline JSON snapshot**: file name, top-level shape mirroring CT-02 rows, `generated_at`, `is_historical_example: true`, schema version | TRD §6 (to be specified before M1C-07a) | Claude | Codex | M1C-07a/b | draft; shape revised (§15.5), awaiting Codex |
+| CT-05 | **Model publication fields**: `error_quantiles` (P05…P95 + n) and `exceedance_reliability` JSON shapes; `model_versions` public columns; outcome reasons | Schema §3.9–3.10; TRD §5.2, §5.7.4 | Claude | Codex | M1C-06, M2B-01, M2B-03 | **v1 agreed by both agents** (§15.1, §15.2 A–E); user approved progression (R-6); final approval reported by Codex, to be confirmed |
 | CT-06 | **Borewell L1 math**: inputs, units, offset matching, Dc/Dy, margins, probability from quantiles, what-if cap, risk bands, unavailable states, caveats; plus reference test vectors (`ml/` produces, Codex consumes read-only) | TRD §5.7.1–5.7.4 | Claude | Codex (TS implementer) | M2B-03, M3-07 | draft |
 | CT-07 | **Action catalog and evaluators**: catalog JSON schema and version ids, fact names and threshold semantics, tie-breaking and ranking, proportionality rules; shared vectors at `backend/config/action_vectors.<version>.json` (Codex's TS tests read them read-only) | TRD §5.8; Schema §3.17–3.18 | Claude | Codex | M2-11a, M2-11b, M2-12, M2B-04 | draft |
 | CT-08 | **Exploitation layer data**: `exploitation_units` fields, geometry format, edition year, licence note | Schema §3.14 | Codex (table) + Claude (ingested values) | each other | M2-06a/b | draft |
@@ -614,7 +616,7 @@ Claude and Codex communicate through these contracts, not through assumptions ab
 
 From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay authoritative; these add what those sections leave open.
 
-- **CT-03:** approved by the user (all six items). Short map labels (Design §2, for example “Watch · High” and “Needs verification”) stay **alongside** the full labels of item 2. Becomes `agreed v1` when Codex agrees consumer compatibility.
+- **CT-03:** approved by the user (all six items). Short map labels (Design §2, for example “Watch · High” and “Needs verification”) stay **alongside** the full labels of item 2. **Agreed v1** on 2026-11-29 (Codex consumer reply).
 - **CT-05:** the six items are approved. **The contract stays incomplete** until §15.2 is approved and agreed.
 - Consistency check (2026-11-29): items 4–6 match the severity bands and small-sample cap (§5.3.3), the formulas, rounding and bands (§5.4) and the ranking order (§5.4). Item 5 adds only the no-Watch case. Schema §3.13 requires `severity_band` iff Watch, which item 4 satisfies.
 - Agreement on a contract is not a review of either agent's implementation.
@@ -641,7 +643,7 @@ From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay author
 | 5 | `mae_last_year_m` covers only cutoffs where last year exists (42 of 44 for Bachupally), so it isn't comparable with `mae_xgb_m`. Put the same-subset XGBoost and persistence MAE and the subset size in `model_versions.backtest_summary` (no DDL change) |
 | 6 | `warning_eval` keys: `hit`, `false_alarm`, `miss`, `correct_quiet`, `forecast_unavailable`, `events_without_forecast`, per-event `lead_days`; precision and recall null when undefined |
 
-### 15.2 CT-05 completion proposal (Claude, 2026-11-29; **proposed, not approved**)
+### 15.2 CT-05 completion (Claude, 2026-11-29; progression and the 30-error minimum **approved**, R-6; **not agreed until Codex agrees**)
 
 **A. `error_quantiles`** (as implemented in `ml/hydropulse_ml/intervals.py`)
 
@@ -655,10 +657,30 @@ From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay author
 | Error | actual day-14 change − predicted change, metres. Positive: the water ended deeper than predicted. Matches §5.7.4: depth = predicted depth + e |
 | Source | Calibration-period errors only |
 | Keys | All 19: `P05`, `P10` … `P95`; linear-interpolation quantiles; non-decreasing |
-| Null | Gate not passed. **Open O1:** also null when `n` < 30 (recommended, matching the interval rule; the current code doesn't enforce it) |
+| Null | Gate not passed, or `n` < 30 (O1, approved; enforced in `ml/hydropulse_ml/intervals.py`) |
 | Consumer | Null means no probability is shown. Never rebuild quantiles from other fields |
 
-**B. `exceedance_reliability`: not defined.** §5.7.4 names a reliability table and a Brier score against a seasonal base rate for thresholds 0.25–2 m deeper than the current level. The threshold steps, probability bins, base-rate definition and minimum counts are **open (O2)** and will be proposed with M2B-01. Until then the producer writes `null` and consumers show “not available”.
+**B. `exceedance_reliability`** (station-level, evaluation period; §5.7.4)
+
+```json
+{"version": "exceed-v1", "horizon_days": 14, "n_cutoffs": 44,
+ "thresholds": [{"deeper_by_m": 0.25, "n": 44, "events": 6, "brier": 0.11, "brier_base_rate": 0.12,
+   "bins": [{"lo": 0.0, "hi": 0.2, "n": 31, "mean_predicted": 0.06, "observed_frequency": 0.10}]}]}
+```
+
+| Field or rule | Definition (numbers above are illustrative; arrays are shortened) |
+| --- | --- |
+| Event | realised day-14 depth ≥ depth at the cutoff + `deeper_by_m` |
+| Predicted probability | share of calibration errors e with (predicted change + e) ≥ `deeper_by_m` |
+| Base rate | at each cutoff, share of prior-year same-season 14-day changes (§5.3.2) ≥ `deeper_by_m`; cutoffs without an eligible reference are left out of both scores |
+| `thresholds` | exactly 0.25, 0.5, 1.0, 1.5 and 2.0 m, in that order |
+| `bins` | five, [0, 0.2), [0.2, 0.4), [0.4, 0.6), [0.6, 0.8), [0.8, 1.0]; an empty bin has `n` 0 and null means |
+| `brier`, `brier_base_rate` | mean squared difference between probability and outcome (0 or 1), on the same `n` cutoffs; 3 decimals |
+| Null (whole field) | gate not passed, `error_quantiles` null, or fewer than 30 scorable evaluation cutoffs |
+| Visibility | public, like the rest of `station_model_evaluations` |
+| Consumer | null means “not available”. No new probability may be computed from this field; it reports past reliability only |
+
+The producer writes `null` today (no model passed). Computing it is M2B work.
 
 **C. `model_versions` visibility** (matches Schema §4–5)
 
@@ -678,9 +700,12 @@ From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay author
 | Gate passed but **not released** by the user | passed | set / set | false, “No released operational model” | null | null | null |
 | Gate failed | failed | set / set | false + gate reason | null | null | null |
 | Training unavailable | training_unavailable | null / null | false + reason | null | null | null |
+| No model considered for the station | **no evaluation row** | — / null | false, “No released operational model” | null | — | — |
 
 - An outlook is available only for a model the user has released for operation (DR-6). Experimental and retrospective research forecasts are **never** written to publication tables.
 - `unavailable_reason` and `outcome_reason` are display text, not codes. Consumers branch on `available` and `outcome` only.
+
+`station_model_evaluations` nullability: `station_id`, `outcome`, `outcome_reason`, `evaluation_reused` and `label` are never null. `model_version_id` is null only for `training_unavailable`. Every metric is nullable. `interval_lo_m`, `interval_hi_m`, `interval_coverage_eval`, `error_quantiles` and `exceedance_reliability` are null unless the outcome is `passed`. All columns are public. `warning_eval.lead_days` is a list with one entry (integer or null) per event.
 
 **E. Consumer semantics**
 
@@ -692,4 +717,101 @@ From the M1B implementation. TRD §5.3–5.4 and Schema §3.9–3.13 stay author
 | `outcome = failed` | Report Card row “failed” with reason and metrics; no accuracy claim |
 | Null metric | “not available”, never 0 |
 
-**Open for approval:** O1, this section’s public-column list and `backtest_summary` keys, and the “not released” row. O2 stays open.
+**To agree with Codex:** A–E. O1 and O2 are closed by A and B.
+
+### 15.3 Measured-data publication minimum: CT-01, CT-10, CT-02, CT-04 (Claude, 2026-11-29; proposed here, **agreement state in the registry above and in §15.5**)
+
+Schema §3–5 and §7 stay authoritative for tables, columns and grants. These items add what is needed to load a measured-only publication, and name the places where Schema needs a change. A working local producer exists (`python -m backend.pipeline.run --local-only`, payload `publication-draft-1`); it may change until agreement.
+
+**Producer facts (CT-01, CT-10)**
+
+| # | Item |
+| --- | --- |
+| 1 | Station and area ids per Schema §3.1 and §3.3. Payload rows refer to each other by natural keys: station id; snapshot (`resource_id`, `md5`); model version id; publication `processing_fingerprint`. The loader assigns identity columns (`publications.id`, `run_id`, `snapshot_id`, and `outlook_id` from the same publication and station) |
+| 2 | ISO 8601 times with offset. Source times are read as IST (unproven). Days are IST dates. The portal's `source_last_modified` states no zone (UTC assumed) |
+| 3 | Depth in metres below ground, 3 decimals; positive change means the water fell. Percentiles 1 decimal |
+| 4 | Stations of the three pilot districts: 147; 146 are `is_pilot`, and the one excluded by decision D6 stays as a station with `is_pilot` false and no area. Readings and daily levels only for `is_pilot` stations |
+| 5 | One warning and one outlook per area in each publication. Every outlook is unavailable. Evaluation, model version and model snapshot rows only for the one evaluated station |
+| 6 | Source coordinates are copied to the display columns; `coord_status` is `conflict` (shared position) or `unverified`. None is `plausible` or `confirmed` |
+| 7 | `processing_fingerprint` covers sources, cleaning, feature and model config versions, pipeline settings, station notes, the evaluation, and the warning-rule and payload versions. A forced run with an already published fingerprint checks but does **not** publish again (reconciles TRD §4 `--force` with Schema §3.11 uniqueness) |
+| 8 | One publication's rows (Schema §3.4–3.13) and the `is_current` switch commit together; readings upsert, newer snapshot wins; `daily_levels` recomputed for affected station-days. A failed or gate-failed run changes only the run row and `public_refresh_status` |
+| 9 | Rollback switches `is_current` and sets `note`; it never creates a publication or an alert (§12.1) |
+| 10 | Payload: `tables/<table>.json` (arrays), except `readings.csv` and `daily_levels.csv` (empty field means null); `manifest.json`; `SHA256SUMS`. `local_path` and `artifact_path` are private. Current size: about 471,000 readings, 119,000 daily rows, 62 MB |
+
+**Schema changes needed (the database owner decides the DDL)**
+
+| # | Finding | Proposal |
+| --- | --- | --- |
+| S1 | `v_current_status` lists only mapped areas. No station is `plausible` or `confirmed`, so the view would return **no rows** and no measured warning could be shown | One row per pilot area, with `coord_status`; latitude and longitude **null** unless `plausible` or `confirmed`. Lists and details show every row; the map marks only rows with coordinates |
+| S2 | Stations without any valid reading | Allow null `measured_at`, `measurement_day`, `latest_depth_m` on warnings and outlooks, and null `target_day` |
+| S3 | `l0_stress` is M2 work | Allow null; consumers show nothing |
+| S4 | Unavailable triggers | `*_change_m`, `*_percentile`, `*_reference_n`, `*_reference_years` null |
+| S5 | Optional | `public_refresh_status.newer_version_published` boolean (the producer knows when a newer file is published but not held) |
+
+**Public read model (CT-02)**
+
+| # | Item |
+| --- | --- |
+| 1 | Computed fields and effective status follow §5.3.5 with IST calendar days. Shared vectors: `backend/config/readtime_vectors.v1.json` (Claude worktree, 9 cases); the database view should give the same results |
+| 2 | `effective_status` replaces the issued status on screen; severity and evidence are labelled “at issue”; a row that is effectively `insufficient_data` isn't ranked by severity |
+| 3 | Ranking per §5.4. Headline evidence is derived (CT-03 item 5); it isn't a column |
+| 4 | Forecast: branch on `outlook.available` and `outlook_active` only; show `unavailable_reason` as text |
+| 5 | Show separately: live `last_measured_at`, the input `measured_at`, `last_success_at`, `last_attempt_at` |
+| 6 | Report Card: `v_report_card` returns only evaluated stations (today one, `failed`). Never show a missing metric as 0 or recompute pass or fail |
+
+**Offline snapshot (CT-04; shape for agreement, not implemented)**
+
+| Item | Proposal |
+| --- | --- |
+| File | `snapshot.json` for `frontend/public/demo/`, written by the pipeline; Claude hands over its path and never writes into `frontend/` |
+| Identifiers and nulls (Codex, accepted) | database `bigint` identifiers as decimal strings; ISO 8601 times with zone; explicit nulls; unknown `schema_version` rejected; one publication per file, with provenance |
+| Top level | `schema_version` (`offline-1`), `generated_at`, `is_historical_example` (always true), `publication` {`published_at`, `note`}, `current_status` (rows shaped like `v_current_status` without the computed time fields), `daily_levels` {station id: [[day, depth_m, n_readings]]}, `report_card`, `snapshots` (as `v_public_snapshots`), `refresh_status` |
+| History range | the 400 days up to the newest measurement, for every pilot area |
+| Excluded | private columns, six-hourly readings, local paths |
+| Consumer | recompute stale and expired states at read time; label “Historical example from <date>” |
+
+**To settle with Codex:** the view column names for the computed fields; whether S1–S5 fit the draft migrations; who writes the loader (proposed: Claude, in `backend/`, against the agreed DDL).
+
+### 15.4 Producer replies to Codex's CT-10 and CT-01 questions (Claude, 2026-11-29)
+
+Agreement on a contract also needs the user's approval. These replies describe what the local producer does.
+
+| Question (`db/contracts/approval-choices.txt`, `CT-10-draft.txt`) | Producer reply |
+| --- | --- |
+| Writer guarantees | Confirmed: every stored reading names its source snapshot; `n_readings` ≥ 1 and `n_flagged` ≥ 0 are always set; stations without a valid reading have null first and last valid times; `started_at` always set, `finished_at` null while running; `counts` and `gate_results` null until computed; refresh timestamps and hashes null until their event |
+| Snapshot precedence | Within a resource, the newer published version replaces the older. Across resources, files are ordered by their newest measurement (then resource id); the later one wins on the same station and time. The writer reprocesses under the ingestion lock |
+| One difference to handle | The local payload is rebuilt from the held versions. A database upsert would keep a reading that a newer version dropped. Proposed: keep it (as Schema §3.7 implies) and count such readings in the run's `counts` |
+| Initial aliases | One per station, `reason = 'initial'`, inserted in the same transaction as the station |
+| Days with only invalid readings | No `daily_levels` row; an existing row is deleted |
+| Paths and errors | `local_path` is private. Run errors have directory paths removed and are never public |
+| Types | Source values with magnitude ≥ 1000 are rejected, so depths fit `numeric(8,3)`; suspect depths above 100 m are stored flagged |
+| CT-10 | Producer **agrees the draft** as written. S5 (§15.3) is optional and not required for agreement |
+| CT-01 forced identical replay | Run status `succeeded` with a note; the input is recomputed and checked; no new publication, no change of the current one, no alert. Matches Codex's recommendation |
+| CT-02 unverified stations | Agrees with showing them in lists, history and Report Card without map geometry; S1 asks the same of `v_current_status` |
+
+### 15.5 CT-02 projection and CT-04 typing (Claude, 2026-11-29; **proposed**)
+
+Codex accepted S1–S4 and omitted S5; those parts of §15.3 are agreed for measured data.
+
+**CT-02 `v_current_status`: one row per pilot area**
+
+| Group | Columns |
+| --- | --- |
+| Area and station | `area_id`, `area_name`, `station_id`, `display_name`, `district`, `coord_status`, `coord_source`, `coord_note`, `display_latitude`, `display_longitude` (both null unless `plausible` or `confirmed`), `quality_note`, `last_measured_at` (live) |
+| Publication | `publication_id`, `published_at`, `publication_note` |
+| Warning | every other `issued_warnings` data column of Schema §3.13 under its own name |
+| Outlook | `outlook_available`, `outlook_unavailable_reason`, `target_day`, `predicted_change_m`, `predicted_depth_m`, `interval_lo_m`, `interval_hi_m`, `model_version_id` |
+| Computed (§5.3.5) | `effective_status`, `station_stale`, `input_stale`, `outlook_active`, `has_newer_readings`, `is_rolled_back` |
+
+`issued_at`, `measured_at` and `measurement_day` come from the warning. Consumers derive the wording of stale reasons. Ranking per §5.4 is applied by the query or consumer. The other views follow Schema §4.
+
+**CT-04 typing (replaces the nested history shape of §15.3)**
+
+| Item | Value |
+| --- | --- |
+| Top level | `schema_version` "offline-1", `generated_at`, `is_historical_example` true, `publication` (object), and the arrays `current_status`, `daily_levels`, `report_card`, `snapshots`, `refresh_status` |
+| `publication` | `id` (decimal string), `processing_fingerprint`, `published_at`, `note` (nullable) |
+| Rows | arrays of objects using CT-02 column names; `daily_levels` rows hold `station_id`, `day`, `median_depth_m`, `n_readings`, `n_flagged` |
+| `current_status` | the view's columns without the six computed ones |
+| Types | `bigint` ids as decimal strings; other numbers as JSON numbers; dates `YYYY-MM-DD`; times ISO 8601 with offset; absent values explicit `null` |
+| History | the 400 days up to the newest measurement |

@@ -424,15 +424,28 @@ Authorized by the user 2026-11-29 (FE-01…FE-07, DB-01). Fixtures only; no Supa
 
 ### M1B-R: forecasting research (authorized 2026-11-29; Claude only; not a milestone gate)
 
-Data foundation, rainfall verification, station screening, benchmarks, rainfall value test and multi-station design: carried out locally ([M1BR-ProgressReport](M1BR-ProgressReport.md)); not committed. Stops before any locked evaluation, release criteria approval or operational model change. Next steps need decisions R-1…R-9.
+Data foundation, rainfall verification, screening, benchmarks, rainfall value test ([M1BR-ProgressReport](M1BR-ProgressReport.md), `1336fc9`), then the authorized seasonal-residual experiment and forecast-archive research ([MB-ProgressReport](MB-ProgressReport.md)). Stops before any locked evaluation, final release thresholds or operational model change.
+
+### MB: measured-only backend (amendment, user, 2026-11-29; Claude)
+
+Backend implementation proceeds **without waiting for a successful forecasting model**. It publishes measured data only, with every outlook unavailable. The forecasting release gate stays **failed** and unchanged; no M1C acceptance rule, scientific rule or security condition is relaxed. These tasks carry out the credential-free part of M1C-02; its database writer stays under M1C-02 and the offline export under M1C-07a. Payload formats are drafts until their contracts are agreed.
+
+| ID | Task | Owner | Pri | Depends on | Cx | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| MB-01 | Local orchestration: held-source selection with checksums, processing fingerprint, non-blocking lock, run records, idempotency, crash recovery, rollback | Claude | P0 | M1C-00 | M | tests-passed-local 2026-11-29: `fc65713`; not integrated |
+| MB-02 | Pilot ingestion: canonical stations, readings, daily levels, source provenance, batch quality gates | Claude | P0 | MB-01 | M | tests-passed-local 2026-11-29: `fc65713`; gate thresholds still proposals |
+| MB-03 | Measured-decline warnings, evidence quality, staleness, unavailable outlooks, model evaluation rows | Claude | P0 | MB-02 | M | tests-passed-local 2026-11-29: `fc65713` |
+| MB-04 | Payload constraint checks, local read model and shared read-time vectors | Claude | P0 | MB-03 | S | tests-passed-local 2026-11-29: `fc65713` |
+| MB-05 | Rainfall grid-cell export with provenance and limits (draft interface) | Claude | P1 | MB-02 | S | tests-passed-local 2026-11-29: `fc65713` |
+| MB-06 | Weekly collection script and runbook; scheduling prepared, not activated | Claude | P1 | MB-01 | S | tests-passed-local 2026-11-29: `fc65713`, `docs/Runbook.md` |
 
 ### M1C: one station end to end
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1C-00 | Finalize the download-directory configuration before the acquisition pipeline: the `HYDROPULSE_DOWNLOAD_DIR` location (proposed default `ml/data/downloads/` in Claude's worktree); which workspace scheduled runs use; snapshot naming, immutability and checksum rules (TRD §4); retention; Git-ignore confirmation. Recorded in DECISIONS; the directory is created only in M1C-02 | Claude (proposal); user approves | P0 | M1B gate | S | tests-passed-local 2026-11-29: shared data folder and snapshot rules (user-authorized); not committed |
+| M1C-00 | Finalize the download-directory configuration before the acquisition pipeline: the `HYDROPULSE_DOWNLOAD_DIR` location (proposed default `ml/data/downloads/` in Claude's worktree); which workspace scheduled runs use; snapshot naming, immutability and checksum rules (TRD §4); retention; Git-ignore confirmation. Recorded in DECISIONS; the directory is created only in M1C-02 | Claude (proposal); user approves | P0 | M1B gate | S | tests-passed-local 2026-11-29: shared data folder and snapshot rules (user-authorized); `5e63186` |
 | M1C-01 | Core migrations (Schema §3.1–3.15 incl. `publication_models`, `model_version_snapshots`, views, grants, triggers, RLS); authoring first; then first DB login via the Session pooler, apply, storage measured | Codex | P0 | impl: DB-02; contract: CT-01, CT-02; integration (apply): M1B gate, S-00 rotation and user authorization | M | todo |
-| M1C-02 | `backend/pipeline`: non-blocking lock, run row, processing fingerprint, resumable fetch + MD5 into `HYDROPULSE_DOWNLOAD_DIR` (never overwriting a snapshot; originals in `HYDROPULSE_RAW_DIR` read-only), snapshot states, batch gates, publish transaction (multiple model versions), freshness refresh, crash recovery | Claude | P0 | impl: M1B gate, M1C-00, CT-01 (`--dry-run`); DB integration: M1C-01 | L | partly started 2026-11-29 under the independent-preparation authorization: fetch, checksum, archive, weekly collection (`backend/pipeline`, 34 tests). Fingerprint, lock, gates, publication: todo |
+| M1C-02 | `backend/pipeline`: non-blocking lock, run row, processing fingerprint, resumable fetch + MD5 into `HYDROPULSE_DOWNLOAD_DIR` (never overwriting a snapshot; originals in `HYDROPULSE_RAW_DIR` read-only), snapshot states, batch gates, publish transaction (multiple model versions), freshness refresh, crash recovery | Claude | P0 | impl: M1B gate, M1C-00, CT-01 (`--dry-run`); DB integration: M1C-01 | L | partly done 2026-11-29: credential-free parts under MB-01…06 (`5e63186`, `fc65713`). Database writer and database tests: todo, waiting for CT-01 and CT-10 agreement, M1C-01 and database authorization |
 | M1C-03 | Connect the map to real data: Supabase client, `v_current_status`, Bachupally pin and status (scaffold, tokens, shell and map moved to FE-01…04) | Codex | P0 | impl: FE-04; contract: CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | M | todo |
 | M1C-04 | Details bound to real data: decision-table labels, stale and expiry overrides, day-14 outlook, evidence meter, freshness lines (components from FE-05) | Codex | P0 | impl: M1C-03, FE-05; contract: CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | M | todo |
 | M1C-05 | History bound to real data: feed, chart with gaps, readings table (layout from FE-06) | Codex | P0 | impl: FE-06; contract: CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | M | todo |

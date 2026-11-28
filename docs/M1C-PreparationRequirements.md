@@ -19,7 +19,7 @@
 
 ## 2. Coordinate verification (D5)
 
-All stations are `unverified`; none may be mapped.
+None may be mapped. Status in the local publication of 2026-11-29 (146 pilot areas): 26 `conflict` (13 shared positions), 120 `unverified`, 0 `plausible` or `confirmed`. Per-station worksheet: `python -m backend.pipeline.run coordinates`. Publisher questions: [DataPublisherQuestions](DataPublisherQuestions.md).
 
 ### 2.1 Acceptable evidence
 

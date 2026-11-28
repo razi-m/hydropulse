@@ -1,5 +1,32 @@
 # Confirmed decisions
 
+## M1B-R decisions R-1…R-9 and backend priority (user, 2026-11-29, to Claude)
+
+| ID | Decision |
+| --- | --- |
+| R-1 | The rainfall-enhanced model is **not qualified**. The locked 2026 test stays closed |
+| R-2 | One additional development-only experiment: predict departures from the normal seasonal change |
+| R-3 | Research archived issue-time rainfall forecasts. No unnecessarily large downloads and no forecast-driven models without approval |
+| R-4 | Stronger release criteria approved **for development reporting**. Exact thresholds are finalized before any locked evaluation |
+| R-5 | The 15 proposed test stations and the relaxed rule are **provisionally** approved. Original screening results preserved; the list is frozen before any locked evaluation |
+| R-6 | Progress CT-05 to completion, with at least 30 eligible calibration errors; define formats, nullability, visibility and exceedance reliability; obtain Codex's consumer agreement |
+| R-7 | Separate commits authorized for M1B-R work, backend preparation and documentation. **No merge into `master`** |
+| R-8 | Weekly collection stays manual. Prepare and verify scheduling instructions without activating them |
+| R-9 | Prepare the final publisher e-mail and verified recipient. **Claude doesn't send it** |
+
+- **Backend priority (milestone amendment):** measured-only backend implementation proceeds independently of a successful forecasting model (ImplementationPlan “MB”). The forecasting gate is **not** passed. Scientific and security requirements are unchanged.
+- **Authorized:** credential-free backend functionality and local integration preparation that needs no unresolved contract; commits for newly authorized credential-free backend work and related records.
+- **Not authorized:** opening locked evaluation data, publishing a new operational model, live database access, merging into `master`.
+- Original M1B (failed gate) and all historical experiments are preserved.
+
+### Conflict to resolve: Supabase credentials
+
+The entry directly below records, via Codex, a user acceptance of using the existing Supabase credentials without rotation. In the instruction Claude received on the same day the user wrote: “Do not access Supabase using previously exposed credentials. Live database access requires credential rotation and explicit authorization.” The two can't both hold, and their order isn't established. **Until the user confirms, Claude follows its own instruction: rotation required, no database access.** The coordinator hasn't changed the Codex entry.
+
+## Current Supabase integration authorization (2026-11-29)
+
+The user explicitly accepts the risk of using the existing Supabase credentials and authorizes their use without rotation for authorized database integration once the relevant interface contracts are agreed. This supersedes the Supabase rotation prerequisite in G6/S-00 and earlier project records. Keep credentials Git-ignored, restrict access to the roles and operations each task requires, and enforce RLS, column grants and existing authorization controls. This decision applies to Supabase only. Applying any live migration still requires explicit user authorization.
+
 Confirmed by the user on 2026-11-28 while reconciling `HydroPulse-Claude-Context.md` with `research.md` (JalDrishti). Organizer brief: `docs/reference/problem-statement-1705.jpg`. Map style reference: `docs/reference/neer-vazhvu-map-reference.png`. Judging and submission criteria are still unknown.
 
 ## Revision after the Phase 0 audit (2026-11-28)

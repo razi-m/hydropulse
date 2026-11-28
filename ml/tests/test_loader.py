@@ -127,10 +127,10 @@ def two_files(tmp_path):
 
 def test_run_builds_stations_aliases_and_manifest(two_files):
     raw, artifacts = two_files
-    manifest = run(raw, artifacts / "identity", artifacts_root=artifacts)
-    stations = read_records(artifacts / "identity" / "stations.csv")
-    aliases = read_records(artifacts / "identity" / "station_aliases.csv")
-    summary = json.loads((artifacts / "identity" / "station_summary.json").read_text("utf-8"))
+    manifest = run(raw, artifacts / "run", artifacts_root=artifacts)
+    stations = read_records(artifacts / "run" / "identity" / "stations.csv")
+    aliases = read_records(artifacts / "run" / "identity" / "station_aliases.csv")
+    summary = json.loads((artifacts / "run" / "identity" / "station_summary.json").read_text("utf-8"))
 
     assert manifest["rows_read"] == 4
     assert manifest["rows_rejected"] == {"invalid_latitude": 1}
@@ -151,8 +151,10 @@ def test_outputs_do_not_depend_on_chunk_size(two_files):
     raw, artifacts = two_files
     run(raw, artifacts / "one", artifacts_root=artifacts, chunk_rows=1)
     run(raw, artifacts / "many", artifacts_root=artifacts, chunk_rows=1000)
-    for name in ("stations.csv", "station_aliases.csv", "station_summary.json",
-                 "rejected_rows.csv"):
+    names = sorted(p.relative_to(artifacts / "one").as_posix()
+                   for p in (artifacts / "one").rglob("*.*") if p.name != "load_manifest.json")
+    assert len(names) >= 9
+    for name in names:
         assert (artifacts / "one" / name).read_bytes() == (artifacts / "many" / name).read_bytes()
 
 

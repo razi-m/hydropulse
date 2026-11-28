@@ -47,12 +47,14 @@ This is the authoritative shared operating policy for **Claude Code** and **Code
    | `docs/Schema.md`, `docs/Design.md`, `docs/UserFlows.md` | Codex |
    | `.ai-context/HANDOFF.md` | Sequential handoff protocol (rule 10) |
 
+   **Ownership exception (user, 2026-11-28):** Codex maintains `docs/ActionSources.md` for its assigned research tasks (REC-01, REC-02, BW-R1, BW-R2): research evidence, official sources, citations, access limitations and proposed thresholds. Claude reviews conclusions before they enter ML, backend or recommendation rules. Codex doesn't change approved product requirements or engineering thresholds.
+
    The other agent proposes amendments through a handoff. A change touching another agent's responsibilities needs that agent's review before it becomes authoritative. There is **one** tracker (`docs/TRACKER.md`), never a second one.
 6. **Task claiming.**
    - Work only on tasks whose `Owner` in `docs/ImplementationPlan.md` is you (or `Joint` with you named).
    - Claim a task in the "Active claims" table of `.ai-context/STATE.md` before starting. Never claim a task another agent holds.
    - One agent never marks another agent's work done.
-7. **Gates and dependencies.** Start a task only when its dependencies are `done`, its milestone's entry gate is approved, and any required user approval is recorded. Parallel work never bypasses a gate. Development fixtures never satisfy a real-data gate.
+7. **Gates and dependencies.** Start a task only when its dependencies are `done` (or meet **local progression**, `docs/AgentRules.md` §6.2), its milestone's entry gate is approved, and any required user approval is recorded. Parallel work never bypasses a gate. Development fixtures never satisfy a real-data gate.
 8. **Interface contracts.** Cross-boundary behaviour (tables, views, RPCs, JSON formats, formulas, status values, units, evaluator vectors) is defined in the contracts registry (`docs/TRD.md` §15). Build only against an **agreed** contract version. Changes follow the contract change procedure (`docs/AgentRules.md` §6.4). No silent contract changes.
 9. **Context synchronization.** The **integration workspace**, the original repository folder on branch `master`, holds the authoritative `.ai-context/` files and `docs/TRACKER.md`. Both agents read and write them **at that path**, even while coding in their own worktree. Single-writer rules apply (rule 10, `docs/AgentRules.md` §6.3). Use the `context-bridge` skill for prepare, handoff and resume.
 10. **Handoffs.** `.ai-context/HANDOFF.md` holds one handoff at a time, with a status line: `OPEN` or `ACKNOWLEDGED`.

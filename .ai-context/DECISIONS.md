@@ -106,6 +106,18 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
 
 **Approved ownership exceptions:** none.
 
+**PA-00 limited exception (user authorization 2026-11-28):** Claude Code may begin M1A-01, with its directly associated local verification, while Codex independently completes WF-05. It applies to M1A-01 only. It doesn't complete WF-05, WF-06 or the M1A gate, doesn't authorize commits or merges, and changes no other gate or ownership rule.
+
+**WF-05 reconciliation and M1A authorization (user, 2026-11-28):**
+- Codex's WF-05 review (verdict **FAIL**) is accepted; findings register in `docs/ImplementationPlan.md` §2.7.
+- **Ownership exception:** Codex maintains `docs/ActionSources.md` for REC-01, REC-02, BW-R1 and BW-R2. Claude reviews before adoption. No requirement or threshold changes by Codex.
+- **Local progression** within an authorized milestone (AgentRules §6.2).
+- **WF-06 approved:** M1A → Claude; REC-01/02, BW-R1/R2 and independent review of committed M1A snapshots → Codex.
+- **M1A authorized as a whole** (M1A-01…05, T-DATA, T-LOCAL, T-RAW-RO). Stop at the M1A gate.
+- **Git:** authorized a reconciliation documentation commit, the M1A-01 commit, non-destructive worktree synchronization, and task-level M1A commits after local tests pass. No merge of implementation into `master` before the gate review; no force-push, reset or rebase.
+- **Credential rotation remains a security requirement**, to be resolved before M1C database access. Not performed now.
+- This replaces the PA-00 limited exception, which is now moot.
+
 **Raw-dataset protection (user decision 2026-11-28):**
 - Originals under `HYDROPULSE_RAW_DIR` are opened read-only, and encoding repair and cleaning happen in memory. Nothing there is written, overwritten, renamed or deleted. Outputs go to `ml/artifacts/`.
 - **T-RAW-RO** is a mandatory M1A gate test: MD5, size and modification time are unchanged before and after the full local run, and a write guard fails on any write in the raw directory. Owner Claude, review Codex.

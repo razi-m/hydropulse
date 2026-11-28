@@ -90,11 +90,12 @@ These rules add to `AGENTS.md` §"Dual-agent collaboration". **None of them rela
 
 - **Task ownership:** the `Owner` column in `docs/ImplementationPlan.md` is binding. `Claude`, `Codex` and `User` tasks have one accountable party. `Joint` tasks name an **accountable coordinator** and each agent's contribution. Tests for a joint acceptance criterion are recorded separately per agent in the tracker.
 - **Directory ownership:** Claude → `ml/`, `backend/`. Codex → `frontend/`, `db/`. Ownership exceptions need user approval and a DECISIONS entry naming the files and duration.
+- **Approved exception (2026-11-28):** Codex → `docs/ActionSources.md`, for the duration of its research tasks (REC-01, REC-02, BW-R1, BW-R2). Covers evidence, sources, citations, access limitations and proposed thresholds only; Claude reviews before adoption.
 
 ### 6.2 Task lifecycle
 
 1. Read the latest context in the integration workspace: STATE, HANDOFF, TRACKER, DECISIONS.
-2. Verify that you own the task, its dependencies are `done`, the milestone's entry gate is approved, and any required user approval is recorded.
+2. Verify that you own the task, its dependencies are `done` or meet local progression (below), the milestone's entry gate is approved, and any required user approval is recorded.
 3. Claim the task in STATE.md "Active claims" (task, agent, date, files or paths in scope). Never claim a task another agent holds.
 4. Implement only that task, inside your own directories.
 5. Run its tests.
@@ -102,6 +103,15 @@ These rules add to `AGENTS.md` §"Dual-agent collaboration". **None of them rela
 7. Independent review by the other agent, where required.
 8. The coordinator reconciles the tracker.
 9. The user approves progression where required.
+
+**Local progression** (user decision 2026-11-28). A milestone can be authorized as a whole, with verification per task. A locally implemented and tested task unlocks another task **of the same agent in that milestone** when:
+- its local prerequisites are met;
+- its mandatory local tests pass;
+- no shared contract is broken;
+- no unresolved blocker exists;
+- no cross-agent integration is needed yet.
+
+No separate user approval, independent review or merge is needed between such tasks. Local completion, local verification, independent review, integration and `done` stay distinct. Milestone gates and independent verification are unchanged.
 
 **Stage field** (in Active claims), separate from plan status: `claimed` → `implemented-local` → `tests-passed-local` → `reviewed` → `integrated`. A plan task becomes `done` only at `integrated`. A milestone is approved only by the user, in the tracker's gate record. Existing plan status values are unchanged.
 

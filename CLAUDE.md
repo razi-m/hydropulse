@@ -8,7 +8,7 @@ Follow the dual-agent policy in `AGENTS.md`; it takes precedence over anything h
 - **You are the initial integration coordinator.** You maintain `docs/TRACKER.md`, `docs/ImplementationPlan.md`, `docs/PRD.md` and `.ai-context/PROJECT.md`, `STATE.md` and `DECISIONS.md` in the **integration workspace** (the original repository folder on `master`). You reconcile Codex's completion reports, archive acknowledged handoffs, track contract versions and prepare gate reviews. You never mark Codex's work done or approve your own milestone.
 - **Before any task:**
   1. Read the integration workspace's `.ai-context/STATE.md`, `HANDOFF.md` and `docs/TRACKER.md` (Context Bridge resume).
-  2. Confirm the task's `Owner` is Claude, its dependencies are `done`, and its gate and user approvals are recorded.
+  2. Confirm the task's `Owner` is Claude, its dependencies are `done` (or meet local progression, AgentRules §6.2), and its gate and user approvals are recorded.
   3. Claim it in STATE.md's "Active claims" table.
 - **Contracts:** build only against agreed versions in `docs/TRD.md` §15. Propose changes through the contract change procedure, and request Codex's review for anything crossing the boundary.
 - **After a task:** run its tests, write a handoff for review, and update the tracker. Keep "done locally", "tests passed", "reviewed", "integrated" and "gate approved" distinct.

@@ -8,7 +8,7 @@
 
 - **Priority:** P0 = M0–M1 · P1 = M2 · P2 = M3 · P3 = M4–M5.
 - **Complexity:** S = small, single concern · M = several files or a test suite · L = multi-step, needs its own review.
-- **Status:** `todo`, `in-progress`, `blocked`, `done`, `deferred`. `done` means integrated and reviewed. Finer stages (claimed → implemented-local → tests-passed-local → reviewed → integrated) are tracked in `.ai-context/STATE.md` "Active claims" (AgentRules §6.2).
+- **Status:** `todo`, `in-progress`, `blocked`, `done`, `deferred`. `done` means integrated and reviewed. A locally verified task can unlock the same agent's next task inside an authorized milestone (local progression, AgentRules §6.2) without being `done`. Finer stages (claimed → implemented-local → tests-passed-local → reviewed → integrated) are tracked in `.ai-context/STATE.md` "Active claims" (AgentRules §6.2).
 - **Owner:** `Claude` (ML, data, backend: `ml/`, `backend/`), `Codex` (frontend, database: `frontend/`, `db/`), `User`, or `Joint` with a named coordinator. "(review: X)" names the independent reviewer. Split tasks keep traceability to the original ID ("traces to …").
 
 ## 1. Milestones and gates
@@ -20,9 +20,9 @@
 | **M0 Phase 0** | Final docs and decisions | Revision 4 approved by the user (**done 2026-11-28**); P0-09 done or limitation recorded; tracker current | — |
 | **M1A Data feasibility** | Bachupally: identity, cleaning, daily series, reproducible audit | T-DATA, T-LOCAL and **T-RAW-RO** pass; audit artifacts saved (M1A-04); suspect thresholds and `min_training_rows` confirmed or changed and recorded (M1A-05); **no Supabase or network access** | If Bachupally fails validation, swap to the next 2022-start candidate |
 | **M1B ML proof of concept** | Bachupally XGBoost, backtests, benchmarks, intervals, Watch logic, warning evaluation | T-ML passes, including the **R04 boundary and leakage tests**; evaluation report with model ID; results reviewed with the user | Gate fail → observed-only; too few calibration errors → no interval |
-| **M1C One station end to end** | Supabase publication, map, details, history, Report Card, offline JSON | Migrations applied; T-AUTH-1, T-PUB-B, T-PUB-D, T-R06-B, T-R06-D, T-R07 and M1C-07v pass (each agent's results listed separately); security condition on unrotated credentials recorded; Bachupally works end to end at 360 px and 1440 px; offline JSON fallback works | — |
+| **M1C One station end to end** | Supabase publication, map, details, history, Report Card, offline JSON | Migrations applied; frontend verified against the applied migrations and a successful real publication; T-AUTH-1, T-PUB-B, T-PUB-D, T-R06-B, T-R06-D, T-R07 and M1C-07v pass (each agent's results listed separately); security condition on unrotated credentials recorded; Bachupally works end to end at 360 px and 1440 px; offline JSON fallback works | — |
 | **M2 Groundwater MVP** | Qualified pilot, scheduled refresh, list, station search, exploitation layer, Report Card | Mandatory items of the §5 checklist pass; station-name search works without MapTiler; T-ACT-1 passes; L0 shown for every published station | MapTiler place search (needs S-03); exploitation layer may ship as an explicit "unavailable" state; actions whose sources REC-01 couldn't verify ship labelled "general guidance" |
-| **M2B Borewell check and society actions** | E3 L1 Borewell check (browser-local), Action Planner v2 (society scope), exceedance reliability on the Report Card | T-BW, T-ACT and T-SIM pass (both evaluators); no request carries profile fields; every shown action has a verified source or the "general guidance" label; caveats shown on every borewell result | Rooftop-harvesting volume only once REC-02 is verified; probability hidden for stations whose forecast failed its gate |
+| **M2B Borewell check and society actions** | E3 L1 Borewell check (browser-local), Action Planner v2 (society scope), exceedance reliability on the Report Card | T-BW (including published quantiles), T-ACT and T-SIM pass (both evaluators); no request carries profile fields; every shown action has a verified source or the "general guidance" label; caveats shown on every borewell result | Rooftop-harvesting volume only once REC-02 is verified; probability hidden for stations whose forecast failed its gate |
 | **M3 Personalization** | OTP, saved areas, account controls, WhatsApp, saved borewell profiles and failure logs | T-AUTH-2a and T-AUTH-2b pass, including **R05**; OTP UI flow works with a Supabase test number; no duplicate alert on rerun or crash simulation | Live SMS on the Twilio trial (M3-03) and WhatsApp delivery may be recorded as failed with reasons if the provider limits them |
 | **M4 Advanced intelligence** | Rainfall, decline velocity, longer horizons, JalDrishti engines | Each feature beats or matches the existing backtest on identical cutoffs | — |
 | **M5 Product expansion** | PWA, mobile app, more channels, wider coverage | Per-release checks | — |
@@ -41,7 +41,7 @@
 | M1B | M1B-01…07, T-ML | Reviewer (on a committed snapshot) | Gate: user | Contract drafting CT-01, CT-03 (docs only, PA-06) | B01 → B02 → B03 → B04 → B06 → B07 |
 | M1C | M1C-00, M1C-02, M1C-07a, T-PUB-B, T-R06-B, T-R07, S-05 | M1C-01, 03, 04, 05, 06, 07b, T-PUB-D, T-R06-D, T-AUTH-1 | M1C-07v (coordinator Claude); CT agreements (user) | With PA-01/PA-02: Codex UI against fixtures ∥ Claude pipeline ∥ Codex migrations | M1C-00 approved before M1C-02; M1C-01 applied before real publication; real-data integration before the gate |
 | M2 | M2-01, 02, 03, 06a, 10, 11a, T-ACT-1 | M2-04a/b, 05, 06b, 07, 08, 09, 11b, 12 | V-01 (coordinator Claude) | Search, list and accessibility ∥ pilot qualification and model scope; 06a ∥ 06b | M2-01 → 02 → 03; M2-10 → 11a; 11b → 11a → 12 |
-| M2B | M2B-01, SIM-01, SIM-02, T-SIM | M2B-02…05, T-BW, T-ACT-2 | CT-06 agreement (user) | With PA-04/PA-07: TS L1 ∥ quantile publishing ∥ simulator | Real-data L1 check after M2B-01 |
+| M2B | M2B-01, SIM-01, SIM-02, T-SIM | M2B-02…05, SIM-02b, T-BW, T-ACT-2 | CT-06 agreement (user) | With PA-04/PA-07: TS L1 ∥ quantile publishing ∥ simulator | Real-data L1 check after M2B-01 |
 | M3 | M3-04a, M3-05, M3-07, T-AUTH-2b | M3-01, 02, 04b, 06, T-AUTH-2a | M3-03 (coordinator Codex + user) | 04a ∥ 04b ∥ 05 after M3-01 | M3-01 first |
 | M4–M5 | Rainfall, velocity, longer horizons, E3 L2/L3, E4, E5 and recharge intelligence, notification delivery, voice, data extraction (planned) | DB changes, UI for advanced features, visualization, PWA, mobile app, accessibility, notification settings (planned) | — | Planned, not specified | Per future plan |
 
@@ -53,8 +53,8 @@
 | WF-02 | Authorize a commit of the WF-01 documentation on `master` (baseline `cc3e9bd` already exists) | User | P0 | WF-01 | S | **done**: `cfe23da` (2026-11-28) |
 | WF-03 | Authorize and run the worktree setup (§2.5) | User (Claude runs the commands once authorized) | P0 | WF-02 | S | **done**: both worktrees created from `cfe23da` (2026-11-28) |
 | WF-04 | Dataset and environment isolation: raw data read-only from the integration workspace; artifacts per worktree; user places `.env` files per agent (§2.5) | User (credential placement); Claude (configuration plan) | P0 | WF-03 | S | **done**: credential-free; `ml/.env` raw-data path only (2026-11-28) |
-| WF-05 | Initial context synchronization: Codex reads AGENTS.md, AgentRules §6, this plan and STATE, and acknowledges via HANDOFF | Joint: coordinator Claude; Codex acknowledges | P0 | WF-03 | S | todo |
-| WF-06 | Initial task assignment: M1A-01 → Claude; REC-01/02 and BW-R1/R2 → Codex; claims recorded in STATE | User approves; Claude records | P0 | WF-04, WF-05 | S | todo |
+| WF-05 | Initial context synchronization: Codex reads AGENTS.md, AgentRules §6, this plan and STATE, and acknowledges via HANDOFF | Joint: coordinator Claude; Codex acknowledges | P0 | WF-03 | S | **done**: Codex review returned FAIL (one blocking finding); reconciled 2026-11-28 (§2.7). Codex has not re-reviewed the corrections |
+| WF-06 | Initial task assignment: M1A-01 → Claude; REC-01/02 and BW-R1/R2 → Codex; claims recorded in STATE | User approves; Claude records | P0 | WF-04, WF-05 | S | **done**: approved by the user 2026-11-28 |
 
 ### 2.3 Contract readiness tasks (registry: TRD §15)
 
@@ -66,7 +66,7 @@
 | CT-04 | Specify and agree the offline JSON snapshot | Claude (review: Codex) | P0 | CT-02 | S | todo |
 | CT-05 | Agree the model publication fields | Claude (review: Codex) | P0 | M1B-03 | S | todo |
 | CT-06 | Agree the borewell L1 math and reference vectors | Claude (review: Codex) | P1 | M2-01 | S | todo |
-| CT-07 | Agree the action catalog schema, shared vectors and evaluator semantics | Claude (review: Codex) | P1 | M1C gate | S | todo |
+| CT-07 | Agree the action catalog schema, shared vectors and evaluator semantics; the versioned shared vectors are delivered at agreement | Claude (review: Codex) | P1 | M1C gate | S | todo |
 | CT-08 | Agree the exploitation layer data contract | Joint: coordinator Codex; Claude (ingested values) | P1 | M1C gate | S | todo |
 | CT-09 | Agree the alerts and personalization contract | Joint: coordinator Codex; Claude (writer) | P2 | M2 gate | S | todo |
 
@@ -83,9 +83,9 @@ Each contract becomes `agreed` only after the other agent's review and the user'
 | PA-04 | M2B-03 ← M2B-01, M2B-02; M2B-05 ← M2B-03 | **Implementation** ← M2 gate + CT-05, CT-06 agreed, using reference vectors. **Real-data check** ← M2B-01 | The TS calculation can be built from the math contract | None: T-BW must also pass on published quantiles |
 | PA-05 | M2-12 ← M2-11a, M2-11b, M2-05 | **Implementation** ← CT-07 agreed + M2-11b + M2-05, using catalog vectors. **Real issued actions** ← M2-11a | UI built from the catalog contract | None |
 | PA-06 | (new) CT-01…CT-05 drafting | Drafting (documentation only) may start after the M1A gate; agreement needs review and user approval | Contracts are ready when M1C starts | None: no implementation starts early |
-| PA-07 | SIM-01 ← M2B-03, M2-01 | ← CT-06 agreed + M2-01 | The simulator needs the L1 physics contract, not Codex's TypeScript code; removes an unnecessary cross-agent implementation dependency | None |
+| PA-07 | SIM-01 ← M2B-03, M2-01 | ← M2 gate + CT-06 agreed + M2-01 | The simulator needs the L1 physics contract, not Codex's TypeScript code; removes an unnecessary cross-agent implementation dependency | None |
 
-### 2.5 Worktree and synchronization plan (documented, **not executed**)
+### 2.5 Worktree and synchronization plan (set up 2026-11-28, WF-02…WF-04)
 
 Prerequisite: the baseline commit `cc3e9bd` exists. The WF-01 doc changes need a WF-02 commit first, so both worktrees start from the same approved docs.
 
@@ -177,6 +177,7 @@ flowchart TB
   C06[M1C-06 Report Card]:::codex
   GB & CT02 & CT03 & CT05 -->|impl, dev fixtures| C03 & C04 & C05 & C06 & C07b
   C02 -->|real-data integration| C03 & C04 & C05 & C06
+  C01 -->|real-data integration| C03 & C04 & C05 & C06
   C02 --> C07a[M1C-07a offline export]:::claude
   CT04 --> C07a
   C03 --> C07b[M1C-07b offline UI]:::codex
@@ -239,13 +240,18 @@ flowchart TB
   M211a --> M2B04
   M2B03 --> M2B05[M2B-05 result UI]:::codex
   M2B03 --> TBW[T-BW]:::codex
+  M2B01 --> TBW
+  SIM02 & M207 --> SIM02B[SIM-02b Report Card section]:::codex
   M2B04 --> TACT2[T-ACT-2]:::codex
   CT06 --> SIM01[SIM-01 simulator]:::claude
+  GM2 --> SIM01
   M201 --> SIM01
   SIM01 --> SIM02[SIM-02 L2 demo]:::claude --> TSIM[T-SIM]:::claude
-  M2B04 & M2B05 & TBW & TACT2 & TSIM --> GM2B{{Gate M2B}}:::gate
+  M2B04 & M2B05 & TBW & TACT2 & TSIM & SIM02B --> GM2B{{Gate M2B}}:::gate
 
   GM2 --> CT09[CT-09 alerts contract]:::joint
+  CT09 --> M301
+  CT09 --> M306
   GM2 --> M301[M3-01 migrations]:::codex --> M302[M3-02 OTP + Saved Areas UI]:::codex --> M303[M3-03 live SMS]:::joint
   S02[S-02 Twilio Verify, external]:::user --> M303
   M301 --> M304a[M3-04a WhatsApp backend]:::claude
@@ -261,9 +267,37 @@ flowchart TB
   M301 --> TA2a[T-AUTH-2a]:::codex
   M306 --> TA2a
   M304a --> TA2b[T-AUTH-2b]:::claude
-  M302 & M304b & M305 & M307 & TA2a & TA2b --> GM3{{Gate M3}}:::gate
+  M302 & M304b & M305 & TA2a & TA2b --> GM3{{Gate M3}}:::gate
+  M307 -.optional for gate.-> GM3
   M303 -.optional for gate.-> GM3
 ```
+
+### 2.7 WF-05 review findings register
+
+Codex's WF-05 verdict was **FAIL**, with one immediate blocking finding (F-01). The user accepted the findings on 2026-11-28. The full review text isn't stored in the repository; this register records the findings as the user relayed them. **Codex has not yet reviewed these corrections.**
+
+| ID | Finding | Resolution | Owner | Affects | Resolve by |
+| --- | --- | --- | --- | --- | --- |
+| F-01 (blocking) | REC-01 requires Codex to edit `docs/ActionSources.md` without an ownership exception | **Applied:** exception granted (AGENTS rule 5, AgentRules §6.1) | Claude (record) | REC-01, REC-02, BW-R1, BW-R2 | Done |
+| F-02 | PA-01: real frontend verification needs applied migrations and a real publication | **Applied:** integration dependencies and M1C gate text | Codex | M1C-03…06 | M1C gate |
+| F-03 | PA-02: credential-free pipeline development and dry-run permissions are undefined | Deferred | Claude | CT-01, M1C-02 | Before M1C-02 starts |
+| F-04 | PA-03: CT-01, CT-02, CT-03 and CT-05 requirements overlap | Deferred | Codex + Claude | CT-01/02/03/05, M1C-01 | Before M1C-01 |
+| F-05 | PA-04: published quantiles must be verified before T-BW and M2B close | **Applied:** T-BW depends on M2B-01; M2B gate text | Codex | T-BW, M2B gate | M2B gate |
+| F-06 | PA-05: versioned shared vectors at CT-07 agreement; real issued actions in V-01 | **Applied:** CT-07 and V-01 text | Claude (vectors); Joint (V-01) | CT-07, V-01 | CT-07; M2 gate |
+| F-07 | PA-06: drafting vs agreement prerequisites; CT-03 and CT-05 dependencies are inconsistent | Deferred; must not create circular dependencies | Claude | CT-01, CT-03, CT-05, M1B-05 | Drafting after the M1A gate; resolved before M1B-05 |
+| F-08 | PA-07: SIM-01 needs the M2 gate stated | **Applied** | Claude | SIM-01 | Done |
+| F-09 | CT-01/02: SQL types, nullability, publication membership, public row shapes, private snapshot path semantics, provenance grants, retention, training-unavailable Report Card entries | Deferred | Codex (DDL, row shapes) + Claude (publication semantics) | CT-01, CT-02, Schema | Before M1C-01 |
+| F-10 | CT-03/05: status semantics, unavailable states, evidence rounding, forecast fields, model dependencies | Deferred | Claude (review: Codex) | CT-03, CT-05 | CT-03 before M1B-05; CT-05 before M1C |
+| F-11 | CT-04: versioned offline JSON and producer-to-frontend transfer procedure | Deferred | Claude (review: Codex) | CT-04, M1C-07a/b | Before M1C-07a |
+| F-12 | CT-06: exceedance probability, quantile interpolation, tails, ties, missing inputs, reference vectors | Deferred | Claude (review: Codex) | CT-06, M2B-03 | CT-06 agreement |
+| F-13 | CT-07/08: shared Action Planner vectors; exploitation geometry, licensing, assessment year, unavailable states | Deferred | Claude (CT-07); Codex + Claude (CT-08) | CT-07, CT-08 | Before M2-06a/b and M2-11a/b |
+| F-14 | CT-09: agreement before M3 migrations; consent, deletion RPC, owner-only RLS, private-field denial tests | **Applied:** M3-01 and M3-06 depend on CT-09. Content deferred | Codex (DDL, tests) + Claude (writer) | CT-09, M3-01, M3-06, T-AUTH-2a | Before M3-01 |
+| F-15 | SIM-02's frontend Report Card representation is unassigned | **Applied:** new task SIM-02b (Codex) | Codex | SIM-02b | M2B gate |
+| F-16 | M3-07's optional dependency is drawn as required | **Applied:** dashed gate edge | Claude | M3-07 | Done |
+| F-17 | Schema.md amendments must go through Codex | **Standing rule:** Claude proposes via handoff, including M1A-05 and the `repair_encoding` example in Schema §3.1 | Codex | Schema.md | Each amendment |
+| F-18 | Credential-rotation statements are inconsistent (PRD, TRD, plan, S-00 waiver) | Deferred. **Rotation remains a security requirement**; not performed now | Claude (docs) + User (rotation) | PRD, TRD §10, S-00, M1C-01 | Before M1C database access |
+| F-19 | Stale tracker and setup labels | **Applied** | Claude | Tracker, plan | Done |
+| F-20 | T-LOCAL and T-RAW-RO must cover the full run | **Retained** | Claude (review: Codex) | M1A gate | M1A gate |
 
 ## 3. Task list
 
@@ -286,7 +320,7 @@ flowchart TB
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| S-00 | **Rotate the Supabase DB password and secret key** (shared in chat); the user edits `backend/.env` directly. **Urgent**, but it blocks only operations using those credentials (M1C-01 onward), not Phase 0 approval or M1A–M1B. Done = user confirmation + M1C-01 login with the new password + old secret key rejected. | User | P0 | none | S | **waived by user** (2026-11-28); risk accepted |
+| S-00 | **Rotate the Supabase DB password and secret key** (shared in chat); the user edits `backend/.env` directly. **Urgent**, but it blocks only operations using those credentials (M1C-01 onward), not Phase 0 approval or M1A–M1B. Done = user confirmation + M1C-01 login with the new password + old secret key rejected. | User | P0 | none | S | waived 2026-11-28; **rotation remains a security requirement** to resolve before M1C database access (F-18) |
 | S-01 | Supabase Session pooler string in `backend/.env`; TCP reachability | User | P0 | none | S | done (login test pending at M1C-01) |
 | S-02 | Switch Supabase phone provider to Twilio Verify (trial); add your number as a verified caller ID; add Supabase test numbers | User | P2 | none | S | todo (user, before M3) |
 | S-03 | MapTiler key, restricted to localhost, in `frontend/.env.local` (optional; station search is the fallback) | User | P1 | none | S | todo (user, before M2-04b) |
@@ -298,23 +332,23 @@ flowchart TB
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| REC-01 | Collect and verify the Action Planner sources: CGWB artificial recharge manual and Master Plan 2020; GHMC/HMWSSB rainwater-harvesting rules; Telangana WALTA Act 2002 and rules; HMWSSB treated-water tanker service. Record title, publisher, year, URL and the exact clause used for each action in `docs/ActionSources.md` | Codex (review: Claude) | P1 | P0-07, WF-06 | M | **partial**: pass 1 done 2026-11-28 ([ActionSources.md](ActionSources.md)); primary PDFs pending user download |
-| REC-02 | Verify a citable IMD normal annual rainfall for Hyderabad and the runoff and efficiency coefficients for the harvesting volume | Codex (review: Claude) | P1 | P0-07, WF-06 | S | **partial**: no IMD figure readable; harvesting volume stays hidden |
-| BW-R1 | Check the CGWB exploratory-well annexure and the TGRAC well layer: access, terms, and whether they give local water-struck/fracture depths and yields usable as **context** in the Borewell check | Codex (review: Claude) | P2 | P0-07, WF-06 | S | todo |
-| BW-R2 | Check the HMWSSB tanker dataset: date and section coverage, and whether it could serve as tagged proxy labels for L2 (M4) | Codex (review: Claude) | P2 | P0-07, WF-06 | S | todo |
+| REC-01 | Collect and verify the Action Planner sources: CGWB artificial recharge manual and Master Plan 2020; GHMC/HMWSSB rainwater-harvesting rules; Telangana WALTA Act 2002 and rules; HMWSSB treated-water tanker service. Record title, publisher, year, URL and the exact clause used for each action in `docs/ActionSources.md` (ownership exception: Codex maintains it for research evidence, sources, citations, access limitations and proposed thresholds; Claude reviews before anything enters ML, backend or recommendation rules) | Codex (review: Claude) | P1 | P0-07, WF-06 | M | **assigned to Codex** (WF-06); **partial**: pass 1 done 2026-11-28 ([ActionSources.md](ActionSources.md)); primary PDFs pending user download |
+| REC-02 | Verify a citable IMD normal annual rainfall for Hyderabad and the runoff and efficiency coefficients for the harvesting volume | Codex (review: Claude) | P1 | P0-07, WF-06 | S | **assigned to Codex** (WF-06); **partial**: no IMD figure readable; harvesting volume stays hidden |
+| BW-R1 | Check the CGWB exploratory-well annexure and the TGRAC well layer: access, terms, and whether they give local water-struck/fracture depths and yields usable as **context** in the Borewell check | Codex (review: Claude) | P2 | P0-07, WF-06 | S | assigned to Codex (WF-06); todo |
+| BW-R2 | Check the HMWSSB tanker dataset: date and section coverage, and whether it could serve as tagged proxy labels for L2 (M4) | Codex (review: Claude) | P2 | P0-07, WF-06 | S | assigned to Codex (WF-06); todo |
 
 ### M1A: data feasibility (Bachupally)
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1A-01 | `ml`: CSV loader (chunked, encoding repair), canonical station identity (Schema §3.1), alias seeding. **Raw-data protection:** open the original datasets under `HYDROPULSE_RAW_DIR` in read-only mode; do encoding repair and cleaning in memory only; never write, overwrite, rename, delete or otherwise modify any file under `HYDROPULSE_RAW_DIR`; write all generated outputs to the designated artifact directory (`ml/artifacts/`) | Claude (review: Codex) | P0 | P0-07, WF-06 | M | todo |
+| M1A-01 | `ml`: CSV loader (chunked, encoding repair), canonical station identity (Schema §3.1), alias seeding. **Raw-data protection:** open the original datasets under `HYDROPULSE_RAW_DIR` in read-only mode; do encoding repair and cleaning in memory only; never write, overwrite, rename, delete or otherwise modify any file under `HYDROPULSE_RAW_DIR`; write all generated outputs to the designated artifact directory (`ml/artifacts/`) | Claude (review: Codex) | P0 | P0-07, WF-06 | M | in-progress: locally verified, committed `d302a22`; independent review pending |
 | M1A-02 | Two-tier validation and duplicate handling with counts (TRD §5.1) | Claude (review: Codex) | P0 | M1A-01 | M | todo |
 | M1A-03 | Daily medians, staleness, gap and monthly-coverage statistics | Claude (review: Codex) | P0 | M1A-02 | S | todo |
 | M1A-04 | Bachupally audit artifacts in `ml/artifacts/audit/`: full-series plot, monthly coverage, longest gaps, flagged readings list, validation of the 74.5 m depth against its own history, conflicting duplicates, 00/06/12/18 alignment check (IST assumption), training rows with and without the optional long lags, observed-window completeness distribution | Claude (review: Codex) | P0 | M1A-03 | M | todo |
 | M1A-05 | Confirm or adjust the suspect thresholds, `min_training_rows` and the long-lag choice; update TRD/Schema and tracker | Claude (review: Codex) | P0 | M1A-04 | S | todo |
 | T-DATA | Unit tests: identity (incl. distinct IDs for same-name stations), sign flip, tiers, duplicates, daily median, no-valid-reading station | Claude (review: Codex) | P0 | M1A-03 | M | todo |
-| T-LOCAL | R01: local-only mode opens no network or database connection (socket guard) and initializes no Supabase client | Claude (review: Codex) | P0 | M1A-01 | S | todo |
-| T-RAW-RO | **Mandatory M1A gate test.** Raw-dataset protection. (a) Record the MD5, size and modification time of every original file under `HYDROPULSE_RAW_DIR` before and after the full local processing run; fail if any of them changes. (b) A write guard fails on any write operation inside the raw directory: a Python audit hook on `open` in write, append, create or update mode, and on `os.rename`/`replace`/`remove`/`unlink`/`mkdir`/`rmdir` and `shutil` copy or move targets. (c) All outputs land under `ml/artifacts/`. Guard unit tests may use small temporary test files; check (a) runs against the real originals, read-only. Stays in the suite for every later local run | Claude (review: Codex) | P0 | M1A-01 | S | todo |
+| T-LOCAL | R01: local-only mode opens no network or database connection (socket guard) and initializes no Supabase client | Claude (review: Codex) | P0 | M1A-01 | S | in-progress: M1A-01 scope passing locally; extends with M1A-02…04 |
+| T-RAW-RO | **Mandatory M1A gate test.** Raw-dataset protection. (a) Record the MD5, size and modification time of every original file under `HYDROPULSE_RAW_DIR` before and after the full local processing run; fail if any of them changes. (b) A write guard fails on any write operation inside the raw directory: a Python audit hook on `open` in write, append, create or update mode, and on `os.rename`/`replace`/`remove`/`unlink`/`mkdir`/`rmdir` and `shutil` copy or move targets. (c) All outputs land under `ml/artifacts/`. Guard unit tests may use small temporary test files; check (a) runs against the real originals, read-only. Stays in the suite for every later local run | Claude (review: Codex) | P0 | M1A-01 | S | in-progress: M1A-01 scope passing locally; extends with M1A-02…04 |
 
 ### M1B: ML proof of concept (Bachupally only)
 
@@ -336,10 +370,10 @@ flowchart TB
 | M1C-00 | Finalize the download-directory configuration before the acquisition pipeline: the `HYDROPULSE_DOWNLOAD_DIR` location (proposed default `ml/data/downloads/` in Claude's worktree); which workspace scheduled runs use; snapshot naming, immutability and checksum rules (TRD §4); retention; Git-ignore confirmation. Recorded in DECISIONS; the directory is created only in M1C-02 | Claude (proposal; review: Codex); user approves | P0 | M1B gate | S | todo |
 | M1C-01 | Core migrations (Schema §3.1–3.15 incl. `publication_models`, `model_version_snapshots`, views, grants, triggers, RLS); first DB login via the Session pooler; storage measured | Codex (review: Claude) | P0 | M1B gate, CT-01, CT-02 | M | todo |
 | M1C-02 | `backend/pipeline`: non-blocking lock, run row, processing fingerprint, resumable fetch + MD5 into `HYDROPULSE_DOWNLOAD_DIR` (never overwriting a snapshot; originals in `HYDROPULSE_RAW_DIR` read-only), snapshot states, batch gates, publish transaction (multiple model versions), freshness refresh, crash recovery | Claude (review: Codex) | P0 | impl: M1B gate, M1C-00, CT-01 (`--dry-run`); DB integration: M1C-01 | L | todo |
-| M1C-03 | Frontend scaffold (Vite + React + TS), tokens, tab shell, routing, Supabase client, MapLibre + OpenFreeMap + attribution, Bachupally pin | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05 (labelled dev fixtures); integration: M1C-02 | M | todo |
-| M1C-04 | Details: non-modal panel (desktop) and modal sheet (phone), decision-table labels, stale override, day-14 outlook block, evidence meter, freshness lines | Codex | P0 | impl: M1C-03, M1B gate, CT-02, CT-03, CT-05; integration: M1C-02 | M | todo |
-| M1C-05 | History tab: feed, chart with gaps, readings table | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05; integration: M1C-02 | M | todo |
-| M1C-06 | Report Card v1 from `v_report_card` (Bachupally, pass or fail) | Codex (review: Claude) | P0 | impl: M1B gate, CT-02, CT-03, CT-05; integration: M1C-02 | S | todo |
+| M1C-03 | Frontend scaffold (Vite + React + TS), tokens, tab shell, routing, Supabase client, MapLibre + OpenFreeMap + attribution, Bachupally pin | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05 (labelled dev fixtures); integration: M1C-01 applied, M1C-02 publishing | M | todo |
+| M1C-04 | Details: non-modal panel (desktop) and modal sheet (phone), decision-table labels, stale override, day-14 outlook block, evidence meter, freshness lines | Codex | P0 | impl: M1C-03, M1B gate, CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | M | todo |
+| M1C-05 | History tab: feed, chart with gaps, readings table | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | M | todo |
+| M1C-06 | Report Card v1 from `v_report_card` (Bachupally, pass or fail) | Codex (review: Claude) | P0 | impl: M1B gate, CT-02, CT-03, CT-05; integration: M1C-01 applied, M1C-02 publishing | S | todo |
 | M1C-07a | Offline JSON export generated by the pipeline (contract CT-04) (traces to M1C-07) | Claude (review: Codex) | P0 | M1C-02, CT-04 | S | todo |
 | M1C-07b | Frontend loads and presents the labelled offline fallback when Supabase is unreachable (traces to M1C-07) | Codex (review: Claude) | P0 | impl: M1C-03, CT-04, M1B gate, CT-02, CT-03, CT-05 | S | todo |
 | M1C-07v | Joint verification of the offline contract with Supabase unreachable (traces to M1C-07) | Joint: coordinator Claude; Codex runs the UI check | P0 | M1C-07a, M1C-07b | S | todo |
@@ -370,7 +404,7 @@ flowchart TB
 | M2-11b | `action_catalog` and `issued_actions` migrations, immutability trigger, grants (traces to M2-11) | Codex (review: Claude) | P1 | M1C gate, CT-07 | S | todo |
 | M2-12 | UI: "What to do" action cards with source chips, borewell-stress chip, "Show water-board actions" in the ranked list | Codex | P1 | impl: CT-07, M2-11b, M2-05 (catalog vectors); real issued actions: M2-11a | M | todo |
 | T-ACT-1 | Python evaluator against the shared vectors; proportionality rules; citation check; issued plan reproducible from stored facts + catalog version | Claude (review: Codex) | P1 | M2-11a | S | todo |
-| V-01 | Verification checklist (§5); tracker updated with results and known issues | Joint: coordinator Claude; Codex runs frontend/DB checks | P1 | M2-03, M2-06a, M2-06b, M2-07, M2-09, M2-12, T-ACT-1 (MapTiler search is optional) | S | todo |
+| V-01 | Verification checklist (§5), including real issued actions from M2-11a shown in the UI; tracker updated with results and known issues | Joint: coordinator Claude; Codex runs frontend/DB checks | P1 | M2-03, M2-06a, M2-06b, M2-07, M2-09, M2-12, T-ACT-1 (MapTiler search is optional) | S | todo |
 
 ### M2B: Borewell check and society actions
 
@@ -381,23 +415,24 @@ flowchart TB
 | M2B-03 | L1 computation in TypeScript: offset, drawdown, Dc/Dy, margins, probability from quantiles, what-if day count, risk band, station-level-only mode | Codex (review: Claude, math) | P1 | impl: M2 gate, CT-05, CT-06, M2B-02 (reference vectors); real-data check: M2B-01 | M | todo |
 | M2B-04 | TypeScript society-scope evaluator using the same catalog and shared vectors; "For your society" section; harvesting volume once REC-02 is verified | Codex (review: Claude) | P1 | M2B-03, M2-11a | M | todo |
 | M2B-05 | Borewell result UI: depth diagram, risk chip, caveat block, accessibility at 360 px and 1440 px | Codex | P1 | M2B-03 | M | todo |
-| T-BW | L1 math and band-edge tests; no-offset and unknown-drawdown cases; network guard that no request carries profile fields | Codex (review: Claude) | P1 | M2B-03 | S | todo |
+| T-BW | L1 math and band-edge tests; no-offset and unknown-drawdown cases; network guard that no request carries profile fields | Codex (review: Claude) | P1 | M2B-03, M2B-01 (published quantiles) | S | todo |
 | T-ACT-2 | TypeScript evaluator against the same shared vectors (parity with Python) | Codex (review: Claude) | P1 | M2B-04 | S | todo |
-| SIM-01 | Borewell failure simulator (TRD §5.7.7): synthetic wells from documented ranges on real station series; events per the failure definition; deterministic seed; output only in `ml/artifacts/simulated/` | Claude (review: Codex) | P1 | CT-06, M2-01 | M | todo |
-| SIM-02 | L2 pipeline demo on simulated logs: XGBoost classifier, leave-one-area-out, isotonic calibration, feature contributions; Report Card section "Simulation self-consistency, not real-world accuracy" plus "collecting real data n/30" | Claude (review: Codex) | P1 | SIM-01 | M | todo |
+| SIM-01 | Borewell failure simulator (TRD §5.7.7): synthetic wells from documented ranges on real station series; events per the failure definition; deterministic seed; output only in `ml/artifacts/simulated/` | Claude (review: Codex) | P1 | M2 gate, CT-06, M2-01 | M | todo |
+| SIM-02 | L2 pipeline demo on simulated logs: XGBoost classifier, leave-one-area-out, isotonic calibration, feature contributions; report data for the Report Card section (UI: SIM-02b) | Claude (review: Codex) | P1 | SIM-01 | M | todo |
+| SIM-02b | Report Card section "Simulation self-consistency, not real-world accuracy" plus "collecting real data n/30" (traces to SIM-02) | Codex (review: Claude) | P1 | SIM-02, M2-07 | S | todo |
 | T-SIM | Simulator determinism; definition compliance; isolation (no writes to user tables); real/proxy training rejects simulated rows; labels on every simulated metric | Claude (review: Codex) | P1 | SIM-02 | S | todo |
 
 ### M3: personalization
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M3-01 | Migrations: profiles (consent, deletion request), saved_areas, alert_deliveries, `v_my_alert_status`, policies | Codex (review: Claude) | P2 | M2 gate | M | todo |
+| M3-01 | Migrations: profiles (consent, deletion request), saved_areas, alert_deliveries, `v_my_alert_status`, policies | Codex (review: Claude) | P2 | M2 gate, CT-09 | M | todo |
 | M3-02 | OTP UI and Saved Areas UI, verified with Supabase test numbers (UI flow only, no SMS) | Codex | P2 | M3-01 | M | todo |
 | M3-03 | Live SMS OTP delivery on the Twilio Verify trial to a verified number; result recorded separately from M3-02 (optional for the gate) | Joint: coordinator Codex; User configures the provider (S-02); Claude records the result | P2 | S-02, M3-02 | S | todo |
 | M3-04a | Backend WhatsApp alert step: candidate selection, pending→sent/failed/unknown state machine, Twilio sandbox send, retries (traces to M3-04) | Claude (review: Codex) | P2 | M3-01, S-04, CT-09 | M | todo |
 | M3-04b | Opt-in and consent UI; last-alert status from `v_my_alert_status` (traces to M3-04) | Codex (review: Claude) | P2 | M3-01, CT-09 | S | todo |
 | M3-05 | Account deletion processing in the pipeline | Claude | P2 | M3-01 | S | todo |
-| M3-06 | `borewell_profiles` and `borewell_events` migrations and RLS; "Save to my account" with storage consent; failure log with separate label consent | Codex (review: Claude) | P2 | M3-01, M2B gate | M | todo |
+| M3-06 | `borewell_profiles` and `borewell_events` migrations and RLS; "Save to my account" with storage consent; failure log with separate label consent | Codex (review: Claude) | P2 | M3-01, M2B gate, CT-09 | M | todo |
 | M3-07 | WhatsApp alert includes the saved borewell's L1 band when a saved area goes on Watch (optional) | Claude (review: Codex) | P2 | M3-04a, M3-06 | S | todo |
 | T-AUTH-2a | User isolation (incl. borewell tables); **R05** column grants: own alert status visible, other users' rows invisible, `provider_message_id`/`error_code` unreadable (traces to T-AUTH-2) | Codex (review: Claude) | P2 | M3-01, M3-06 | S | todo |
 | T-AUTH-2b | Duplicate-alert crash simulation and retry tests (traces to T-AUTH-2) | Claude (review: Codex) | P2 | M3-04a | S | todo |

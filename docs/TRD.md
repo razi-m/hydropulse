@@ -76,7 +76,7 @@ There is no separately deployed application server. The browser reads public dat
 | Columns | `Station`, `District`, `District LGD Code`, `Latitude`, `Longitude`, `Data Acquisition Time`, `Groundwater Level Telemetry 6 Hourly (meter)`, and others mostly `-` |
 | Value | Negative metres relative to ground (−13.057 means 13.057 m below ground) |
 | Time | `DD-MM-YYYY HH:MM`, no time zone; mostly 00/06/12/18 plus irregular minutes. **Assumed IST; this can't be proven from cadence alone** (see §5.1) |
-| Quality (2026 file) | No station code; repeated names at different coordinates; shared coordinates between different series; ~2% values ≥ 0; extreme values up to 2.8 × 10⁶; ~3% duplicate station/time rows; some non-UTF-8 names |
+| Quality (2026 file) | No station code; repeated names at different coordinates; shared coordinates between different series; ~2% values ≥ 0; extreme values up to 2.8 × 10⁶; ~3% duplicate station/time rows; one accented station name. Both files are **valid UTF-8** (verified by strict decode, 2026-11-28); the loader still repairs mis-encoded text in memory and flags irrecoverable replacement characters |
 | History | 2021-01-01 onward. About 35 pilot-district stations start late 2022 and about 100 start Feb–Sep 2024. 13 `TSGWD_####` keys stopped in Apr 2025. All 134 current keys are identical across both files. |
 | Station counts (late-Nov window) | 147 keys by prior same-season years: 0 → 5, 1 → 41, 2 → 62, 3 → 19, 4 → 20 |
 

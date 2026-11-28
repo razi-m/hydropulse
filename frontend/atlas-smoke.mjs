@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 
 const executable = [process.env.CHROME_BIN, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/chromium', '/usr/bin/google-chrome']
@@ -14,7 +14,23 @@ assert(executable, 'Set CHROME_BIN to a local Chromium executable.');
 const results = await mkdtemp(path.join(os.tmpdir(), 'hydropulse-atlas-'));
 const profile = path.join(results, 'profile');
 await mkdir(profile);
-const server = await preview({ preview: {host:'127.0.0.1', port:0} });
+const databasePort = process.env.HYDROPULSE_TEST_REST_PORT;
+if (databasePort && !/^\d{1,5}$/.test(databasePort)) throw Error('Invalid local test port');
+const server = databasePort ? await createServer({
+  configFile:false,envDir:false,define:{
+    'import.meta.env.VITE_HAS_OFFLINE_PUBLICATION':JSON.stringify('true'),
+    'import.meta.env.VITE_SUPABASE_URL':'window.location.origin',
+    'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY':JSON.stringify('disposable-test')
+  },plugins:[{name:'disposable-snapshot',configureServer(vite) {
+    vite.middlewares.use('/demo/snapshot.json',async (_req,res)=>{
+      res.setHeader('Content-Type','application/json');
+      res.end(await readFile(process.env.HYDROPULSE_TEST_SNAPSHOT));
+    });
+  }}],server:{host:'127.0.0.1',port:0,proxy:{
+    '/rest/v1':{target:'http://127.0.0.1:'+databasePort,rewrite:url=>url.replace(/^\/rest\/v1/,'')}
+  }},esbuild:{jsx:'automatic'}
+}) : await preview({ preview: {host:'127.0.0.1', port:0} });
+if (databasePort) await server.listen();
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
 const chrome = spawn(executable, ['--headless=new','--disable-sync','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'], {windowsHide:true,stdio:'ignore'});
 let ws;
@@ -87,6 +103,26 @@ try {
   const nav = route => call('Page.navigate',{url:origin+route});
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Fetch.enable',{patterns:[{urlPattern:'https://*'},{urlPattern:'*/assets/retrospective-*.json'}]});
+  if (databasePort) {
+    await nav('/history');
+    await check('document.querySelector(".publishedHistory select")?.options.length === 146');
+    await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await check('document.querySelector(".publishedHistory tbody tr")?.textContent.includes("2026-11-2774.545")');
+    await check('document.querySelectorAll(".publishedHistory tbody tr").length === 400');
+    for (const [route, expected] of [['/report','Evaluation · failed'],['/forecast','Outlook unavailable']]) {
+      await nav(route);
+      await check('document.querySelector(".publishedHistory select")?.options.length === 146');
+      await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
+      await check('document.querySelector(".publishedHistory").innerText.includes('+JSON.stringify(expected)+')');
+    }
+    await call('Network.setBlockedURLs',{urls:['*/rest/v1/*']});
+    await nav('/history');
+    await check('document.querySelector(".publishedHistory")?.innerText.includes("Historical example from")');
+    await check('document.querySelector(".publishedHistory tbody tr")?.textContent.includes("2026-11-2774.545")');
+    assert.deepEqual(faults,[]);
+    console.log('Historical offline-1 fallback passed with PostgREST unreachable.');
+    console.log('Local Chromium → PostgREST → PostgreSQL: 146 pilot stations; 400 Bachupally daily rows; latest 74.545 m.');
+  } else {
   for(const width of [1440,768,360]){
     const height=width===360?800:900;
     await call('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:width===360});
@@ -185,6 +221,7 @@ try {
     await writeFile(path.join(results,'live-map.png'),Buffer.from(liveShot.data,'base64'));
   }
   console.log('Screenshots: '+results);
+  }
 } finally {
-  ws?.close(); chrome.kill(); await new Promise(resolve=>server.httpServer.close(resolve));
+  ws?.close(); chrome.kill(); if (databasePort) await server.close(); else await new Promise(resolve=>server.httpServer.close(resolve));
 }

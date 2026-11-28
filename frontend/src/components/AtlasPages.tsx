@@ -1,3 +1,4 @@
+import { PublishedHistory, publicReadsConfigured } from './PublishedHistory';
 import { StationRecords } from './StationRecords';
 import { useState } from 'react';
 import { ArrowUpRight, Droplets, Menu, X } from 'lucide-react';
@@ -71,5 +72,6 @@ export function Home({navigate}: {navigate: Navigate}) {
 export function Analytics({path,navigate}: {path:string;navigate:Navigate}) {
   return <><p className="kicker">Station analytics</p><h1>{path === '/report' ? 'Model report card' : path === '/history' ? 'Station history' : 'Groundwater outlook'}</h1>
     <nav className="analyticsTabs" aria-label="Analytics pages">{[['/forecast','Outlook'],['/history','History'],['/report','Report card']].map(([url,label])=><Link key={url} path={url} navigate={navigate} className={url===path?'current':''}>{label}</Link>)}</nav>
+    {publicReadsConfigured && <PublishedHistory path={path}/>}
     <StationRecords path={path}/></>;
 }

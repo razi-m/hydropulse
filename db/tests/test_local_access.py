@@ -2,7 +2,7 @@
 
 Pass the PostgreSQL bin directory as the only argument. No project credentials
 or existing database are used. This checks the test and intended role boundary
-before CT-10 agreement; it does not certify a production migration.
+on the repository migrations. Optional second argument: local publication export directory.
 """
 import os
 from pathlib import Path
@@ -14,28 +14,8 @@ import tempfile
 
 bin_dir = Path(sys.argv[1]).resolve()
 check_sql = Path(__file__).with_name("observation_grants.sql").read_text(encoding="utf-8")
-fixture = """
-CREATE ROLE anon;
-CREATE ROLE authenticated;
-CREATE TABLE stations(id integer primary key, is_pilot boolean, source_key text);
-CREATE TABLE areas(id integer);
-CREATE TABLE readings(station_id integer references stations, quality_flag text, snapshot_id integer);
-CREATE TABLE daily_levels(median_depth_m numeric);
-CREATE TABLE source_snapshots(local_path text, validation_note text);
-CREATE TABLE ingestion_runs(id integer);
-CREATE TABLE station_aliases(id integer);
-CREATE TABLE run_snapshots(id integer);
-CREATE TABLE public_refresh_status(last_success_at timestamptz);
-INSERT INTO stations VALUES (1,true,'fixture-1'),(2,false,'fixture-2');
-INSERT INTO readings VALUES (1,'ok',1),(2,'suspect_jump',2);
-ALTER TABLE readings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY pilot_reads ON readings FOR SELECT TO anon,authenticated USING
-  (station_id IN (SELECT id FROM stations WHERE is_pilot));
-GRANT SELECT(id,is_pilot) ON stations TO anon,authenticated;
-GRANT SELECT(station_id,quality_flag) ON readings TO anon,authenticated;
-GRANT SELECT(median_depth_m) ON daily_levels TO anon,authenticated;
-GRANT SELECT(last_success_at) ON public_refresh_status TO anon,authenticated;
-"""
+tests = Path(__file__).resolve().parent
+migrations = sorted((tests.parent / "migrations").glob("*.sql"))
 
 with tempfile.TemporaryDirectory(prefix="hydropulse-pg-") as temp:
     folder = Path(temp)
@@ -44,6 +24,7 @@ with tempfile.TemporaryDirectory(prefix="hydropulse-pg-") as temp:
     password_file = folder / "bootstrap"
     password_file.write_text(password, encoding="ascii")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PG")}
+    env["PGCLIENTENCODING"] = "UTF8"
     env["PGPASSWORD"] = password
 
     def run(tool, *args, sql=None, expected_error=None):
@@ -71,14 +52,38 @@ with tempfile.TemporaryDirectory(prefix="hydropulse-pg-") as temp:
             return run("psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
                        "-p", port, "-U", "test_admin", "-d", "postgres", sql=sql, expected_error=expected_error)
 
-        query(fixture + check_sql)
+        query("CREATE ROLE anon; CREATE ROLE authenticated;")
+        for migration in migrations:
+            query(migration.read_text(encoding="utf-8"))
+        query((tests / "observation_cases.sql").read_text(encoding="utf-8"))
+        query(check_sql)
         for role in ("anon", "authenticated"):
-            visible = query(f"SET ROLE {role}; SELECT station_id FROM readings ORDER BY station_id;")
+            visible = query(f"SET ROLE {role}; SELECT count(station_id) FROM readings;")
             if visible != "1":
                 raise AssertionError(f"Unexpected pilot visibility for {role}")
             query(f"SET ROLE {role}; SELECT snapshot_id FROM readings;", "permission denied")
-            query(f"SET ROLE {role}; INSERT INTO readings VALUES (1,'ok',1);", "permission denied")
+            query(f"SET ROLE {role}; DELETE FROM readings;", "permission denied")
         query("GRANT SELECT(local_path) ON source_snapshots TO anon;" + check_sql, "can read private ingestion data")
+        query("REVOKE SELECT(local_path) ON source_snapshots FROM anon;")
+        if len(sys.argv) > 2:
+            sys.dont_write_bytecode = True
+            from publication_fixture import verify_export
+            verify_export(Path(sys.argv[2]), query)
+            if len(sys.argv) > 4:
+                import json
+                for case in json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))["cases"]:
+                    w = case["issued_warning"]
+                    o = case["issued_outlook"]
+                    args = [case["now"], case["station_last_measured_at"],w["measured_at"],w["status"],
+                            o["available"],o["target_day"],case["is_rolled_back"]]
+                    literals = ["NULL" if v is None else "'" + str(v).replace("'","''") + "'" for v in args]
+                    actual = json.loads(query("SELECT row_to_json(r) FROM read_time_status("+",".join(literals)+") r"))
+                    if actual != case["expected"]:
+                        raise AssertionError(case["name"])
+                print("Passed producer read-time vectors")
+            if len(sys.argv) > 3:
+                from browser_publication import verify_browser
+                verify_browser(Path(sys.argv[3]), port, query, folder, bin_dir)
         print("Passed: privilege assertions, pilot-only visibility for both roles, denied column reads/writes and detection of an excessive grant.")
     finally:
         run("pg_ctl", "-D", cluster, "-w", "stop", "-m", "fast")

@@ -1,0 +1,27 @@
+{
+  "note": "M1B-R development protocol, written before any M1B-R model was scored on real data. Development only: no groundwater value after 2024-12-31 is read. No hyperparameter search. Changing this file after results exist must be recorded.",
+  "version": "m1br-dev-1",
+  "development_fence": "2024-12-31",
+  "first_cutoff": "2023-01-02",
+  "cutoff_weekday": 0,
+  "horizon_days": 14,
+  "refit_every_cutoffs": 4,
+  "min_training_rows": 2000,
+  "min_station_cutoffs": 30,
+  "seed": 42,
+  "level_features": ["d1", "d3", "d7", "d14", "doy_sin", "doy_cos"],
+  "rain_features": ["rain_1_3", "rain_4_7", "rain_8_14", "rain_15_30", "rain_31_60", "rain_anom_90"],
+  "oracle_features": ["oracle_rain_1_7", "oracle_rain_8_14"],
+  "ridge_alpha": 1.0,
+  "xgb_squared": {"objective": "reg:squarederror", "max_depth": 4, "learning_rate": 0.03, "n_estimators": 100},
+  "xgb_absolute": {"objective": "reg:absoluteerror", "max_depth": 4, "learning_rate": 0.03, "n_estimators": 100},
+  "xgb_fixed": {"tree_method": "hist", "nthread": 1, "min_child_weight": 1, "subsample": 1.0, "colsample_bytree": 1.0, "reg_lambda": 1.0},
+  "monsoon_months": [6, 7, 8, 9, 10],
+  "decline_quantile": 0.9,
+  "bootstrap": {"replicates": 2000, "block_cutoffs": 4, "level": 0.9},
+  "stop_rules": {
+    "oracle_rain_median_station_ratio_at_most": 0.9,
+    "candidate_median_station_ratio_at_most": 0.95,
+    "candidate_must_beat_best_benchmark": true
+  }
+}

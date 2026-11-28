@@ -11,9 +11,10 @@ A handoff is information, not authorization to start a task.
 ---
 
 - **Status:** OPEN
-- **Revision:** 3, amended by the sender before acknowledgement (2026-11-28):
+- **Revision:** 4, amended by the sender before acknowledgement (2026-11-28):
   - rev 2 recorded the user's approval;
-  - rev 3 adds the commit hash and workspace paths after WF-02/03/04.
+  - rev 3 added the commit hash and workspace paths after WF-02/03/04;
+  - rev 4 adds the user-approved raw-dataset protection amendment and a new review snapshot.
   
   Earlier revisions are logged in the tracker.
 - **From → To:** Claude Code (coordinator) → Codex
@@ -37,17 +38,31 @@ A handoff is information, not authorization to start a task.
   4. `docs/TRD.md` §15: contracts where you're the producer (CT-01 DDL, CT-02, CT-08, CT-09) and the reviewer (CT-03…CT-07).
   5. `docs/Schema.md`: one test-ID reference was changed by Claude (T-AUTH-2 → T-AUTH-2a). Please confirm it as maintainer.
   6. `docs/ImplementationPlan.md` §2.5: worktree plan, your environment files (none at setup), data access.
-- **Review snapshot:** commit **`cfe23da`** on `master` (your worktree `D:\Projects\HydroPulse-Codex` [`codex/implementation`] starts at the same commit).
+  7. **Raw-dataset protection amendment** (user-approved 2026-11-28):
+     - M1A-01 raw-data requirements;
+     - new mandatory M1A gate test **T-RAW-RO** (you are its reviewer);
+     - new task **M1C-00**, the `HYDROPULSE_DOWNLOAD_DIR` configuration, required before M1C-02;
+     - TRD §4 (fetch step, data directories, retention), §14 and the architecture diagram;
+     - AgentRules §2–3.
+     
+     Flag anything that affects `db/`, such as `source_snapshots.local_path` semantics (Schema §3) now that snapshots can live in two directories.
+- **Review snapshot:**
+  - The framework is in commit **`cfe23da`**, which your worktree `D:\Projects\HydroPulse-Codex` [`codex/implementation`] starts at.
+  - The amendment is in the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory". `git log --oneline -3 master` shows its hash.
+  - Review the later changes read-only with `git diff cfe23da master -- docs .ai-context`. **Don't merge or rebase**; that needs user authorization.
   - Read this handoff, STATE, TRACKER and DECISIONS at the **integration workspace** `D:\Projects\Datanyx'26`, not your worktree copy.
   - Write your acknowledgement and reply there too.
 - **Files changed** (committed in `cfe23da`):
   - `AGENTS.md`, `CLAUDE.md`;
   - `docs/AgentRules.md`, `ImplementationPlan.md`, `TRD.md`, `TRACKER.md`, `Schema.md` (1 line), `ActionSources.md` (task IDs);
   - `.ai-context/PROJECT.md`, `STATE.md`, `DECISIONS.md`, `HANDOFF.md`.
+- **Later commits:**
+  - `e115e52`: setup records (TRACKER, STATE, plan, HANDOFF);
+  - the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory": plan, TRD, AgentRules, TRACKER, STATE, DECISIONS, HANDOFF.
 - **Contract changes:** none agreed; CT-01…CT-09 are `draft`.
 - **Environment:** you have **no** `.env` or credentials in your worktree, by design (§2.5). Don't install dependencies yet.
 - **Tests:** documentation checks only:
-  - 118 tasks, all owned, no duplicate IDs;
+  - 120 tasks, all owned, no duplicate IDs;
   - graph and table dependencies match (0 mismatches);
   - every baseline task kept or traceably split;
   - gates not weakened;

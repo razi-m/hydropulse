@@ -106,6 +106,14 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
 
 **Approved ownership exceptions:** none.
 
+**Raw-dataset protection (user decision 2026-11-28):**
+- Originals under `HYDROPULSE_RAW_DIR` are opened read-only, and encoding repair and cleaning happen in memory. Nothing there is written, overwritten, renamed or deleted. Outputs go to `ml/artifacts/`.
+- **T-RAW-RO** is a mandatory M1A gate test: MD5, size and modification time are unchanged before and after the full local run, and a write guard fails on any write in the raw directory. Owner Claude, review Codex.
+- Future downloads go to a separate, configurable `HYDROPULSE_DOWNLOAD_DIR` (proposed default `ml/data/downloads/` in Claude's worktree). Snapshots there are immutable, checksum-verified and versioned, and never overwritten. Downloads and generated data stay Git-ignored.
+- The download-directory configuration is finalized in **M1C-00, before M1C-02**.
+- No filesystem permission changes for now; read-only is enforced by code and by T-RAW-RO.
+- All earlier assignments, PA-00…PA-07, gates and architecture are unchanged; this only adds requirements.
+
 ## Scope and product
 
 - **Name:** HydroPulse.

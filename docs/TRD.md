@@ -19,7 +19,8 @@ flowchart LR
     SCHED[Windows Task Scheduler\nMon 06:00 IST + on demand]
     BE[backend/pipeline\nfetch · validate · publish · alert]
     ML[ml/hydropulse_ml\nclean · daily series · XGBoost · backtest · warnings]
-    RAW[(ml/data/raw\nhashed snapshots)]
+    RAW[(HYDROPULSE_RAW_DIR\noriginal datasets · read-only)]
+    DL[(HYDROPULSE_DOWNLOAD_DIR\nverified immutable snapshots)]
     ART[(ml/artifacts\nmodels · evaluation reports)]
   end
   subgraph Supabase
@@ -32,7 +33,9 @@ flowchart LR
   FE[frontend\nReact + Vite + TS + MapLibre]
 
   SCHED --> BE
-  NWDP --> BE --> RAW
+  NWDP --> BE --> DL
+  RAW -->|read-only| ML
+  DL -->|read-only| ML
   BE --> ML --> ART
   ML --> BE --> PG
   BE -->|M3: Watch alerts| TW
@@ -88,7 +91,7 @@ Entry point: `python -m backend.pipeline.run [--force] [--skip-alerts] [--dry-ru
 | 1. Lock | `pg_try_advisory_lock(hashtext('hydropulse_pipeline'))`, **non-blocking**. If not acquired, exit immediately with code 3 ("another run active"); no waiting. A scheduled run simply waits for next week; a manual run can be retried. Only while holding the lock, resolve leftover `running` rows (step 10 recovery). |
 | 2. Start run | Insert an `ingestion_runs` row (status `running`, trigger). |
 | 3. Decide whether to process (R07) | `package_show` gives each resource's MD5. Compute the **processing fingerprint** = SHA-256 of (current MD5 per resource, cleaning-config version, feature-config version, model-config version, pilot-station-config hash). **Skip processing only if** a publication already exists with the same fingerprint (i.e. this exact input and configuration was successfully published). Otherwise process. This covers: changed source; earlier download succeeded but validation, processing or publication failed; any config change; `--force` (always processes). A skipped run still does step 8. |
-| 4. Fetch | Reuse the local snapshot if one with the same MD5 exists and verifies; else download to `ml/data/raw/<resource_id>/<YYYYMMDD>_<md5>.csv` with retry and resume, verify MD5, insert `source_snapshots` (`validation_status = 'pending'`). |
+| 4. Fetch | Reuse a local snapshot if one with the same MD5 exists and verifies, either in `HYDROPULSE_DOWNLOAD_DIR` or among the read-only originals in `HYDROPULSE_RAW_DIR`. Originals are only read, never moved or copied. Otherwise download to `HYDROPULSE_DOWNLOAD_DIR/<resource_id>/<YYYYMMDD>_<md5>.csv`: write a temporary `.part` file with retry and resume, verify the MD5, then rename it into place. Insert `source_snapshots` (`validation_status = 'pending'`). **An existing snapshot file is never overwritten.** If the target exists, verify its MD5: a match means reuse; a mismatch fails the run and keeps the file. |
 | 5. Validate | Structural checks and row rules (§5.1). Set the snapshot's `validation_status` to `valid` or `invalid`. **Batch quality gates (proposal):** fail if (a) more than 20% of the pilot stations in the previous valid snapshot are missing, (b) more than 10% of pilot-station rows are hard-invalid, or (c) the latest measurement goes backwards versus the previous valid snapshot. A failed gate keeps the current publication. |
 | 6. Process | `ml` builds quality-flagged readings, daily series, forecasts and warnings (§5). |
 | 7. Publish | One transaction: upsert readings (newer snapshot wins); recompute `daily_levels` for every affected station-day; insert the `publications` row (with `processing_fingerprint`, `kind = 'normal'`, `run_id`), its `publication_snapshots` and `publication_models` links, the `model_versions` and `station_model_evaluations` rows, and the `issued_outlooks` and `issued_warnings`; switch `is_current`. A deferred constraint trigger asserts exactly one current publication at commit. Any error rolls back. |
@@ -98,9 +101,16 @@ Entry point: `python -m backend.pipeline.run [--force] [--skip-alerts] [--dry-ru
 
 Snapshot states (R07): **latest downloaded** = newest `source_snapshots` row; **latest validated** = newest with `validation_status = 'valid'`; **latest published** = snapshots linked to the newest `kind = 'normal'` publication. All three are shown in run logs and in `public_refresh_status` (MD5s and dates only).
 
-**Local-only mode (R01).** `--local-only` (used for all of M1A–M1B) reads the already-downloaded files in `ml/data/raw/` and writes Parquet and JSON to `ml/artifacts/`. It **does not initialize any Supabase client, open any database connection, or call any external service**. That is why M1A–M1B don't depend on the Supabase credentials or their rotation. A test asserts that local-only mode makes no network calls.
+**Local-only mode (R01).** `--local-only` (used for all of M1A–M1B) reads the original datasets in `HYDROPULSE_RAW_DIR` (default `ml/data/raw/`) **read-only**, and writes Parquet and JSON only to `ml/artifacts/`. It **does not initialize any Supabase client, open any database connection, or call any external service**. That is why M1A–M1B don't depend on the Supabase credentials or their rotation. A test asserts that local-only mode makes no network calls.
 
-**Raw retention (proposal):** keep every snapshot until M2 sign-off. Afterwards, keep the newest 4 per resource plus any snapshot linked to a publication or model version. Snapshots are never edited.
+**Data directories (user decision 2026-11-28).**
+
+- **`HYDROPULSE_RAW_DIR`** (default `ml/data/raw/`) holds the original datasets. They are opened in read-only mode, and encoding repair and cleaning happen in memory. Nothing in this directory is ever written, overwritten, renamed or deleted, including by retention. Enforced by **T-RAW-RO** (§14).
+- **`HYDROPULSE_DOWNLOAD_DIR`** (proposed default `ml/data/downloads/` in Claude's worktree) holds future downloads. Snapshots there are checksum-verified, versioned by resource, date and MD5, and immutable once verified; they're never overwritten.
+- The configuration is finalized in **M1C-00**, before M1C-02.
+- Both directories and all generated data stay Git-ignored (`/ml/data/*`, `/ml/artifacts/*`).
+
+**Raw retention (proposal):** keep every downloaded snapshot until M2 sign-off. Afterwards, keep the newest 4 per resource in `HYDROPULSE_DOWNLOAD_DIR`, plus any snapshot linked to a publication or model version. Snapshots are never edited. Original datasets in `HYDROPULSE_RAW_DIR` are never deleted.
 
 Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL` (IPv4 Session pooler, `aws-1-ap-southeast-1`; reachability verified 2026-11-28), and in M3 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, optional `PUBLIC_APP_URL`.
 
@@ -551,6 +561,7 @@ Full design in [Schema.md](Schema.md). Migrations in `db/migrations/NNNN_name.sq
 | Leakage and boundaries (R04) | At every cutoff: max training target day ≤ cutoff; features, flags, missing-value handling and seasonal references use no data after the cutoff. No development target day > 2025-03-31; no calibration target day > 2025-12-31 or < 2025-04-01 cutoff; boundary-crossing cutoffs purged. Hyperparameter selection reads only development results; interval code reads only calibration errors; gate reads only evaluation errors. |
 | Reproducibility (R03) | Same inputs + seed → same model ID and metrics; two single-station models on the same files → different IDs |
 | Local-only (R01) | `--local-only` makes no network or database connection (socket guard in tests) |
+| Raw-data protection (T-RAW-RO, mandatory at M1A) | MD5, size and modification time of every original file under `HYDROPULSE_RAW_DIR` are unchanged after the full local run; a write guard (audit hook on write-mode `open`, rename, replace, remove, mkdir and rmdir) fails on any write inside the raw directory; outputs only under `ml/artifacts/` |
 | Pipeline integration (R07) | Unchanged fingerprint → processing skipped, freshness refreshed; same MD5 after a failed validation, processing or publication → reprocessed; changed cleaning/feature/model/pilot config → reprocessed; failed fetch and failed quality gate keep the publication; idempotent rerun; revised reading recomputes the day; non-blocking lock exits with code 3; crash after publish commit → run recovered as succeeded, no duplicate publication; abandoned run handling; raw-import rollback deletes bad-only readings |
 | Validity and rollback (R06) | Rollback to a publication whose inputs are > 7 days old → effective `insufficient_data`, outlook `expired`, rollback banner shown, no alerts; station with newer readings → "newer readings" note; expired `target_day` → outlook not active |
 | DB / RLS (T-AUTH) | M1C: `anon` reads every public object and can't read internal tables or columns (`local_path`, `artifact_path`, errors); exactly-one-current trigger. M3 (R05): user A sees only own alert status columns; `provider_message_id` and `error_code` unreadable; user A can't read or modify B's rows |

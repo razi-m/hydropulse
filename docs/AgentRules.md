@@ -30,13 +30,19 @@ Rules for any agent (Claude Code, Codex CLI) or person working in this repositor
 - **External services:** no provider configuration changes (Supabase settings, Twilio, MapTiler) without the user's go-ahead for that change.
 
 - **Credentials:** if a credential appears in chat, a file or a log, record it in the tracker. Treat its rotation as urgent, and as a blocker for **any operation that uses it**, not for unrelated local work. Never mark a rotation done without user confirmation and a verification. Never repeat secret values back.
-- **Local-only work (M1A–M1B):** must not initialize Supabase clients, open database connections or call external services. Use the files already in `ml/data/raw/`.
+- **Local-only work (M1A–M1B):** must not initialize Supabase clients, open database connections or call external services. Read the original datasets in `HYDROPULSE_RAW_DIR` (default `ml/data/raw/`) read-only.
 - **Milestone gates:** don't start a milestone until the previous gate in ImplementationPlan §1 is met and recorded in the tracker. A failed security, data-integrity, leakage or mandatory functional test blocks the gate. Optional items with an approved fallback may be deferred, with the deferral recorded. There is no time limit; don't skip gates to save time.
 - **Decision hierarchy:** confirmed user decisions (`.ai-context/DECISIONS.md`) outrank audit recommendations, which outrank empirical proposals. When an audit conflicts with a confirmed decision, report the conflict instead of overriding it.
 
 ## 3. Data and model rules
 
 - Use only official source data for groundwater; archive every downloaded file unchanged with its MD5.
+- **Original datasets are read-only.**
+  - Open files under `HYDROPULSE_RAW_DIR` in read-only mode, and do encoding repair and cleaning in memory only.
+  - Never write, overwrite, rename, delete or modify anything there.
+  - Write generated outputs only to `ml/artifacts/`.
+  - Future downloads go to `HYDROPULSE_DOWNLOAD_DIR`. They are checksum-verified, versioned and immutable, and never overwrite an existing snapshot (TRD §4).
+  - T-RAW-RO is a mandatory M1A gate test.
 - Never fill gaps, never infer a station's status from neighbours, and never map stations with unverified or conflicting coordinates. A matching locality name is not proof of ownership.
 - Never let a fetch date stand in for a measurement date. Staleness is computed at read time.
 - A failed run or failed quality gate must leave the current publication untouched.

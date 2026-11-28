@@ -33,6 +33,7 @@ Update this file after every project change, including revisions to planning doc
 | 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
 | 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
 | 2026-11-28 | **G-01 baseline commit** | `cc3e9bd` on `master`: 1,667 files (docs, context, tooling). `.env` files, datasets and the graph cache are excluded by `.gitignore`; a secret scan found nothing. |
+| 2026-11-28 | **Raw-dataset protection amendment** (user-approved) | M1A-01 requires read-only originals, in-memory repair and cleaning, no writes under `HYDROPULSE_RAW_DIR`, outputs to `ml/artifacts/`. New mandatory M1A gate test **T-RAW-RO** (Claude; review Codex). New task **M1C-00** to finalize `HYDROPULSE_DOWNLOAD_DIR` (proposed default `ml/data/downloads/`), required before M1C-02. TRD §4 (fetch, data directories, retention), §14, architecture diagram; AgentRules §2–3; DECISIONS. No permissions changed, no directories created, no code. Graph check: 120 tasks, 0 mismatches |
 | 2026-11-28 | **WF-04 data path (credential-free)** | `D:\Projects\HydroPulse-Claude\ml\.env` holds one non-secret line, `HYDROPULSE_RAW_DIR=D:\Projects\Datanyx'26\ml\data\raw` (UTF-8, no BOM, so the key parses cleanly). Ignored by `**/.env`. Path resolves; both CSVs present, MD5s match (`ca275a72…`, `6e2e70cf…`), not modified, not copied (worktree `ml/data/` holds only `.gitkeep`). No Supabase, Twilio or MapTiler credentials in either worktree; Codex worktree has no `.env` at all. No dependencies installed, no code written |
 | 2026-11-28 | **WF-03 worktrees** | `git worktree add` from `master` @ `cfe23da`: `D:\Projects\HydroPulse-Claude` [`claude/implementation`], `D:\Projects\HydroPulse-Codex` [`codex/implementation`]. All three workspaces clean at `cfe23da`; integration workspace stays on `master` |
 | 2026-11-28 | **WF-02 documentation commit** | `cfe23da` on `master` (parent `cc3e9bd`): the 12 framework documentation files only, including the three G-01 bookkeeping edits. Pre-commit checks: HEAD was `cc3e9bd`, nothing pre-staged, no untracked files, secret scan 0 matches |
@@ -49,7 +50,7 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | Responsibility division | Claude: `ml/`, `backend/` (ML, data, backend). Codex: `frontend/`, `db/` (frontend, database). User: final authority |
 | Integration coordinator | Claude Code (initial). Maintains this tracker, the plan, the PRD and `.ai-context` PROJECT/STATE/DECISIONS. No right to modify Codex-owned files |
 | Shared-document ownership | Table in `AGENTS.md` rule 5 |
-| Task ownership | `Owner` column on every task (118 tasks) in [ImplementationPlan](ImplementationPlan.md) §3. Split tasks: M1C-07a/b/v, T-PUB-B/D, T-R06-B/D, M2-06a/b, M2-11a/b, M3-04a/b, T-AUTH-2a/b |
+| Task ownership | `Owner` column on every task (120 tasks, incl. T-RAW-RO and M1C-00) in [ImplementationPlan](ImplementationPlan.md) §3. Split tasks: M1C-07a/b/v, T-PUB-B/D, T-R06-B/D, M2-06a/b, M2-11a/b, M3-04a/b, T-AUTH-2a/b |
 | Contracts | Registry CT-01…CT-09 in [TRD](TRD.md) §15 (all `draft`); readiness tasks in ImplementationPlan §2.3 |
 | Dependency amendments | PA-00…PA-07 **approved and applied** to task tables and graphs (ImplementationPlan §2.4); subject to mandatory gates, approved scope and independent Codex review |
 | Context synchronization | Authoritative `.ai-context/*` and this tracker live in the integration workspace on `master`; single-writer rules; `HANDOFF.md` OPEN/ACKNOWLEDGED; "Active claims" stages in STATE.md (AgentRules §6.2–6.3) |
@@ -71,7 +72,8 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-28 | Claude → (none) | Phase 0 | Pre-framework status note (Phase 0 rev 4 approved; next M1A-01). Superseded by the framework handoff; archived here | Archived |
 | 2026-11-28 | Claude → Codex | WF-05 prep (rev 1) | Read AGENTS.md, AgentRules §6, Plan §2, TRD §15; review ownership and PA-00…07 | Superseded by rev 2 before acknowledgement |
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 2) | Review framework, Codex responsibilities and the applied PA-00…PA-07; reply with blocking / should-fix / minor findings | Superseded by rev 3 before acknowledgement |
-| 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 3) | Same scope; adds review snapshot `cfe23da`, workspace paths, and the rule to read and write context at the integration workspace | OPEN |
+| 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 3) | Same scope; adds review snapshot `cfe23da`, workspace paths, and the rule to read and write context at the integration workspace | Superseded by rev 4 before acknowledgement |
+| 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 4) | Adds the raw-dataset protection amendment (M1A-01, T-RAW-RO, M1C-00, TRD §4/§14, AgentRules) and the new review snapshot (the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory") | OPEN |
 
 ## Post-approval amendments 4.1 (2026-11-28)
 
@@ -136,7 +138,7 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **Codex:** **WF-05**. Open `D:\Projects\HydroPulse-Codex`, read the authoritative context in `D:\Projects\Datanyx'26`, set the OPEN handoff to `ACKNOWLEDGED`, and return an independent review of the framework and PA-00…PA-07 as the next handoff (Codex → Claude).
+1. **Codex:** **WF-05**. Open `D:\Projects\HydroPulse-Codex` and read the authoritative context in `D:\Projects\Datanyx'26`. Set the OPEN handoff (rev 4) to `ACKNOWLEDGED`, and return an independent review of the framework, PA-00…PA-07 and the raw-dataset protection amendment as the next handoff (Codex → Claude).
 2. **Claude:** reconcile the WF-05 findings in this tracker and archive the acknowledged handoff.
 3. **User:** **WF-06**, approve the initial assignment (M1A-01 → Claude; REC-01/02, BW-R1/R2 → Codex).
 4. Only then: M1A (Claude, local-only, no database credentials) and the research track (Codex).

@@ -18,7 +18,7 @@
 | Milestone | Goal | Mandatory gate criteria | Optional / fallback allowed |
 | --- | --- | --- | --- |
 | **M0 Phase 0** | Final docs and decisions | Revision 4 approved by the user (**done 2026-11-28**); P0-09 done or limitation recorded; tracker current | — |
-| **M1A Data feasibility** | Bachupally: identity, cleaning, daily series, reproducible audit | T-DATA and T-LOCAL pass; audit artifacts saved (M1A-04); suspect thresholds and `min_training_rows` confirmed or changed and recorded (M1A-05); **no Supabase or network access** | If Bachupally fails validation, swap to the next 2022-start candidate |
+| **M1A Data feasibility** | Bachupally: identity, cleaning, daily series, reproducible audit | T-DATA, T-LOCAL and **T-RAW-RO** pass; audit artifacts saved (M1A-04); suspect thresholds and `min_training_rows` confirmed or changed and recorded (M1A-05); **no Supabase or network access** | If Bachupally fails validation, swap to the next 2022-start candidate |
 | **M1B ML proof of concept** | Bachupally XGBoost, backtests, benchmarks, intervals, Watch logic, warning evaluation | T-ML passes, including the **R04 boundary and leakage tests**; evaluation report with model ID; results reviewed with the user | Gate fail → observed-only; too few calibration errors → no interval |
 | **M1C One station end to end** | Supabase publication, map, details, history, Report Card, offline JSON | Migrations applied; T-AUTH-1, T-PUB-B, T-PUB-D, T-R06-B, T-R06-D, T-R07 and M1C-07v pass (each agent's results listed separately); security condition on unrotated credentials recorded; Bachupally works end to end at 360 px and 1440 px; offline JSON fallback works | — |
 | **M2 Groundwater MVP** | Qualified pilot, scheduled refresh, list, station search, exploitation layer, Report Card | Mandatory items of the §5 checklist pass; station-name search works without MapTiler; T-ACT-1 passes; L0 shown for every published station | MapTiler place search (needs S-03); exploitation layer may ship as an explicit "unavailable" state; actions whose sources REC-01 couldn't verify ship labelled "general guidance" |
@@ -37,9 +37,9 @@
 | --- | --- | --- | --- | --- | --- |
 | M0 | P0 history, S-05 | — | User: P0-07 (done), P0-09, S-xx, G-01 | — | — |
 | Setup | WF-01; WF-04 (configuration plan); WF-05 (coordinator) | WF-05 (acknowledge) | User: WF-02, WF-03, WF-04 (credential placement), WF-06 | — | WF-01 → WF-02 → WF-03 → WF-04 / WF-05 → WF-06 |
-| M1A | M1A-01…05, T-DATA, T-LOCAL | Reviewer; research track (REC-01/02, BW-R1/R2) | Gate: user | Codex research ∥ Claude M1A | M1A-01 → 02 → 03 → 04 → 05 |
+| M1A | M1A-01…05, T-DATA, T-LOCAL, T-RAW-RO | Reviewer; research track (REC-01/02, BW-R1/R2) | Gate: user | Codex research ∥ Claude M1A | M1A-01 → 02 → 03 → 04 → 05 |
 | M1B | M1B-01…07, T-ML | Reviewer (on a committed snapshot) | Gate: user | Contract drafting CT-01, CT-03 (docs only, PA-06) | B01 → B02 → B03 → B04 → B06 → B07 |
-| M1C | M1C-02, M1C-07a, T-PUB-B, T-R06-B, T-R07, S-05 | M1C-01, 03, 04, 05, 06, 07b, T-PUB-D, T-R06-D, T-AUTH-1 | M1C-07v (coordinator Claude); CT agreements (user) | With PA-01/PA-02: Codex UI against fixtures ∥ Claude pipeline ∥ Codex migrations | M1C-01 applied before real publication; real-data integration before the gate |
+| M1C | M1C-00, M1C-02, M1C-07a, T-PUB-B, T-R06-B, T-R07, S-05 | M1C-01, 03, 04, 05, 06, 07b, T-PUB-D, T-R06-D, T-AUTH-1 | M1C-07v (coordinator Claude); CT agreements (user) | With PA-01/PA-02: Codex UI against fixtures ∥ Claude pipeline ∥ Codex migrations | M1C-00 approved before M1C-02; M1C-01 applied before real publication; real-data integration before the gate |
 | M2 | M2-01, 02, 03, 06a, 10, 11a, T-ACT-1 | M2-04a/b, 05, 06b, 07, 08, 09, 11b, 12 | V-01 (coordinator Claude) | Search, list and accessibility ∥ pilot qualification and model scope; 06a ∥ 06b | M2-01 → 02 → 03; M2-10 → 11a; 11b → 11a → 12 |
 | M2B | M2B-01, SIM-01, SIM-02, T-SIM | M2B-02…05, T-BW, T-ACT-2 | CT-06 agreement (user) | With PA-04/PA-07: TS L1 ∥ quantile publishing ∥ simulator | Real-data L1 check after M2B-01 |
 | M3 | M3-04a, M3-05, M3-07, T-AUTH-2b | M3-01, 02, 04b, 06, T-AUTH-2a | M3-03 (coordinator Codex + user) | 04a ∥ 04b ∥ 05 after M3-01 | M3-01 first |
@@ -101,10 +101,20 @@ Prerequisite: the baseline commit `cc3e9bd` exists. The WF-01 doc changes need a
 3. **Datasets:**
    - `ml/data/` is Git-ignored, so new worktrees start without it. Raw CSVs stay **only** in the integration workspace (`ml/data/raw/`).
    - Claude's code reads them **read-only** through an environment variable `HYDROPULSE_RAW_DIR` (default `ml/data/raw`) pointing to that folder. No copies, no symlinks or junctions.
+   - **Original datasets are never modified** (user decision 2026-11-28):
+     - files under `HYDROPULSE_RAW_DIR` are opened read-only;
+     - encoding repair and cleaning happen in memory;
+     - nothing there is written, overwritten, renamed or deleted;
+     - enforced by T-RAW-RO.
+   - **Future downloads** (M1C onwards) go to a separate, configurable `HYDROPULSE_DOWNLOAD_DIR`:
+     - proposed default `ml/data/downloads/` in Claude's worktree, Git-ignored by `/ml/data/*`;
+     - snapshots there are checksum-verified, versioned (`<resource_id>/<YYYYMMDD>_<md5>.csv`) and immutable;
+     - an existing snapshot is never overwritten (TRD §4);
+     - the final configuration is decided in **M1C-00**, before M1C-02. The directory isn't created until then.
    - Generated artifacts go to each worktree's own `ml/artifacts/`.
    - Codex needs no raw data. It receives specific artifacts (offline JSON, evaluation summaries) through a handoff naming the path and commit.
 4. **Environment files** (placed by the user; agents never copy secrets). **No Supabase credentials are placed in either worktree at setup** (user instruction, 2026-11-28). M1A, M1B and all fixture-based implementation run without them:
-   - Claude worktree: at setup only a non-secret `ml/.env` with `HYDROPULSE_RAW_DIR` (Git-ignored by `**/.env`). `backend/.env` (pooler URL, secret key) only when M1C DB integration is authorized.
+   - Claude worktree: at setup only a non-secret `ml/.env` with `HYDROPULSE_RAW_DIR` (Git-ignored by `**/.env`). `HYDROPULSE_DOWNLOAD_DIR` is added only after M1C-00 is approved. `backend/.env` (pooler URL, secret key) only when M1C DB integration is authorized.
    - Codex worktree: nothing at setup. `frontend/.env.local` (URL, publishable key, MapTiler key) and `db/.env` (DB URL for migrations) only when M1C-01 or real-data integration is authorized.
    - Credentials that were shared in chat remain a risk until rotated. The user waived rotation (S-00); giving the same secret to two worktrees widens exposure. Recorded as a security condition at the M1C gate.
 5. **Synchronization:** reviewed work is committed on the agent's branch (with authorization). At an **integration checkpoint**, the user authorizes merging into `master`, and each agent then merges `master` into its branch before starting dependent work. No rebases without authorization. Each owner resolves conflicts in its own files. Shared-doc edits happen only in the integration workspace, so branches never carry competing trackers.
@@ -135,9 +145,11 @@ flowchart TB
   WF06 --> REC
   A01[M1A-01 loader + identity]:::claude --> A02[M1A-02 validation]:::claude --> A03[M1A-03 daily series]:::claude --> A04[M1A-04 audit]:::claude --> A05[M1A-05 thresholds]:::claude
   A01 --> TL[T-LOCAL]:::claude
+  A01 --> TRR[T-RAW-RO]:::claude
   A03 --> TD[T-DATA]:::claude
   A05 --> GA{{Gate M1A: Codex review + user}}:::gate
   TL --> GA
+  TRR --> GA
   TD --> GA
 
   GA --> B01[M1B-01 features]:::claude --> B02[M1B-02 benchmarks]:::claude --> B03[M1B-03 backtest]:::claude --> B04[M1B-04 intervals]:::claude
@@ -157,6 +169,8 @@ flowchart TB
   CT02 --> C01
   C01 -->|DB integration| C02[M1C-02 pipeline publish]:::claude
   GB -->|impl| C02
+  GB --> C00[M1C-00 download dir config]:::claude
+  C00 -->|impl| C02
   CT01 -->|impl| C02
   C03[M1C-03 frontend + map]:::codex --> C04[M1C-04 details]:::codex
   C05[M1C-05 history]:::codex
@@ -293,13 +307,14 @@ flowchart TB
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1A-01 | `ml`: CSV loader (chunked, encoding repair), canonical station identity (Schema §3.1), alias seeding | Claude (review: Codex) | P0 | P0-07, WF-06 | M | todo |
+| M1A-01 | `ml`: CSV loader (chunked, encoding repair), canonical station identity (Schema §3.1), alias seeding. **Raw-data protection:** open the original datasets under `HYDROPULSE_RAW_DIR` in read-only mode; do encoding repair and cleaning in memory only; never write, overwrite, rename, delete or otherwise modify any file under `HYDROPULSE_RAW_DIR`; write all generated outputs to the designated artifact directory (`ml/artifacts/`) | Claude (review: Codex) | P0 | P0-07, WF-06 | M | todo |
 | M1A-02 | Two-tier validation and duplicate handling with counts (TRD §5.1) | Claude (review: Codex) | P0 | M1A-01 | M | todo |
 | M1A-03 | Daily medians, staleness, gap and monthly-coverage statistics | Claude (review: Codex) | P0 | M1A-02 | S | todo |
 | M1A-04 | Bachupally audit artifacts in `ml/artifacts/audit/`: full-series plot, monthly coverage, longest gaps, flagged readings list, validation of the 74.5 m depth against its own history, conflicting duplicates, 00/06/12/18 alignment check (IST assumption), training rows with and without the optional long lags, observed-window completeness distribution | Claude (review: Codex) | P0 | M1A-03 | M | todo |
 | M1A-05 | Confirm or adjust the suspect thresholds, `min_training_rows` and the long-lag choice; update TRD/Schema and tracker | Claude (review: Codex) | P0 | M1A-04 | S | todo |
 | T-DATA | Unit tests: identity (incl. distinct IDs for same-name stations), sign flip, tiers, duplicates, daily median, no-valid-reading station | Claude (review: Codex) | P0 | M1A-03 | M | todo |
 | T-LOCAL | R01: local-only mode opens no network or database connection (socket guard) and initializes no Supabase client | Claude (review: Codex) | P0 | M1A-01 | S | todo |
+| T-RAW-RO | **Mandatory M1A gate test.** Raw-dataset protection. (a) Record the MD5, size and modification time of every original file under `HYDROPULSE_RAW_DIR` before and after the full local processing run; fail if any of them changes. (b) A write guard fails on any write operation inside the raw directory: a Python audit hook on `open` in write, append, create or update mode, and on `os.rename`/`replace`/`remove`/`unlink`/`mkdir`/`rmdir` and `shutil` copy or move targets. (c) All outputs land under `ml/artifacts/`. Guard unit tests may use small temporary test files; check (a) runs against the real originals, read-only. Stays in the suite for every later local run | Claude (review: Codex) | P0 | M1A-01 | S | todo |
 
 ### M1B: ML proof of concept (Bachupally only)
 
@@ -318,8 +333,9 @@ flowchart TB
 
 | ID | Task | Owner | Pri | Depends on | Cx | Status |
 | --- | --- | --- | --- | --- | --- | --- |
+| M1C-00 | Finalize the download-directory configuration before the acquisition pipeline: the `HYDROPULSE_DOWNLOAD_DIR` location (proposed default `ml/data/downloads/` in Claude's worktree); which workspace scheduled runs use; snapshot naming, immutability and checksum rules (TRD §4); retention; Git-ignore confirmation. Recorded in DECISIONS; the directory is created only in M1C-02 | Claude (proposal; review: Codex); user approves | P0 | M1B gate | S | todo |
 | M1C-01 | Core migrations (Schema §3.1–3.15 incl. `publication_models`, `model_version_snapshots`, views, grants, triggers, RLS); first DB login via the Session pooler; storage measured | Codex (review: Claude) | P0 | M1B gate, CT-01, CT-02 | M | todo |
-| M1C-02 | `backend/pipeline`: non-blocking lock, run row, processing fingerprint, resumable fetch + MD5, snapshot states, batch gates, publish transaction (multiple model versions), freshness refresh, crash recovery | Claude (review: Codex) | P0 | impl: M1B gate, CT-01 (`--dry-run`); DB integration: M1C-01 | L | todo |
+| M1C-02 | `backend/pipeline`: non-blocking lock, run row, processing fingerprint, resumable fetch + MD5 into `HYDROPULSE_DOWNLOAD_DIR` (never overwriting a snapshot; originals in `HYDROPULSE_RAW_DIR` read-only), snapshot states, batch gates, publish transaction (multiple model versions), freshness refresh, crash recovery | Claude (review: Codex) | P0 | impl: M1B gate, M1C-00, CT-01 (`--dry-run`); DB integration: M1C-01 | L | todo |
 | M1C-03 | Frontend scaffold (Vite + React + TS), tokens, tab shell, routing, Supabase client, MapLibre + OpenFreeMap + attribution, Bachupally pin | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05 (labelled dev fixtures); integration: M1C-02 | M | todo |
 | M1C-04 | Details: non-modal panel (desktop) and modal sheet (phone), decision-table labels, stale override, day-14 outlook block, evidence meter, freshness lines | Codex | P0 | impl: M1C-03, M1B gate, CT-02, CT-03, CT-05; integration: M1C-02 | M | todo |
 | M1C-05 | History tab: feed, chart with gaps, readings table | Codex | P0 | impl: M1B gate, CT-02, CT-03, CT-05; integration: M1C-02 | M | todo |
@@ -435,6 +451,7 @@ All items are **mandatory** except those marked *(optional, fallback)*. A failed
 | Finding | Test(s) | Milestone |
 | --- | --- | --- |
 | R01 credentials and local-only | T-LOCAL (rotation waived by the user 2026-11-28) | M1A |
+| Raw-dataset protection (user decision 2026-11-28) | T-RAW-RO (mandatory); M1C-00 before M1C-02 | M1A, M1C |
 | R02 evidence quality | T-ML (formulas, rounding, band edges, ranking ties); UI label check in M1C-04 | M1B, M1C |
 | R03 multiple model versions | T-ML (distinct IDs); T-PUB-B / T-PUB-D (several models per publication, exact model per outlook); Report Card lists training-unavailable stations | M1B, M1C |
 | R04 boundary leakage | T-ML boundary and leakage tests | M1B |

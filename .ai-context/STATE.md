@@ -4,7 +4,12 @@ Maintained by the integration coordinator (Claude) in the integration workspace.
 
 - **Current objective:** HydroPulse (Datanyx '26, PS #1705). Phase 0 approved (revision 4). **Dual-agent framework (WF-01) and PA-00…PA-07 approved by the user, 2026-11-28.**
 - **Current milestone:** M0 complete; workspace setup done (WF-02/03/04). **M1A not started.**
-- **Git:** integration branch `master`, HEAD `cfe23da` (framework docs, parent `cc3e9bd`). The setup-results update to TRACKER/STATE/plan is uncommitted.
+- **Git:** integration branch `master`:
+  - `cfe23da`: framework docs;
+  - `e115e52`: setup records;
+  - then the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory".
+  
+  Both worktrees stay at `cfe23da` until an authorized integration checkpoint.
 - **Workspaces:**
   - integration: `D:\Projects\Datanyx'26` [`master`], **authoritative** for `.ai-context/*` and `docs/TRACKER.md`;
   - Claude: `D:\Projects\HydroPulse-Claude` [`claude/implementation`];
@@ -20,6 +25,7 @@ Maintained by the integration coordinator (Claude) in the integration workspace.
   - WF-05 (Codex review) is pending; the handoff is OPEN.
   - WF-06 (assignment) needs user approval.
   - M1A-01 and the research track depend on WF-06 (PA-00).
+- **Raw-data protection:** M1A-01 requirements and the T-RAW-RO gate test are added. M1C-00 (download-directory configuration) must be approved before M1C-02. No filesystem permissions were changed.
 - **Contract versions:** CT-01…CT-09 are all `draft` (registry: `docs/TRD.md` §15). CT-01 and CT-03 drafting may start after the M1A gate (PA-06).
 - **Latest integration checkpoint:** `cfe23da`.
 - **Blockers:**

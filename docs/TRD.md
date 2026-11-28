@@ -59,7 +59,7 @@ There is no separately deployed application server. The browser reads public dat
 | Data and auth | Supabase (Postgres, PostgREST, Auth) | Agreed; RLS for privacy |
 | OTP (M3) | Supabase phone auth → **Twilio Verify** (free trial: verified caller IDs only). Fallback: Supabase test phone numbers with fixed codes | Decided 2026-11-28 |
 | WhatsApp (M3) | Twilio WhatsApp sandbox, sent by the pipeline | Decided |
-| Pipeline | Python 3.11+, pandas, requests, psycopg 3, python-dotenv | |
+| Pipeline | Python 3.11+ (M1B: venv on 3.11.9, versions pinned in `ml/requirements.txt`), pandas, requests, psycopg 3, python-dotenv | |
 | Model | XGBoost: regression for the 14-day forecast (M1B); classification for the borewell model L2, only once labels exist (M4) | XGBoost is the only trained algorithm family (amended 2026-11-28, §5.7) |
 | Rules | Action Planner: declarative JSON catalog, evaluated in Python (area scope) and TypeScript (society scope) | No ML: there is no outcome data on which actions work (§5.8) |
 | Tests | pytest; Vitest + Testing Library; Playwright smoke test (M2) | |
@@ -141,9 +141,11 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 - **No automatic merging:** series are never merged by name. A relocated well, or a changed name or coordinates in the source, creates a new station; an alias linking two keys is added only manually, with cited evidence (Schema §3.2). Corrected display coordinates never change the station ID.
 - **No valid measurement:** a station with no `ok` reading has `last_measured_at = null`. It is excluded from modelling and shows Insufficient data with "No valid readings yet".
 
-**M1A evidence (2026-11-29; recommendations pending user approval, see [M1A-GateReview](M1A-GateReview.md)).**
+**M1A evidence and approved decisions (2026-11-29, see [M1A-GateReview](M1A-GateReview.md)).**
 
-- Recommended: keep the sentinel, ≥ 0, > 100 m, 5 m jump and 0.01 m duplicate thresholds.
+- **Approved for initial modelling (D2):** sentinel, ≥ 0, > 100 m, 5 m jump and 0.01 m duplicate thresholds (the "proposal" marks in the table above are superseded).
+- **Station notes (D1, D6):** Bachupally's plateau is a documented limitation (diagnostic reporting only); `st_7e3f920ee0df` is excluded from the pilot. Notes are in `ml/station_notes.json`.
+- **Coordinates (D5):** independent verification is required before mapping.
 - As implemented (`ml/`, config `clean-v1`): rows with missing fields are hard-invalid; one flag per reading in the order conflicting, ground, depth, jump; jump-flagged readings remain in the trailing reference; the later file in name order is the newer snapshot.
 - All conflicting duplicates come from one station (`st_7e3f920ee0df`).
 - 2021–2022 readings fall mostly on 03/09/15/21 of the recorded clock, moving to 00/06/12/18 later. IST remains an assumption.
@@ -156,11 +158,11 @@ Credentials in `backend/.env`: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_
 | Target | `D(t0 + 14) − D(t0)`, where D is the **daily median depth** and t0 is the station's last day with a valid daily median. The model never uses individual six-hourly readings directly. It predicts **only the day-14 endpoint**, not intermediate days. |
 | Features | Daily median depth at **core lags** 0, 1, 2, 3, 7, 14 and **optional long lags** 21, 28; 7- and 14-day changes; day-of-year sin/cos; days since last valid daily median. All computed only from data ≤ cutoff. No rainfall in the MVP. |
 | Missing values | **Never fabricated.** A row missing any core lag is dropped. If too few rows remain (below `min_training_rows`), the optional long lags are removed from the feature set rather than filled from nearby days. Any alternative (e.g. nearest-day substitution) may only be evaluated on development results, and the choice is recorded. |
-| `min_training_rows` | One configurable value for all stations (proposal: 150; replaces the earlier 120/150 inconsistency). **Set in M1A** from the measured row counts. Acceptance: per-station counts with and without long lags in the M1A report; the chosen value recorded in the tracker. |
+| `min_training_rows` | One configurable value for all stations **150** (approved 2026-11-29, D3). Long lags stay available; the feature set is selected on development data. Acceptance: per-station counts with and without long lags in the M1A report; the chosen value recorded in the tracker. |
 | M1B scope | **Bachupally only**, trained only on its own history. |
 | M2 scope | Compare per-station and pooled training on identical cutoffs; choose using **development-period** results only. |
 | Benchmarks | Persistence (change = 0); same period last year where data exists |
-| Periods (Bachupally) | Periods are defined on **forecast cutoffs and their target days**, with purging at boundaries (R04). **Development:** cutoff ≥ 2023-01-01 **and** target ≤ 2025-03-31. **Calibration:** cutoff ≥ 2025-04-01 **and** target ≤ 2025-12-31. **Evaluation:** cutoff ≥ 2026-01-01 **and** target ≤ latest valid day. A cutoff whose 14-day target would cross into the next period is **purged** (scored in neither period). |
+| Periods (Bachupally) | Periods are defined on **forecast cutoffs and their target days**, with purging at boundaries (R04). **Development:** cutoff ≥ 2023-01-01 **and** target ≤ 2025-03-31. **Calibration:** cutoff ≥ 2025-04-01 **and** target ≤ 2025-12-31. **Evaluation:** cutoff ≥ 2026-01-01 **and** target ≤ latest valid day. Weekly cutoffs are **Mondays** (approved D4); t0 is the cutoff day, which must have a valid daily median. A cutoff whose 14-day target would cross into the next period is **purged** (scored in neither period). |
 | Training at each cutoff | Training rows are only those whose **target day ≤ cutoff**, so their outcome is known at the cutoff. They may come from earlier periods. Suspect flags, features, missing-value handling and seasonal references use only data ≤ cutoff. |
 | Selection discipline | Hyperparameters and the feature set are chosen on **development** results only, then frozen. Interval widths come from **calibration** errors only. The release gate uses **evaluation** errors only. The evaluation period is scored once per frozen configuration and is never used for repeated tuning. If a configuration changes after evaluation results were seen, the tracker records it and the Report Card labels the evaluation "re-used after configuration change". |
 | Overlap | Weekly cutoffs have overlapping 14-day targets, so errors are autocorrelated. MAE uses all weekly evaluation cutoffs. The gate's sample size is the **actual count of non-overlapping windows**: starting from the first evaluation cutoff, greedily select cutoffs at least 14 days after the previously selected one, each with a valid target. Uncertainty on the MAE ratio uses a **14-day block bootstrap**. |

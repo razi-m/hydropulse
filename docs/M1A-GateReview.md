@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | **Ready for the user's gate decision.** Not approved. Prepared by Claude (implementer) on 2026-11-29. Cross-agent review was removed by the user the same day (PA-08); no review has taken place |
+| **Status** | **M1A gate approved by the user 2026-11-29.** Integrated into `master` at `cd3d807`. Decisions D1–D8 approved with conditions (`.ai-context/DECISIONS.md`). No independent review took place (removed by PA-08) |
 | **Review snapshot** | `b9845c3` on `claude/implementation` (code); this report and the matching TRD notes are on `master` |
 | **Data** | `gwl_2021_2025.csv` (MD5 `ca275a7216f9fe97540a31d311511f88`), `gwl_2026_2030.csv` (MD5 `6e2e70cf6688fe2b41340b1e53908b23`); reference date 2026-11-27 |
 | **Verdict (implementer's recommendation)** | **Feasible with conditions.** Keep Bachupally as the M1 station, subject to decisions D1–D8 |
@@ -161,7 +161,7 @@ Both fallbacks avoid the plateau but have a long recent gap, fewer rows and too 
 
 Implementation choices the TRD didn't specify (please review): incomplete rows are hard-invalid; one flag per reading, in the order conflicting, ground, depth, jump; jump-flagged readings stay in the trailing reference so a real step is accepted once it dominates; the later file in name order counts as the newer snapshot (the two files don't overlap).
 
-## 9. Decisions needing user approval
+## 9. Decisions (approved 2026-11-29, with the user's conditions in DECISIONS.md)
 
 | ID | Decision | Recommendation |
 | --- | --- | --- |

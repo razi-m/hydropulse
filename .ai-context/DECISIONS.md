@@ -118,6 +118,18 @@ Numeric thresholds in these designs are **proposals**, validated per Implementat
 - **Credential rotation remains a security requirement**, to be resolved before M1C database access. Not performed now.
 - This replaces the PA-00 limited exception, which is now moot.
 
+**M1A gate approval and decisions (user, 2026-11-29).** The parallel framework (`dfbb4d1`) is approved. M1A gate **approved** on the local verification and feasibility evidence.
+- **D1:** Bachupally stays, provisionally, as the first station. The ~74.5 m plateau is a documented data-quality limitation. Model results are also reported with and without plateau periods, **as a diagnostic only**; no selective exclusion in official metrics. If the station proves unsuitable, propose the next qualified fallback.
+- **D2:** existing cleaning thresholds approved for initial modelling.
+- **D3:** `min_training_rows = 150`; optional long lags stay available; feature selection uses development data only.
+- **D4:** weekly backtest cutoffs are **Mondays**, fixed before errors are computed; no interval if fewer than 30 eligible calibration errors; no cutoff manipulation.
+- **D5:** independent coordinate verification is required before mapping stations; unverified positions are never shown as confirmed.
+- **D6:** `st_7e3f920ee0df` is excluded from the pilot, with a quality note.
+- **D7:** matplotlib approved (audit and visualization).
+- **D8:** isolated Python 3.11 venv in Claude's worktree with the approved ML dependencies (XGBoost, pandas, NumPy, scikit-learn, matplotlib, pytest; python-dotenv from the approved stack); versions recorded; nothing unrelated.
+- **Git:** synchronization and integration of M1A authorized; task-level M1B commits on `claude/implementation`; documentation commits separate.
+- **M1B authorized** (M1B-01…07, T-ML), local and credential-free. Stop at the M1B gate. **M1C not authorized.** No Codex review of ML work.
+
 **Parallel development correction (user, 2026-11-29)** — supersedes the earlier "No self-approval: independent review" and "independent Codex review" conditions above:
 - Claude implements ML and backend, Codex implements frontend and database, **simultaneously**. Each tests and verifies its own work.
 - **No routine cross-agent implementation review**; only on user request. All technical and security tests and user gate approvals are unchanged. The WF-05 review and its findings stay as history.

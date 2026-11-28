@@ -6,9 +6,9 @@ Update this file after every project change, including revisions to planning doc
 
 | | |
 | --- | --- |
-| **Project status** | Phase 0 approved (revision 4). **Parallel development** since 2026-11-29: Claude ML/backend, Codex frontend/database. M1A code on `claude/implementation`, not integrated |
-| **Current phase / milestone** | Claude: **M1A at its gate** (user approval pending). Codex: **frontend foundation** authorized |
-| **Active task** | Claude: none until the M1A gate decision. Codex: FE-01 next, then FE-02…07, DB-01 |
+| **Project status** | Phase 0 approved. Parallel development. **M1A approved and integrated** (`cd3d807`). M1B in progress |
+| **Current phase / milestone** | Claude: **M1B** (authorized 2026-11-29). Codex: frontend (see STATE claims) |
+| **Active task** | Claude: M1B-01…07, T-ML. Codex: FE work claimed |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
@@ -33,6 +33,8 @@ Update this file after every project change, including revisions to planning doc
 | 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
 | 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
 | 2026-11-28 | **G-01 baseline commit** | `cc3e9bd` on `master`: 1,667 files (docs, context, tooling). `.env` files, datasets and the graph cache are excluded by `.gitignore`; a secret scan found nothing. |
+| 2026-11-29 | **M1A gate approved; integrated** | User approved D1–D8 with conditions. Station notes `a4f8563`; Python 3.11.9 venv with pinned XGBoost 3.2.0, pandas 3.1.1, NumPy 2.4.6, scikit-learn 1.9.1, matplotlib 3.11.2, pytest 9.2.0 (one corrupted download rejected by pip's hash check, retried). Merged to `master` at `cd3d807`; 122 tests pass on the integrated tree under 3.11; 3.11 and 3.14 outputs identical apart from the new notes and plot rendering. M1B authorized |
+| 2026-11-29 | Codex claim noted | STATE: "FE-01 through FE-07 (adoption)": the user replaced from-scratch frontend work with adopting and verifying a teammate frontend (`frontend_teammate/`, untracked). Task definitions in the plan are unchanged |
 | 2026-11-29 | **Parallel development correction** (user-approved) | Routine cross-agent reviews removed (PA-08); FE-01…07, DB-01, DB-02 added and authorized (FE, DB-01); UI tasks split into impl/contract/integration (PA-09); CT-10 split from CT-01 (PA-10); database authoring separated from applying (PA-11); research secondary; pending M1A review cancelled (no findings had been delivered to the repository). Documentation only; tests, gates and security conditions unchanged |
 | 2026-11-29 | **M1A-05 recommendations and gate review package** | [M1A-GateReview.md](M1A-GateReview.md): feasible with conditions; decisions D1–D8 await the user. 121 tests; 39 outputs byte-identical across two real runs; independent stdlib check matched flags and daily medians on 28 stations |
 | 2026-11-29 | **M1A-04 audit** `b9845c3` | Bachupally and both fallbacks; threshold, duplicate and time-alignment evidence; plot |
@@ -84,7 +86,7 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 3) | Same scope; adds review snapshot `cfe23da`, workspace paths, and the rule to read and write context at the integration workspace | Superseded by rev 4 before acknowledgement |
 | 2026-11-28 | Claude → Codex | WF-05 independent framework review (rev 4) | Adds the raw-dataset protection amendment (M1A-01, T-RAW-RO, M1C-00, TRD §4/§14, AgentRules) and the new review snapshot (the `master` commit after `e115e52` titled "Raw dataset protection: read-only originals, T-RAW-RO, download directory") | ACKNOWLEDGED; review returned: **FAIL** (1 blocking: REC-01 ownership). Resolved by user exception 2026-11-28; archived |
 | 2026-11-28 | Claude → Codex | REC-01/02, BW-R1/R2; M1A review | Research plus review of M1A-01 `d302a22`; check the WF-05 corrections | ACKNOWLEDGED; research claimed. M1A review **cancelled by the user** 2026-11-29 before any findings were delivered; archived (full text in commit `bdb963f`) |
-| 2026-11-29 | Claude → Codex | Parallel tracks: FE-01…07, DB-01 | New assignments; no implementation review; research secondary | OPEN |
+| 2026-11-29 | Claude → Codex | Parallel tracks: FE-01…07, DB-01 | New assignments; no implementation review; research secondary | ACKNOWLEDGED by Codex |
 
 **2026-11-29:** rows above that mention review of implementation are superseded by PA-08. Ownership by stage: ImplementationPlan §2.1.
 
@@ -151,10 +153,9 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **Codex:** acknowledge the handoff; FE-01…07 and DB-01; stop at FE-07.
-2. **User:** M1A decisions D1–D8 ([M1A-GateReview.md](M1A-GateReview.md)) and the M1A gate.
-3. **Claude:** M1B only after the gate and authorization; first settle the interpreter and dependencies (D8).
-4. **User (optional):** authorize committing Codex's work, and syncing `codex/implementation` with `master`.
+1. **Claude:** M1B-01…07 and T-ML; stop at the M1B gate.
+2. **Codex:** frontend work per its claim.
+3. **User:** M1B gate. Later: coordinate verification source (D5) before mapping; credential rotation before database access.
 
 ### Workspace layout
 

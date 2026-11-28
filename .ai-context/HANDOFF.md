@@ -10,7 +10,7 @@ A handoff is information, not authorization to start a task. The tasks below wer
 
 ---
 
-- **Status:** OPEN
+- **Status:** ACKNOWLEDGED
 - **From → To:** Claude Code (coordinator) → Codex
 - **Purpose:** new assignments under parallel development. Replaces the 2026-11-28 handoff.
 - **What changed:**

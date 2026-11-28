@@ -1,0 +1,193 @@
+# HydroPulse: Project Tracker
+
+Update this file after every project change, including revisions to planning docs ([AgentRules](AgentRules.md) rule 3).
+
+## Status
+
+| | |
+| --- | --- |
+| **Project status** | **Phase 0 approved (revision 4, 2026-11-28).** Ready to implement. **No production code written yet.** |
+| **Current phase / milestone** | M0 complete → **M1A next**, waiting for the user's "start" |
+| **Active task** | None. Waiting for the user to say "start" (first task: M1A-01). |
+| **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
+| **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
+| **Last updated** | 2026-11-28 |
+
+## Completed
+
+| Date | Task | Notes |
+| --- | --- | --- |
+| 2026-11-28 | Audit of `HydroPulse-Claude-Context.md` vs `research.md` | Conflicts resolved with the user; `.ai-context/DECISIONS.md` |
+| 2026-11-28 | `git init` (user-authorized) | No commits made |
+| 2026-11-28 | Reference images saved | `docs/reference/` |
+| 2026-11-28 | Local secrets stored and Git-ignored | `backend/.env`, `frontend/.env.local`; `.gitignore` updated; `git check-ignore` verified |
+| 2026-11-28 | P0-02 NWDP access and 2026 profile | Public CKAN API, licence "Other (Open)", MD5 in metadata; 755,015 rows; latest 2026-11-27 18:00; MD5 `6e2e70cf…` verified |
+| 2026-11-28 | Supabase checks | REST and publishable key work; phone auth enabled (provider plain `twilio`, to switch to Verify) |
+| 2026-11-28 | S-01 pooler connection | Session pooler (`aws-1-ap-southeast-1`) saved to `backend/.env`; TCP 5432 reachable over IPv4. Login not yet tested. |
+| 2026-11-28 | P0-03/P0-04 Phase 0 drafts and cross-review | All eight docs |
+| 2026-11-28 | P0-05 2021–2025 audit | MD5 `ca275a72…` verified; key continuity confirmed; urban telemetry mostly from 2024. Throwaway scripts; reproduced as artifacts in M1A-04. |
+| 2026-11-28 | P0-06 pilot proposal | Bachupally provisional M1 station; 7 candidates + 2 pending coordinate verification (PRD §4.1) |
+| 2026-11-28 | P0-08 audit corrections (revision 2) | External audit findings C01–C07 and ML, schema, flow, design and plan findings applied; see "Audit resolution" |
+| 2026-11-28 | P0-10 second-audit corrections (revision 3) | R01–R07 and refinements applied; see "Second audit resolution" |
+| 2026-11-28 | Revision 4: borewell engine + Action Planner | Specified: TRD §5.7–5.8; PRD G7–G8, US11–14, F12–F17, FR19–26; Schema §3.17–3.19; UserFlows §5a–5b; Design components; ImplementationPlan M2-10..12, M2B, research track, M3-06/07, M4-05/05b; AgentRules |
+| 2026-11-28 | **P0-07 Phase 0 approval** | User approved revision 4 |
+| 2026-11-28 | REC-01 / REC-02 research, pass 1 | [ActionSources.md](ActionSources.md). **Reported:** HMWSSB green-water tankers (from 1 Nov 2026), RWH mandate for larger premises (reported threshold over 300 sq yd, Jul 2025), MRO/WALTA borewell permission (250 m rule; new borewells only for essential drinking water, Oct 2026). **Unverified:** CGWB manual content, staggered-pumping guidance, IMD normal rainfall. Primary PDFs blocked here (TLS or fetch policy); a direct `curl` download was denied by the permission system and not attempted again. |
+
+## Post-approval amendments 4.1 (2026-11-28)
+
+| Amendment | Source | Where |
+| --- | --- | --- |
+| Credential rotation (S-00) **waived** by the user; risk accepted; no longer gates M1C | User ("m1c isn't necessary"; agent interpretation, correctable) | TRD §10; ImplementationPlan §1, S-00, M1C-01; DECISIONS |
+| **Borewell failure simulator** + L2 pipeline demo on simulated logs (SIM-01, SIM-02, T-SIM in M2B), with isolation and labelling guardrails; amends D5 | User request | TRD §5.7.5, §5.7.7, §14; Schema §3.9; PRD FR27; AgentRules |
+| Source verification levels `primary` / `reported` / `unverified` | Agent, after REC-01 | TRD §5.8; PRD FR28; ActionSources.md |
+
+## Audit resolution (external Phase 0 audit, 2026-11-28)
+
+| Finding | Resolution | Where |
+| --- | --- | --- |
+| C01 exposed credentials | Rotation is now blocker S-00, required before migrations | TRD §10, ImplementationPlan S-00 |
+| C02 stale warnings persist | Staleness computed at read time; `effective_status` in `v_current_status` | TRD §5.3.5, Schema §4, PRD FR8 |
+| C03 circular intervals | Dev / calibration / evaluation split; interval from calibration only | TRD §5.2 |
+| C04 incomplete Watch logic | Full decision table, independent triggers, minimum decline 0.10 m, ±2-day baseline, mid-rank percentile | TRD §5.3 |
+| C05 views vs permissions | `public_refresh_status` table; column grants; anonymous-access tests | Schema §3.15, §4–5 |
+| C06 rollback semantics | Measurements not versioned; issued records store their inputs; separate raw-import rollback | TRD §12.1 |
+| C07 cleaning thresholds | Two tiers: hard-invalid rejected, suspect flagged and kept; thresholds reviewed in M1A | TRD §5.1, Schema §6 |
+| Six-hour budget conflict | Removed (user confirmed) | PRD, ImplementationPlan, DECISIONS |
+| Roadmap | M1A/M1B/M1C split; OTP, saved areas and WhatsApp moved to M3 | ImplementationPlan §1 |
+| OTP provider | Twilio Verify on trial; Supabase test numbers fallback | DECISIONS, TRD §2 |
+| Schedule | Monday 06:00 IST confirmed | DECISIONS, TRD §12 |
+| Bachupally-only model first | Adopted; pooling evaluated in M2 on the dev period | TRD §5.2 |
+| Overlapping targets, zero-persistence, implausible output, reproducibility, revised-data label | Specified | TRD §5.2 |
+| Warning accuracy | Historical hits, misses, false alarms, lead time | TRD §5.3.6 |
+| Evidence quality, not confidence | Renamed; missingness separate; two scores | TRD §5.4, Design §5, UserFlows §5 |
+| Station identity / aliases | Single canonical algorithm; `station_aliases`; display vs source coordinates | Schema §3.1–3.2 |
+| Arrays for snapshot refs | Junction tables | Schema §3.6 |
+| Issued records lack exact inputs | Measurement timestamp, baseline, states stored | Schema §3.12–3.13 |
+| Failed models invisible | Model versions always written; Report Card lists failures | Schema §3.9, Design §5 |
+| View name mismatch | `v_issued_history` used everywhere | TRD §6, Schema §4 |
+| Exploitation identity | Assessment year in the PK | Schema §3.14 |
+| Exactly one current publication | Partial unique index + deferred trigger | Schema §3.11 |
+| Abandoned runs | Lock first, then mark abandoned | TRD §4 |
+| Unchanged hash / daily recompute / retention / batch gates | Specified | TRD §4, Schema §3.8 |
+| WhatsApp duplicates and status visibility | pending/sent/failed/unknown state machine; `v_my_alert_status`; localhost link note | TRD §5.6, Schema §3.16, UserFlows §9 |
+| Coordinate ownership | A matching name isn't proof; conflict stations pending independent confirmation; 2 pilot candidates set to pending | TRD §5.1, PRD §4.1 |
+| Design gaps (attribution, polygons, day-14 endpoint, modal vs non-modal, freshness lines, Report Card failures, exploitation labels) | Specified | Design §2, §5, §6 |
+| Plan gaps (split ML tasks, offline JSON task, test exit criteria, station search independent of MapTiler, OTP split, baseline commit, gates) | Specified | ImplementationPlan §1, §3 |
+
+Not adopted as-is: none. The audit's statement that the time limit had already been removed was confirmed with the user before applying it.
+
+## Second audit resolution (revision 3, 2026-11-28)
+
+| ID | Correction | Files |
+| --- | --- | --- |
+| R01 | S-00 no longer gates Phase 0 approval or M1A/M1B; gates M1C-01 and any use of the exposed credentials. Local-only mode makes no Supabase or network connection (T-LOCAL). S-00 done only with user confirmation + M1C-01 verification. | ImplementationPlan §1, §3; TRD §4, §10; AgentRules §2 |
+| R02 | Evidence = 100 × weighted sum; round half up; High ≥ 75, Medium 50–74, Low < 50; "78 · Medium" examples corrected to High; separate observed/forecast scores; deterministic ranking; evidence at issue vs live freshness vs missing count | TRD §5.4; UserFlows §5; Design §5 |
+| R03 | `publication_models` and `model_version_snapshots` junctions; `model_versions.station_id` and `training_subset_fingerprint` in identity; `station_model_evaluations` with `training_unavailable`; Report Card lists all outcomes | Schema §2, §3.9–3.11, §4; TRD §4, §5.2 |
+| R04 | Periods defined on cutoff + target with purging; training rows need target ≤ cutoff; dev-only tuning, calibration-only intervals, evaluation-only gate; boundary tests in T-ML | TRD §5.2, §14; ImplementationPlan M1B-03, T-ML |
+| R05 | Column grants (no provider ID, error, attempts) + owner RLS; `security_invoker` view works with those grants; M3 acceptance (T-AUTH-2) | Schema §3.16, §5; TRD §9 |
+| R06 | Four timestamps; read-time station/input staleness, outlook expiry, newer-readings note, rollback banner; no alerts on rollback; T-R06 regression | TRD §5.3.5, §5.6, §12.1; Schema §4; PRD FR8; UserFlows §5, §12; Design §5 |
+| R07 | Processing fingerprint; snapshot `validation_status`; downloaded/validated/published states; reprocess on failed prior attempts and config changes; crash-after-commit recovery; non-blocking lock; T-R07 | TRD §4; Schema §3.4, §3.5, §3.11, §3.15, §7 |
+| P1 ML | Single `min_training_rows` (proposal 150); drop optional long lags instead of substituting; same-duration observed reference; observed completeness 10/15; actual non-overlapping count; small-sample severity cap; warning-evaluation semantics; near-zero persistence not assumed faulty; daily median vs latest reading | TRD §5.2–5.3.6 |
+| P1 DB | Raw-import rollback for bad-only readings; `v_public_snapshots`; non-blocking lock; no-valid-measurement stations; no automatic merging (relocation = new station); plausible vs confirmed coordinates; readings public for pilot only; storage to be measured | TRD §4, §5.1, §11, §12.1; Schema §3.1–3.4, §4, §5 |
+| P1 UX | FR3 two-tier validation; three tabs in M1–M2; illustrative labels; no tank/borewell run-dry claims; no blanket reassurance with one trigger; test-number OTP vs real SMS | PRD §2, FR3, FR6, FR8, FR17, FR18a; UserFlows; Design |
+| P2 Plan | M2-03 depends on M2-02; station search (M2-04a) independent of MapTiler (M2-04b optional); mandatory vs optional gate criteria; failing mandatory tests block; P0-09 judging criteria task; acceptance-test map R01–R07 (§5a); deferred empirical decisions register (§5b) | ImplementationPlan |
+
+Conflicts with confirmed decisions: none found. All corrections are consistent with `.ai-context/DECISIONS.md`.
+
+## Pending (next)
+
+1. **User:** say **"start"** to begin implementation.
+2. **M1A-01 to M1A-05** (Bachupally data feasibility, local-only). First task: M1A-01, loader and canonical station identity in `ml/`.
+3. **Optional (user):** save the primary PDFs to `docs/reference/sources/` (list in [ActionSources.md](ActionSources.md)) so REC-01/REC-02 can reach `primary` level and the harvesting volume can be shown.
+4. **Optional (user authorization):** G-01 baseline commit of the approved docs.
+5. **Before M2-04b / M3:** MapTiler key (B3), Twilio Verify switch (B2).
+
+## Outstanding decisions
+
+| Decision | Raised | Status |
+| --- | --- | --- |
+| Sarvam multilingual, voice bot, other extras | 2026-11-28 | **Decided:** final phase (M5, task M5-02); kept in docs |
+| E3 borewell failure and recommendation engine: design, data sources and milestone placement | 2026-11-28 | **Decided under delegation (D1–D8, `.ai-context/DECISIONS.md`)**: E3 L0 in M2, L1 in M2B, L2 in M4 (L3 roadmap); Action Planner v1 in M2, v2 in M2B; new milestone M2B. User may overrule at approval. |
+
+## Blockers
+
+| ID | Blocker | Owner | Blocks |
+| --- | --- | --- | --- |
+| — | **Nothing blocks M1A.** | — | — |
+| P0-09 | Judging and submission rules unknown | User / organizers | Nothing yet; may add hosting or video requirements |
+| REC-01/02 | Primary PDFs unreadable from this environment | User (optional download) | Only `primary` citation level and the A06 volume; actions ship as "reported" or "general guidance" |
+| B2 | Phone provider must switch to Twilio Verify; trial sends only to verified numbers | User | M3-03 only |
+| B3 | MapTiler key not yet provided | User | M2-04b only (optional) |
+| B5 | NWDP intermittently refuses connections | External | Nothing; retry and resume handle it |
+
+Resolved or waived: B1 (pooler string provided and reachable); **S-00 waived by the user 2026-11-28 (risk accepted; see Security notes)**.
+
+## Proposals awaiting evidence
+
+All data-dependent values are listed in [ImplementationPlan §5b](ImplementationPlan.md#5b-deferred-empirical-decisions), with their starting proposal, validation method, milestone and acceptance criterion. Other proposals:
+
+| Proposal | Where |
+| --- | --- |
+| Hard-invalid \|value\| ≥ 1000 | TRD §5.1 |
+| Implausible forecast: \|ΔF\| > 1.5 × max observed \|14-day change\| | TRD §5.2 |
+| Baseline ±2 days; ±15-day season window | TRD §5.3 |
+| Batch gates: station loss 20%, hard-invalid 10% | TRD §4 |
+| Raw retention: newest 4 + referenced, after M2 | TRD §4 |
+| 3 km nearby-suggestion radius | UserFlows §4 |
+| Max 50 saved areas | Schema §3.16 |
+
+## Files modified
+
+| Date | File | Change |
+| --- | --- | --- |
+| 2026-11-28 | `.ai-context/DECISIONS.md` | Confirmed decisions; revision after the audit (no time limit, roadmap, Twilio Verify, schedule, model scope, evidence quality) |
+| 2026-11-28 | `.gitignore` | Ignore `.env` files |
+| 2026-11-28 | `backend/.env` | Created; `SUPABASE_DB_URL` switched to the Session pooler (values not recorded here) |
+| 2026-11-28 | `frontend/.env.local` | Created (values not recorded here) |
+| 2026-11-28 | `docs/reference/*` | Reference images |
+| 2026-11-28 | `ml/data/raw/*.csv` | Source data, both files (ignored) |
+| 2026-11-28 | `docs/PRD.md`, `UserFlows.md`, `Design.md`, `AgentRules.md` | Revision 2 edits |
+| 2026-11-28 | `docs/TRD.md`, `Schema.md`, `ImplementationPlan.md`, `TRACKER.md` | Revision 2 rewrites |
+| 2026-11-28 | All eight `docs/*.md` | Revision 3 targeted edits (second audit) |
+| 2026-11-28 | `.ai-context/DECISIONS.md`, `STATE.md`, `HANDOFF.md` | Revision 3 section; state and handoff filled in |
+| 2026-11-28 | All eight `docs/*.md`, `.ai-context/DECISIONS.md`, `STATE.md`, `HANDOFF.md` | Revision 4: borewell engine, Action Planner, M2B, research track, D1–D8 |
+
+## Features
+
+| Implemented | Remaining |
+| --- | --- |
+| None (planning phase) | M1–M2: F1–F8, F11 · M3: F9–F10 · M4–M5 roadmap |
+
+## Data findings and issues
+
+| ID | Finding | Status |
+| --- | --- | --- |
+| DQ1 | No station code; names repeat at different coordinates | Handled: canonical identity + aliases |
+| DQ2 | 12+ coordinate points shared by a Hyderabad-district and a Ranga Reddy station with different series | Open: both sides `conflict` until independently confirmed; affects Serilingampally_2 and Madhapur_1 candidates |
+| DQ3 | ~16,000 values ≥ 0, ~280 deeper than 100 m, max 2.8 × 10⁶ | Handled: two-tier validation; thresholds reviewed in M1A |
+| DQ4 | ~24,000 duplicate station/time rows (2026) | Handled: collapse or flag conflicting duplicates |
+| DQ5 | Irregular timestamps alongside six-hourly | Handled: daily median |
+| DQ6 | Non-UTF-8 characters in names | Handled: encoding repair in identity |
+| DQ7 | Kondapur_2 latest 99.93 m, 277 rejected rows | Open: suspect sensor; excluded from pilot |
+| DQ8 | Time zone not stated | Open: assumed IST; documented limitation; alignment check in M1A-04 |
+| DQ9 | Most urban telemetry starts Feb–Sep 2024; Kukatpalli, Kphb, Malkajgiri have 1 prior season year | Accepted: seasonal Watch unavailable for them now |
+| DQ10 | Shared-coordinate pairs differing only in precision | Handled: compare at 4 decimal places |
+| DQ11 | Bachupally latest depth 74.5 m is unusually deep | Open: validate in M1A-04 |
+
+## Bugs
+
+| Found | Fixed |
+| --- | --- |
+| None yet | None yet |
+
+## Security notes
+
+- 2026-11-28: the Supabase DB password and secret key were shared in chat, and the pooler string reuses the same password. **The user waived rotation (S-00) and accepted the risk.** Mitigation: strict RLS and column grants; rotate before any public deployment.
+
+## Next actions
+
+1. **User:** say "start". The agent then begins M1A-01 (local-only; no Supabase, no network).
+2. Agent: M1A-01 → M1A-05 and T-DATA / T-LOCAL, updating this tracker after each task.
+3. Optional, in parallel: user saves the primary PDFs, and the agent upgrades the citations; BW-R1 / BW-R2 research.
+4. Agent: M1B on Bachupally after the M1A gate.
+5. User before later milestones: MapTiler key, Twilio Verify, judging rules.

@@ -1,0 +1,16 @@
+# Added by code-review-graph
+.code-review-graph/
+
+# Local datasets and generated ML artifacts
+/ml/data/*
+!/ml/data/.gitkeep
+/ml/artifacts/*
+!/ml/artifacts/.gitkeep
+
+# Local secrets (never commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example

@@ -1,0 +1,22 @@
+# Latest handoff
+
+- **Date:** 2026-11-28 · **Outgoing agent:** Claude Code · **Branch:** `master` (no commits)
+- **Working tree:** all files untracked. Planning outputs:
+  - `docs/` (8 docs + `reference/` images)
+  - `.ai-context/DECISIONS.md`, `STATE.md`, `HANDOFF.md`
+  - `.gitignore` (ignores `.env`)
+  - `backend/.env` and `frontend/.env.local` (Git-ignored; contain credentials, **do not print**)
+  - `ml/data/raw/*.csv` (Git-ignored source data)
+  - `.vscode/` (untracked, not created by this agent)
+- **Completed:**
+  - Phase 0 docs, revision 4 (second-audit corrections R01–R07; borewell engine E3 L0–L3 and the Action Planner, with decisions D1–D8 made under user delegation).
+  - Data access and pilot audit.
+  - Decisions recorded.
+- **Not done:** no application code, no migrations, no dependency installs, no service changes, no commits.
+- **Exact next step:** Phase 0 is approved (revision 4). When the user says "start", begin M1A-01 in `ml/` with local-only mode (no Supabase, no network).
+- **Validation run:** documentation cross-checks only (grep for stale IDs and terms). No tests exist.
+- **Risks:**
+  - The exposed Supabase credentials were not rotated; the user waived S-00 and accepted the risk.
+  - NWDP connections are intermittent.
+  - Hyderabad-district station coordinates conflict with other stations.
+- **Open questions:** see the "Outstanding decisions" section of `docs/TRACKER.md`.

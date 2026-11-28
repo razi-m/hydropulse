@@ -1,0 +1,130 @@
+# Confirmed decisions
+
+Confirmed by the user on 2026-11-28 while reconciling `HydroPulse-Claude-Context.md` with `research.md` (JalDrishti). Organizer brief: `docs/reference/problem-statement-1705.jpg`. Map style reference: `docs/reference/neer-vazhvu-map-reference.png`. Judging and submission criteria are still unknown.
+
+## Revision after the Phase 0 audit (2026-11-28)
+
+Confirmed by the user after the external Phase 0 audit. These override earlier entries below where they conflict.
+
+- **No time limit.** The six-hour budget is removed. Milestones end at go/no-go gates instead of time boxes, and work still proceeds in priority order.
+- **Roadmap:**
+  - M0: Phase 0 correction and approval.
+  - M1A: data feasibility (Bachupally).
+  - M1B: ML proof of concept.
+  - M1C: one station end to end.
+  - M2: groundwater MVP.
+  - M3: personalization (phone OTP, saved areas, WhatsApp alerts), moved out of the MVP but still planned.
+  - M4: advanced intelligence.
+  - M5: product expansion.
+- **OTP provider:** Supabase phone auth with **Twilio Verify** on the Twilio free trial. The trial sends only to verified caller IDs. Supabase test phone numbers with fixed OTPs are the demo fallback.
+- **Refresh schedule:** Weekly on Monday at 06:00 IST, plus on demand.
+- **Model scope:** Start with a Bachupally-only XGBoost model. Pooling across stations is evaluated in M2 on identical cutoffs and chosen on the development period only.
+- **Evidence presentation:** "Evidence quality NN/100" with missingness shown separately. It is never presented as a probability.
+
+## Revision 3 (second audit, 2026-11-28)
+
+**Confirmed user decisions.** No new ones were made in this pass. The decisions above still stand.
+
+**Audit recommendations adopted.** These are documentation corrections, not user decisions; the user can overrule them at approval.
+- **R01:** credential rotation blocks only operations that use those credentials (M1C onward). M1A–M1B are local-only.
+- **R02:** evidence quality = 100 × weighted sum, rounded half up. Bands: High ≥ 75, Medium 50–74, Low < 50. Deterministic ranking.
+- **R03:** a publication can link several model versions. Model identity includes the station or training-subset fingerprint.
+- **R04:** purged period boundaries. Tuning uses development results only, intervals calibration only, the gate evaluation only.
+- **R05:** owner-only column grants plus RLS for alert status (M3).
+- **R06:** read-time validity using four separate timestamps. Expired outlooks are never active. Rollbacks are labelled and never alert.
+- **R07:** a processing fingerprint decides reprocessing. Downloaded, validated and published snapshot states are tracked. Crash recovery is defined.
+- **Other:**
+  - `coord_status` plausible vs confirmed;
+  - no automatic series merging;
+  - three tabs in M1–M2;
+  - same-duration observed reference;
+  - no fabricated lags;
+  - severity cap for small reference samples.
+
+**Empirical proposals.** Still open, listed in `docs/ImplementationPlan.md` §5b with their validation milestone.
+
+**User decision (2026-11-28).**
+- **Final phase (M5):** Sarvam multilingual support (Telugu/Hindi/Urdu), the voice bot (Twilio Voice + Sarvam STT/TTS) and any other extra features. Kept in the docs, not built earlier. A Sarvam API key is needed then.
+- **Priority now:** the user wants serious work on **E3 borewell failure** and a **recommendation engine**. They instructed the agent to add both to the docs, get ready for implementation, and decide unclear points as a hackathon judge would.
+
+## Revision 4: decisions made by the agent under user delegation (2026-11-28)
+
+The user can overrule any of these. Rationale: the brief explicitly asks to "predict which borewells are likely to fail" and to "recommend steps such as rainwater harvesting, recharge pits, staggered pumping or shifting to supplied or recycled water", while "showing uncertainty clearly". A judge rewards visible, working answers to both that stay honest about sparse data.
+
+| # | Decision | Supersedes |
+| --- | --- | --- |
+| D1 | **Failure definition:** dry ≥ 3 consecutive days, or yield below the society's minimum ≥ 7 consecutive days. Mechanical faults excluded. H = 14 days (L1); 90 days (L2, proposal). | — |
+| D2 | **E3 layers:** L0 area borewell stress (M2); L1 Borewell check from the society's own data (M2B); L2 learned model when labels exist (M4); L3 survival model on the roadmap. | E3 entirely at M4-05 |
+| D3 | **Hard-rock rule:** never present pump depth minus station level as a margin; well-specific output requires the society's own resting level; disclose drawdown and mechanical-fault limits. | research.md L1 as written |
+| D4 | **Model rule amended:** XGBoost stays the only trained algorithm family, used for regression (forecast) and, in M4, classification (L2). No Random Forest. Survival only with later approval. | "XGBoost regression only" |
+| D5 | **Labels:** consented in-app failure logs (M3); tanker proxy only after verification, tagged; ~~no synthetic labels in the product~~ **amended by the user 2026-11-28: labelled, isolated simulated logs allowed for the L2 demo (see below)**. | research.md synthetic demo labels |
+| D6 | **Privacy:** borewell profiles stay browser-only until M3; server storage and label use each need separate consent. | — |
+| D7 | **Action Planner:** rule-based, cited, proportional catalog; area scope stored with issued warnings; society scope computed in the browser; water-board actions in the ranked list. The top area action becomes the headline. | "Single shared action" |
+| D8 | **New milestone M2B** (Borewell check + society actions) between M2 and M3. A research track (REC-01/02, BW-R1/R2, read-only) can run in parallel after approval. | Roadmap M0–M5 (extended) |
+
+Numeric thresholds in these designs are **proposals**, validated per ImplementationPlan §5b.
+
+## User decisions after revision 4 (2026-11-28)
+
+- **Phase 0 approved:** revision 4, including D1–D8, approved by the user. P0-07 done.
+- **Research approved:** REC-01/REC-02 approved and run; results in `docs/ActionSources.md`.
+- **Credential rotation waived:** the user said rotation "isn't necessary". Interpreted as: S-00 is waived and no longer gates M1C; the user accepts the risk of the credentials that were shared in chat. Recorded as a known risk, not a blocker. *(Agent interpretation; the user can correct it.)*
+- **Simulated borewell failure logs allowed** (user request; amends D5). A physics-based simulator generates synthetic failure logs to demonstrate and test the L2 pipeline before real labels exist. Guardrails, set by the agent as the judge:
+  - always labelled "Simulated";
+  - never mixed with real or proxy labels;
+  - never reported as real-world accuracy;
+  - kept out of user tables;
+  - metrics on simulated data labelled "simulation self-consistency".
+  
+  Real L2 remains gated on real labels (M4).
+- **Verification levels for citations:** `primary` / `reported` / `unverified`. "Reported" (a dated news report of an official order) is acceptable for display, with the outlet and date shown. Added because the primary government PDFs couldn't be read from this environment.
+
+## Scope and product
+
+- **Name:** HydroPulse.
+- **Scope:** Every JalDrishti feature is planned. ~~The build follows a staged cut line within the six-hour solo budget.~~ Superseded: there is no time limit. The HydroPulse context file defines the MVP; JalDrishti features beyond it go on the roadmap with their dependencies.
+- **Delivery:** An English web app (React + Vite + TypeScript). The WhatsApp alert flow through the Twilio sandbox is in **M3** (superseded from the MVP). Voice calls, Sarvam and other languages are follow-on work.
+- **Navigation:** Map, History and Saved Areas tabs, plus a public Model Report Card. Map includes a list view. The other JalDrishti pages (Borewell lab, Waterlogging, Recharge) arrive with their engines.
+- **Map design:** JalDrishti's page and layer concept, in HydroPulse's own dark style inspired by Neer Vazhvu.
+
+## Stack
+
+- **Maps:** MapLibre with OpenFreeMap tiles, replacing Google Maps.
+- **Search:** Keep Hyderabad-wide autocomplete. A compatible search provider still needs to be chosen and verified.
+- **Backend:** Supabase (Postgres, Auth, row-level security). No separate application server.
+- **Sign-in:** Phone OTP through Supabase Auth with Twilio Verify. The verified phone number is linked to the WhatsApp subscription.
+- **Code placement:** `backend/` holds fetch, validation, publishing and the scheduler entry point. `ml/` holds cleaning, XGBoost training and backtesting, and scoring. `db/` holds migrations.
+
+## Data
+
+- **Groundwater:** Telangana Ground Water Department six-hourly CSVs from the National Water Data Portal (NWDP). The 2021–2025 file is used for station selection and backtesting; the 2026-onward file gives the latest outlook. India-WRIS monthly data is evaluated separately only if a 1–6 month outlook is added later.
+- **Refresh:** A weekly Python refresh that can also be run on demand. A station is stale once its latest measurement is more than seven days old. Stale stations keep their last reading and its date visible, and show Insufficient data for new warnings. Revisit daily checks if gaps are frequent and the portal can signal an unchanged file without a full download.
+- **Spatial:** Evidence comes from stations only. There is no interpolation and no borrowing of status from neighbouring stations. Areas without a station show as not monitored, with nearby monitored areas suggested.
+- **Rainfall:** Left out of the initial forecast. After the groundwater-only model is validated, test the IMD daily district rainfall CSV: check its dates and locations, and use only rainfall available at each forecast date. Add it only if it improves forecasts on the same historical test dates.
+
+## Model and warnings
+
+- **Horizon:** The MVP forecast covers 14 days. A 1–6 month outlook is follow-on work.
+- **Model:** XGBoost regression is the only trained forecast model. It predicts the change in groundwater depth 14 days after the latest measurement, using recent daily readings, 7- and 14-day changes, and time of year.
+- **Evaluation:** Backtest in time order for each station, against persistence and, where data allows, the same period last year. **Persistence is the release gate:** if XGBoost cannot reliably beat it, show Outlook unavailable and keep only warnings supported by measured declines.
+- **E2 in the MVP:** Show the past 14-day fall, the forecast next-14-day fall, and whether either is unusual for that station and season. Both windows are anchored to the station's last measurement. Watch rules use each station's seasonal history, with at least two prior years.
+- **Deferred to after rainfall validation:** Weather-adjusted decline, rainfall scenarios and waterlogging nowcasts.
+- **Deferred until a defensible critical threshold exists:** Days-to-critical.
+- **Statuses:** The warning layer keeps No unusual decline detected / Watch / Insufficient data. The Ground Health Score is deferred until its components have real inputs.
+- **Confidence display:** ~~A band and a reason, with the percentage secondary.~~ Superseded: "Evidence quality NN/100" with a band and reason; missingness shown separately.
+- **Actions:** One shared, proportionate action, as in HydroPulse.
+- **Exploitation layer:** CGWB/INGRES data at the finest verified unit: mandal/block if matching geometry and terms are verified, otherwise district. Show unavailable if neither can be verified. Always show the assessment year.
+
+## Records
+
+- **Issued forecasts and warnings:** Each is saved as a new, append-only record with the station, issue date, measurement date, forecast dates, model version and source snapshot reference. It preserves the forecast range, warning reason, confidence and action exactly as shown at the time. These records are displayed in the public History tab.
+- **Backtest results:** Historical replay results stay in model evaluation.
+- **Deferred:** Automatic scoring and hash chains.
+
+## Follow-on (planned, not in the MVP)
+
+E3 borewell failure, E4 community water stress, E5 waterlogging and recharge, the Ground Health Score, the 1–6 month outlook, rainfall scenarios, a two-way WhatsApp bot, voice, Sarvam multilingual support and PDF extraction, the PWA and a separate mobile release.
+
+## Figures
+
+Use only the organizer's figures: 6,000–7,000 tanker bookings a day in October, a 6.85 m yearly fall, a 17% rainfall shortfall, and a crisis possibly lasting until July 2027. Do not use research.md's 62,565 monthly tanker figure.

@@ -10,6 +10,7 @@ import pandas as pd
 from .backtest import require_period, scored
 
 QUANTILE_STEPS = [round(0.05 * i, 2) for i in range(1, 20)]
+MIN_QUANTILE_ERRORS = 30  # CT-05 O1, approved by the user 2026-11-29 (R-6)
 
 
 def errors(results: pd.DataFrame) -> np.ndarray:
@@ -47,10 +48,13 @@ def prediction_interval(calibration: pd.DataFrame, evaluation: pd.DataFrame,
 
 
 def error_quantiles(calibration: pd.DataFrame, gate_passed: bool) -> dict | None:
-    """P05...P95 of calibration errors (Schema 3.10); ``None`` when the gate failed."""
+    """P05...P95 of calibration errors (Schema 3.10).
+
+    ``None`` when the gate failed or there are fewer than ``MIN_QUANTILE_ERRORS``.
+    """
     require_period(calibration, "calibration")
     values = errors(calibration)
-    if not gate_passed or not len(values):
+    if not gate_passed or len(values) < MIN_QUANTILE_ERRORS:
         return None
     quantiles = np.quantile(values, QUANTILE_STEPS)
     return {"n": len(values),

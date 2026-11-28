@@ -295,6 +295,8 @@ def test_interval_available_when_coverage_is_in_range():
     assert quantiles["n"] == 35 and len(quantiles["quantiles"]) == 19
     assert list(quantiles["quantiles"])[0] == "P05"
     assert intervals.error_quantiles(calibration, False) is None
+    assert intervals.error_quantiles(calibration.iloc[:29], True) is None  # CT-05 O1
+    assert intervals.error_quantiles(calibration.iloc[:30], True)["n"] == 30
 
 
 # ---------------------------------------------------------------- identity (R03)

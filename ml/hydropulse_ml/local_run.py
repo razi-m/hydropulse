@@ -1,4 +1,4 @@
-"""Local-only run: load the original datasets, identify stations and validate readings.
+"""Local-only run: load the original datasets, identify stations, validate, build daily levels.
 
     cd ml
     python -m hydropulse_ml.local_run
@@ -18,14 +18,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import config, validation
+from . import config, daily, validation
 from .loader import DEFAULT_CHUNK_ROWS, LoadStats, file_md5, iter_chunks, list_source_files
 from .stations import StationRegistry
 
 STATION_COLUMNS = ["id", "source_key", "source_name", "display_name", "district",
                    "district_lgd_code", "source_latitude", "source_longitude",
                    "display_latitude", "display_longitude", "coord_status", "coord_source",
-                   "coord_note", "is_pilot"]
+                   "coord_note", "is_pilot", "first_measured_at", "last_measured_at"]
 ALIAS_COLUMNS = ["source_key", "station_id", "reason"]
 REJECTED_COLUMNS = ["source_file", "source_row", "reject_reason", "raw_district", "raw_station",
                     "district_lgd_code", "latitude_raw", "longitude_raw", "measured_at_raw",
@@ -69,6 +69,11 @@ def _json_text(value) -> str:
 def _frame_text(frame: pd.DataFrame) -> str:
     return frame.to_csv(index=False, lineterminator="\n", float_format="%.3f",
                         date_format="%Y-%m-%d %H:%M")
+
+
+def _dates(frame: pd.DataFrame, *columns: str) -> pd.DataFrame:
+    """Write calendar days without a time of day."""
+    return frame.assign(**{c: frame[c].dt.strftime("%Y-%m-%d") for c in columns})
 
 
 def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS_ROOT,
@@ -124,8 +129,22 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
     }
 
     stations, summary = registry.stations(), registry.summary()
+    # The audit's reference date is the newest measurement in the inputs, not
+    # the clock, so that the same files always give the same outputs.
+    as_of = flagged["measured_at"].max().normalize()
+    levels = daily.daily_levels(flagged, as_of)
+    statistics = daily.station_statistics(flagged, levels, [s["id"] for s in stations], as_of)
+    found_gaps = daily.gaps(levels)
+    coverage = daily.monthly_coverage(levels, as_of)
+    measured = statistics.set_index("station_id")
+    for station in stations:
+        for column in ("first_measured_at", "last_measured_at"):
+            value = measured.at[station["id"], column]
+            station[column] = None if pd.isna(value) else value.strftime("%Y-%m-%dT%H:%M+05:30")
+
     manifest = {
-        "tasks": ["M1A-01", "M1A-02"],
+        "tasks": ["M1A-01", "M1A-02", "M1A-03"],
+        "as_of": as_of.strftime("%Y-%m-%d"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "inputs": inputs,
         "rows_read": stats.rows_read,
@@ -136,11 +155,15 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
         "decode_fallback_bytes": stats.decode_fallback_bytes,
         "rows_with_replacement_character": stats.rows_with_replacement_character,
         "stations": len(stations),
+        "stations_without_valid_reading": int((statistics["valid_days"] == 0).sum()),
+        "stations_stale_at_as_of": int(statistics["is_stale"].sum()),
+        "station_days": len(levels),
         "stations_with_multiple_raw_variants": sum(len(s["raw_variants"]) > 1 for s in summary),
     }
 
     identity_dir, validation_dir = output / "identity", output / "validation"
-    for directory in (identity_dir, validation_dir):
+    daily_dir = output / "daily"
+    for directory in (identity_dir, validation_dir, daily_dir):
         directory.mkdir(parents=True, exist_ok=True)
     _write_text(identity_dir / "stations.csv", _csv_text(STATION_COLUMNS, stations))
     _write_text(identity_dir / "station_aliases.csv",
@@ -154,6 +177,11 @@ def run(raw_dir: Path, output_dir: Path, artifacts_root: Path = config.ARTIFACTS
         flagged.loc[flagged["quality_flag"] != validation.OK, FLAGGED_COLUMNS]))
     _write_text(validation_dir / "conflicting_duplicates.csv", _frame_text(conflicts))
     _write_text(validation_dir / "station_quality.csv", _frame_text(quality))
+    _write_text(daily_dir / "daily_levels.csv", _frame_text(_dates(levels, "day")))
+    _write_text(daily_dir / "station_statistics.csv", _frame_text(
+        _dates(statistics, "longest_gap_start", "longest_gap_end")))
+    _write_text(daily_dir / "gaps.csv", _frame_text(_dates(found_gaps, "gap_start", "gap_end")))
+    _write_text(daily_dir / "monthly_coverage.csv", _frame_text(coverage))
     _write_text(output / "load_manifest.json", _json_text(manifest))
     return manifest
 

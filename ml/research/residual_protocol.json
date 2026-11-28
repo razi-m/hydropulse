@@ -1,0 +1,23 @@
+{
+  "note": "M1B-R2, the single authorized seasonal-residual experiment (R-2, 2026-11-29). Written before the model was fitted or scored on real data. Development only. One configuration, no tuning. Changing this file after results exist must be recorded.",
+  "version": "m1br2-residual-1",
+  "base_protocol": "protocol.json",
+  "base_predictions_run": "dev-1b",
+  "development_fence": "2024-12-31",
+  "baseline": "median of prior-year 14-day changes ending within 15 days of the target day's day of year, computed as of each row's own issue day; at least 10 values",
+  "target": "14-day change minus the baseline",
+  "features": ["d1", "d3", "d7", "d14", "doy_sin", "doy_cos"],
+  "model": "xgb_absolute settings of the base protocol",
+  "prediction": "baseline plus predicted departure",
+  "rows_without_baseline": "excluded from training and scoring",
+  "primary_comparison_rows": "station-cutoffs where the new model, persistence, last year, seasonal median, direct level model and past-rain model all have a prediction; stations with at least 30 such rows",
+  "decision_rule": {
+    "meaningful_improvement_requires_all": {
+      "pooled_ratio_to_seasonal_at_most": 0.95,
+      "pooled_ratio_interval_upper_below": 1.0,
+      "median_station_ratio_to_seasonal_at_most": 0.95
+    },
+    "if_not_met": "stop speculative model experimentation"
+  },
+  "diagnostics_not_used_for_the_decision": ["June-October and rest", "calendar year", "important declines", "stations with at least 20% of values in a 0.1 m band", "pilot-district stations", "Bachupally (outside the training pool; seasonal comparison only)"]
+}

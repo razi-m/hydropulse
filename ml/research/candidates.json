@@ -1,0 +1,115 @@
+{
+  "version": "t1-candidates-1",
+  "status": "provisional (user, R-5, 2026-11-29); freeze again before any locked evaluation; no forecast error has been computed for these stations",
+  "relaxed_rule": "pilot district; unshared source coordinates; at least 30 calibration cutoffs in 2025; at least 297 days present in 2026; densest 0.1 m band under 0.15 of development values; excluding st_9635c3144c9d and the stations discussed in M1A (Uppal Ghmc, Chengicherla)",
+  "changed_from_original": "training-pool membership is no longer required (changed after seeing the counts)",
+  "original_screening_result": "the rule as first written (requiring pool membership) selects no station",
+  "eligibility_source": "m1br dev-1b eligibility.csv, sha256 3d6e2ca2e2c6cb3afe5390c543049172a6dfe75db639956014ffb61f3d895108",
+  "stations": [
+    {
+      "station_id": "st_0e7679ab424b",
+      "name": "Alwal_2",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 34,
+      "days_present_2026": 301
+    },
+    {
+      "station_id": "st_52f1a4697399",
+      "name": "Bollaram/ Alwal",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 32,
+      "days_present_2026": 320
+    },
+    {
+      "station_id": "st_1eab2b534151",
+      "name": "Dandu Mailaram",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 36,
+      "days_present_2026": 323
+    },
+    {
+      "station_id": "st_1d9dab0ff00b",
+      "name": "Fathulaguda",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 40,
+      "days_present_2026": 306
+    },
+    {
+      "station_id": "st_b2249c329abc",
+      "name": "Gachibowli_1",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 38,
+      "days_present_2026": 326
+    },
+    {
+      "station_id": "st_ec426863af05",
+      "name": "Hayathnagar_1",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 33,
+      "days_present_2026": 324
+    },
+    {
+      "station_id": "st_31fa9cd9b0fe",
+      "name": "Himayathsagar",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 31,
+      "days_present_2026": 320
+    },
+    {
+      "station_id": "st_96aec5ea315b",
+      "name": "Jafarguda (Godumakunta)",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 40,
+      "days_present_2026": 324
+    },
+    {
+      "station_id": "st_7d4a77b1af73",
+      "name": "Kothapet_2",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 36,
+      "days_present_2026": 321
+    },
+    {
+      "station_id": "st_16660a71b89d",
+      "name": "Nanakramguda_1",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 31,
+      "days_present_2026": 325
+    },
+    {
+      "station_id": "st_f475154add68",
+      "name": "Quthbullapur_1",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 32,
+      "days_present_2026": 325
+    },
+    {
+      "station_id": "st_6dcf11ac3218",
+      "name": "Sahednagar Colony",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 33,
+      "days_present_2026": 322
+    },
+    {
+      "station_id": "st_202cffa57d94",
+      "name": "Shaktinagar Moosapet",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 36,
+      "days_present_2026": 306
+    },
+    {
+      "station_id": "st_0fad4be788f5",
+      "name": "Thurkapally Gate",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 35,
+      "days_present_2026": 297
+    },
+    {
+      "station_id": "st_d80cb1bd64de",
+      "name": "Vanasthalipuram_1",
+      "in_training_pool": false,
+      "calibration_cutoffs_2025": 37,
+      "days_present_2026": 323
+    }
+  ]
+}

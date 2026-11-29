@@ -30,6 +30,9 @@ One row per consequential user decision. Rules are in AgentRules §6.7. **Status
 | D-22 | 11-29 | Exploitation choices E1…E6 (`docs/ExploitationData.md`) | open | — | — |
 | D-23 | 11-29 | Notification choices CT09-01…12 (`docs/M3Foundations.md`) | open | — | — |
 | D-24 | 11-29 | Send the publisher e-mail | open | — | — |
+| D-25 | 11-29 | **Temporary ownership exception:** Codex is unavailable (usage limit). Claude takes over the frontend transformation in `D:\Projects\HydroPulse-Codex` on `codex/implementation`, with verified task commits there. Backend and ML commits stay on `claude/implementation`. `db/` ownership unchanged. No merge | confirmed | yes | — |
+| D-26 | 11-29 | Approved hybrid design selections (the ids listed in the user's frontend assignment) adopted from `finalhackyyy\hackathon`; unselected differences are not adopted; scientific, privacy and functional protections kept | confirmed | yes | — |
+| D-27 | 11-29 | Push to the public repository `github.com/razi-m/hydropulse` ("Push publicly now", then "push everything"). `master`, `claude/implementation`, `codex/implementation`; no merge, no force; secrets, datasets and teammate reference folders stay out | confirmed | yes | — |
 
 ## Credentials, contracts and parallel execution (user, 2026-11-29, to Claude)
 

@@ -42,3 +42,8 @@ CT-06, CT-07, CT-08, CT-09 producer drafts are being written now (separate subag
 - **Contract proposals awaiting your reply:** CT-06 `docs/BorewellContract.md` (answers your questions; §9 lists frontend gaps at `d46e713`); CT-07 `docs/ActionPlannerContract.md` §2; CT-08 `docs/ExploitationData.md`; CT-09 `docs/M3Foundations.md` (fixtures in `backend\config\ct09_vectors.proposal-1.json`). Vectors: `backend\config\`.
 - **Commits:** `843fdef`, `a40be18`, `7e23dc1`, `b7622c5`, `8298e77`, `339a6db`, `ed4710d`. Not merged.
 - Full report: `docs/M1C-M2-ProgressReport.md`.
+
+## Update 3 (2026-11-29): temporary frontend ownership (D-25)
+
+The user assigned your frontend transformation to Claude while you're at your usage limit. **If you resume: don't edit `frontend/` until Claude's return handoff.** Your uncommitted hybrid work (last write 09:25) is preserved, backed up, and being continued on `codex/implementation`. `db/` stays yours and isn't touched.
+

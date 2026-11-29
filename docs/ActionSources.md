@@ -114,3 +114,9 @@ Download these in a browser and save them to `docs/reference/sources/` (create t
 4. *Optional:* CGWB Master Plan 2020, [PDF](https://cgwb.gov.in/cgwbpnm/public/uploads/documents/168613326251844776file.pdf)
 
 This doesn't block M1A, M1B or M1C. It only affects which actions in M2-11a show `primary` sources and whether A06 shows a volume.
+
+## REC-02 source update (2026-11-29)
+
+The India Meteorological Department's Hyderabad centre publishes [district monthly rainfall normals](https://mausam.imd.gov.in/hyderabad/mcdata/tsrfnormals.pdf). The 12 Hyderabad district values (code 448) sum to 838.6 mm. This is a derived district total from rounded month values. The retrieved table does not establish the reference period or a dataset reuse licence. Retain those limitations and keep the value out of the site calculator until IMD confirms the reference period and applicable geography.
+
+CGWB's [2007 artificial-recharge manual listing](https://cgwb.gov.in/cgwbpnm/publication-detail/362) identifies an official rooftop-harvesting chapter. The PDF download still returned HTTP 502 in this check. The [CGWB Delhi worked example](https://cgwb.gov.in/cgwbpnm/public/uploads/documents/168613799816608756file.pdf) uses 0.8 for its stated alluvial setting. That example does not establish the runoff or collection-efficiency coefficients for Hyderabad. Cite or link the publications. Reuse terms for the underlying tables were not verified. No calculator coefficients or regulations changed.

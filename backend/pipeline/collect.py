@@ -9,6 +9,9 @@
     python -m backend.pipeline.collect retention
 
 Uses no database and no credentials.
+
+Exit codes: 0 done; 1 something failed (other sources may have succeeded); 2 usage
+or no matching resource; 3 another collection is running.
 """
 
 import argparse
@@ -19,6 +22,26 @@ from pathlib import Path
 
 from . import archive, ckan, config, imd
 from .fetch import FetchError, Fetcher
+from .store import LockHeld, Store
+
+BUSY = 3
+WRITING_COMMANDS = ("metadata", "fetch", "import", "imd-grid", "weekly")
+
+
+def lock(dirs: config.DataDirs):
+    """One collection at a time: two would write the same partial file."""
+    return Store(dirs.manifests / "collector").lock()
+
+
+def describe(error: BaseException, dirs: config.DataDirs) -> str:
+    """An error message without local directory paths, bounded in length."""
+    text = str(error) if isinstance(error, (FetchError, archive.ArchiveError)) \
+        else f"{type(error).__name__}: {error}"
+    roots = (dirs.raw, dirs.download, dirs.rainfall, dirs.manifests, Path.home())
+    for root in sorted((str(r) for r in roots), key=len, reverse=True):
+        for form in (root.replace("\\", "\\\\"), root, root.replace("\\", "/")):
+            text = text.replace(form, "<dir>")
+    return text[:500]
 
 
 def root_for(dirs: config.DataDirs, dataset: str) -> Path:
@@ -31,8 +54,7 @@ def save_metadata(dirs: config.DataDirs, dataset_id: str, result: dict,
     folder = dirs.manifests / "metadata"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{dataset_id}_{now:%Y%m%dT%H%M%S%fZ}.json"
-    with open(path, "x", encoding="utf-8", newline="\n") as handle:
-        json.dump(result, handle, indent=2, ensure_ascii=False)
+    archive.write_new_json(path, result)
     return path
 
 
@@ -78,8 +100,9 @@ def weekly(fetcher, dirs: config.DataDirs, base: str = ckan.BASE,
                       if all(w.lower() in r.name.lower() for w in words)]
             if not chosen:
                 raise FetchError("no resource matches")
-        except (FetchError, archive.ArchiveError) as error:
-            results.append({"dataset": dataset, "ok": False, "error": str(error)})
+        except Exception as error:  # untrusted reply or local fault: carry on
+            results.append({"dataset": dataset, "ok": False,
+                            "error": describe(error, dirs)})
             continue
         for resource in chosen:
             entry = {"dataset": dataset, "resource_id": resource.resource_id,
@@ -88,15 +111,13 @@ def weekly(fetcher, dirs: config.DataDirs, base: str = ckan.BASE,
                 done = acquire_or_reference(fetcher, resource, root_for(dirs, dataset), dirs)
                 entry.update(ok=True, md5=done["md5"], reused=done["reused"],
                              path=done["path"], coverage=done.get("coverage"))
-            except (FetchError, archive.ArchiveError) as error:
-                entry.update(ok=False, error=str(error))
+            except Exception as error:
+                entry.update(ok=False, error=describe(error, dirs))
             results.append(entry)
     run = {"started_at": now.isoformat(timespec="seconds"), "results": results}
     folder = dirs.manifests / "runs"
     folder.mkdir(parents=True, exist_ok=True)
-    with open(folder / f"weekly_{now:%Y%m%dT%H%M%S%fZ}.json", "x", encoding="utf-8",
-              newline="\n") as handle:
-        json.dump(run, handle, indent=2)
+    archive.write_new_json(folder / f"weekly_{now:%Y%m%dT%H%M%S%fZ}.json", run)
     return run
 
 
@@ -124,8 +145,25 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("verify")
     commands.add_parser("retention")
     args = parser.parse_args(argv)
-    dirs = config.load()
+    try:
+        dirs = config.load()
+    except config.ConfigError as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    try:
+        if args.command in WRITING_COMMANDS:
+            with lock(dirs):
+                return execute(args, dirs)
+        return execute(args, dirs)
+    except LockHeld:
+        print("another collection is running", file=sys.stderr)
+        return BUSY
+    except Exception as error:
+        print(describe(error, dirs), file=sys.stderr)
+        return 1
 
+
+def execute(args, dirs: config.DataDirs) -> int:
     if args.command == "verify":
         results = [r for root in (dirs.download, dirs.rainfall) if root.is_dir()
                    for r in archive.verify(root)]
@@ -158,40 +196,36 @@ def main(argv: list[str] | None = None) -> int:
 
     dataset_id = ckan.DATASETS[args.dataset]
     root = root_for(dirs, args.dataset)
-    try:
-        if args.command == "import":
-            resource = archive.Resource(
-                dataset_id, args.resource_id, args.url, args.file.name,
-                args.file.suffix.lstrip(".").lower() or "csv", args.publisher_md5,
-                args.published_modified, licence=args.licence)
-            print(json.dumps(archive.import_file(args.file, resource, root, dirs.manifests),
-                             indent=2))
-            return 0
-        fetcher = Fetcher(attempts=args.attempts)
-        result = ckan.package(fetcher, dataset_id)
-        saved = save_metadata(dirs, dataset_id, result)
-        listed = ckan.resources(result)
-        if args.command == "metadata":
-            print(json.dumps({"saved": str(saved),
-                              "resources": [vars(r) for r in listed]}, indent=2))
-            return 0
-        chosen = [r for r in listed
-                  if all(t.lower() in r.name.lower() for t in args.name_contains)]
-        if not chosen:
-            print("no resource matches", file=sys.stderr)
-            return 2
-        failed = 0
-        for resource in chosen:
-            try:
-                done = acquire_or_reference(fetcher, resource, root, dirs)
-                print(json.dumps(done, indent=2))
-            except (FetchError, archive.ArchiveError) as error:
-                failed += 1
-                print(f"{resource.name}: {error}", file=sys.stderr)
-        return 1 if failed else 0
-    except (FetchError, archive.ArchiveError) as error:
-        print(str(error), file=sys.stderr)
-        return 1
+    if args.command == "import":
+        resource = archive.Resource(
+            dataset_id, args.resource_id, args.url, args.file.name,
+            args.file.suffix.lstrip(".").lower() or "csv", args.publisher_md5,
+            args.published_modified, licence=args.licence)
+        print(json.dumps(archive.import_file(args.file, resource, root, dirs.manifests),
+                         indent=2))
+        return 0
+    fetcher = Fetcher(attempts=args.attempts)
+    result = ckan.package(fetcher, dataset_id)
+    saved = save_metadata(dirs, dataset_id, result)
+    listed = ckan.resources(result)
+    if args.command == "metadata":
+        print(json.dumps({"saved": str(saved),
+                          "resources": [vars(r) for r in listed]}, indent=2))
+        return 0
+    chosen = [r for r in listed
+              if all(t.lower() in r.name.lower() for t in args.name_contains)]
+    if not chosen:
+        print("no resource matches", file=sys.stderr)
+        return 2
+    failed = 0
+    for resource in chosen:
+        try:
+            done = acquire_or_reference(fetcher, resource, root, dirs)
+            print(json.dumps(done, indent=2))
+        except (FetchError, archive.ArchiveError) as error:
+            failed += 1
+            print(f"{resource.name}: {error}", file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

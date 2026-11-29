@@ -19,7 +19,9 @@ RESOURCE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 EXTENSION = re.compile(r"^[a-z0-9]{1,8}$")
 MIN_FREE_BYTES = 5 * 10 ** 9
 MAX_BYTES = 3 * 10 ** 9
+NOT_SNAPSHOTS = (".json", ".part", ".rejected", ".tmp")
 VERIFIED, UNVERIFIED = "publisher_checksum_matched", "no_publisher_checksum"
+REBUILT = "manifest rebuilt after an interrupted write"
 TIME_COLUMNS = ("Data Acquisition Time", "Date", "date")
 TIME_FORMATS = ("%d-%m-%Y %H:%M", "%d-%m-%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d",
                 "%d-%m-%Y", "%d/%m/%Y")
@@ -90,7 +92,7 @@ def _validate(resource: Resource) -> None:
 
 def find(root: Path, resource_id: str, md5: str) -> Path | None:
     for path in sorted((root / resource_id).glob(f"*_{md5}.*")):
-        if path.suffix not in (".json", ".part"):
+        if path.suffix not in NOT_SNAPSHOTS:
             return path
     return None
 
@@ -105,7 +107,7 @@ def find_by_resource(root: Path, resource_id: str) -> dict | None:
         return None
     snapshot = manifests[-1].with_name(manifests[-1].name[: -len(".manifest.json")])
     entry = read_manifest(snapshot)
-    if digests(snapshot)[1] != entry["sha256"]:
+    if not snapshot.is_file() or digests(snapshot)[1] != entry.get("sha256"):
         raise ArchiveError(f"existing snapshot is damaged and was kept: {snapshot}")
     return {**entry, "reused": True, "path": str(snapshot)}
 
@@ -124,10 +126,28 @@ def _free_bytes(path: Path) -> int:
     return shutil.disk_usage(path).free
 
 
+def write_new_json(path: Path, value, **options) -> None:
+    """Create a JSON file whole or not at all; an existing file is never replaced.
+
+    An interrupted write leaves only a ``.tmp`` file, which nothing reads.
+    """
+    if path.exists():
+        raise FileExistsError(f"refusing to overwrite {path}")
+    temporary = path.with_name(path.name + ".tmp")
+    with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(value, handle, indent=2, ensure_ascii=False, **options)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.rename(temporary, path)
+
+
 def _append_catalog(manifests: Path, entry: dict) -> None:
     manifests.mkdir(parents=True, exist_ok=True)
-    with open(manifests / "catalog.jsonl", "a", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
+    path = manifests / "catalog.jsonl"
+    torn = path.is_file() and path.stat().st_size and not path.read_bytes().endswith(b"\n")
+    with open(path, "a", encoding="utf-8", newline="\n") as handle:
+        handle.write(("\n" if torn else "")
+                     + json.dumps(entry, sort_keys=True, ensure_ascii=False) + "\n")
 
 
 def _commit(part: Path, root: Path, manifests: Path, resource: Resource, acquired: datetime,
@@ -143,11 +163,23 @@ def _commit(part: Path, root: Path, manifests: Path, resource: Resource, acquire
     if existing:
         if digests(existing)[0] != md5:
             raise ArchiveError(f"existing snapshot is damaged and was kept: {existing}")
+        if not manifest_path(existing).exists():
+            _record(existing, manifests, resource, acquired, REBUILT)
         part.unlink()
         return {**read_manifest(existing), "reused": True, "path": str(existing)}
     final = root / resource.resource_id / f"{acquired:%Y%m%d}_{md5}.{resource.extension}"
     if final.exists():
         raise ArchiveError(f"refusing to overwrite {final}")
+    os.rename(part, final)  # on Windows this fails rather than replacing
+    entry = _record(final, manifests, resource, acquired, method)
+    return {**entry, "reused": False, "path": str(final)}
+
+
+def _record(snapshot: Path, manifests: Path, resource: Resource, acquired: datetime,
+            method: str) -> dict:
+    """Write the manifest and catalogue line of a snapshot whose checksum was verified."""
+    md5, sha, size = digests(snapshot)
+    expected = resource.publisher_md5
     entry = {
         "dataset_id": resource.dataset_id, "resource_id": resource.resource_id,
         "name": resource.name, "source_url": resource.url, "licence": resource.licence,
@@ -157,19 +189,25 @@ def _commit(part: Path, root: Path, manifests: Path, resource: Resource, acquire
         "publisher_md5": expected, "md5": md5, "sha256": sha, "size_bytes": size,
         "dataset_version": f"{resource.published_modified or 'unknown'}/{md5}",
         "verification": VERIFIED if expected else UNVERIFIED,
-        "coverage": coverage(part) if resource.extension == "csv" else None,
+        "coverage": coverage(snapshot) if resource.extension == "csv" else None,
     }
-    os.rename(part, final)  # on Windows this fails rather than replacing
-    manifest = final.with_name(final.name + ".manifest.json")
-    with open(manifest, "x", encoding="utf-8", newline="\n") as handle:
-        json.dump(entry, handle, indent=2, sort_keys=True, ensure_ascii=False)
-    _append_catalog(manifests, {**entry, "path": str(final)})
-    return {**entry, "reused": False, "path": str(final)}
+    write_new_json(manifest_path(snapshot), entry, sort_keys=True)
+    _append_catalog(manifests, {**entry, "path": str(snapshot)})
+    return entry
+
+
+def manifest_path(snapshot: Path) -> Path:
+    return snapshot.with_name(snapshot.name + ".manifest.json")
 
 
 def read_manifest(snapshot: Path) -> dict:
-    return json.loads(snapshot.with_name(snapshot.name + ".manifest.json")
-                      .read_text(encoding="utf-8"))
+    try:
+        entry = json.loads(manifest_path(snapshot).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ArchiveError(f"manifest missing or unreadable: {snapshot}") from error
+    if not isinstance(entry, dict):
+        raise ArchiveError(f"manifest missing or unreadable: {snapshot}")
+    return entry
 
 
 def acquire(fetcher, resource: Resource, root: Path, manifests: Path,
@@ -183,6 +221,8 @@ def acquire(fetcher, resource: Resource, root: Path, manifests: Path,
         if existing:
             if digests(existing)[0] != resource.publisher_md5.lower():
                 raise ArchiveError(f"existing snapshot is damaged and was kept: {existing}")
+            if not manifest_path(existing).exists():
+                _record(existing, manifests, resource, now, REBUILT)
             return {**read_manifest(existing), "reused": True, "path": str(existing)}
     folder = root / resource.resource_id
     folder.mkdir(parents=True, exist_ok=True)
@@ -192,7 +232,16 @@ def acquire(fetcher, resource: Resource, root: Path, manifests: Path,
     version = re.sub(r"[^A-Za-z0-9]", "", resource.publisher_md5
                      or resource.published_modified or "unversioned")[:40]
     part = folder / f"{version}.part"
-    fetcher.download(resource.url, part, max_bytes, resource.form)
+    if not (resource.publisher_md5 or resource.published_modified):
+        part.unlink(missing_ok=True)  # the version is unknown: resuming could mix two
+    complete = bool(resource.publisher_md5 and part.is_file()
+                    and digests(part)[0] == resource.publisher_md5.lower())
+    try:
+        if not complete:  # a finished download that was never committed isn't repeated
+            fetcher.download(resource.url, part, max_bytes, resource.form)
+    except OSError as error:  # disk full, file locked; the partial file is kept
+        raise ArchiveError(
+            f"download could not be written: {error.strerror or error}") from error
     try:
         return _commit(part, root, manifests, resource, now, "automated download")
     except ArchiveError:
@@ -219,13 +268,26 @@ def import_file(source: Path, resource: Resource, root: Path, manifests: Path,
 
 
 def verify(root: Path) -> list[dict]:
-    """Recompute checksums of every archived snapshot."""
+    """Recompute checksums of every archived snapshot.
+
+    Also reports a snapshot without a manifest and a manifest that can't be read.
+    """
+    snapshots = set()
+    for path in root.glob("*/*"):
+        if path.name.endswith(".manifest.json"):
+            snapshots.add(path.with_name(path.name[: -len(".manifest.json")]))
+        elif path.is_file() and path.suffix not in NOT_SNAPSHOTS:
+            snapshots.add(path)
     results = []
-    for manifest in sorted(root.glob("*/*.manifest.json")):
-        snapshot = manifest.with_name(manifest.name[: -len(".manifest.json")])
-        entry = json.loads(manifest.read_text(encoding="utf-8"))
-        ok = snapshot.is_file() and digests(snapshot)[1] == entry["sha256"]
-        results.append({"path": str(snapshot), "ok": ok})
+    for snapshot in sorted(snapshots):
+        result = {"path": str(snapshot), "ok": False}
+        try:
+            expected = read_manifest(snapshot)["sha256"]
+            result["ok"] = snapshot.is_file() and digests(snapshot)[1] == expected
+        except (ArchiveError, KeyError):
+            result["problem"] = ("manifest unreadable" if manifest_path(snapshot).exists()
+                                 else "manifest missing")
+        results.append(result)
     return results
 
 

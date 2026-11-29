@@ -14,12 +14,16 @@ import contextlib
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 import pandas as pd
 
 CSV_TABLES = ("readings", "daily_levels")
 FINISHED = ("succeeded", "skipped_unchanged", "failed", "quality_gate_failed", "abandoned")
+
+
+REPLACE_ATTEMPTS = 50
 
 
 class LockHeld(RuntimeError):
@@ -34,6 +38,13 @@ def _json(value) -> str:
     return json.dumps(value, indent=1, ensure_ascii=False, allow_nan=False, sort_keys=True) + "\n"
 
 
+def _read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise StoreError(f"{path.name} is unreadable; it was left unchanged") from error
+
+
 def _replace(path: Path, text: str) -> None:
     """Atomic write: readers see the old content or the new content."""
     temporary = path.with_name(path.name + ".tmp")
@@ -41,7 +52,14 @@ def _replace(path: Path, text: str) -> None:
         handle.write(text)
         handle.flush()
         os.fsync(handle.fileno())
-    os.replace(temporary, path)
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:  # Windows: a reader has the file open for a moment
+            if attempt + 1 == REPLACE_ATTEMPTS:
+                raise
+            time.sleep(0.1)
 
 
 def sha256(path: Path) -> str:
@@ -81,7 +99,10 @@ class Store:
         path = self.root / "index.json"
         if not path.is_file():
             return {"current": None, "publications": []}
-        return json.loads(path.read_text(encoding="utf-8"))
+        index = _read_json(path)
+        if not isinstance(index, dict) or not {"current", "publications"} <= index.keys():
+            raise StoreError("index.json is unreadable; it was left unchanged")
+        return index
 
     def entry(self, publication_id: int) -> dict:
         for item in self.index()["publications"]:
@@ -121,12 +142,12 @@ class Store:
         path = self.root / "runs.jsonl"
         latest: dict = {}
         if path.is_file():
-            for line in path.read_text(encoding="utf-8").splitlines():
+            for line in path.read_text(encoding="utf-8", errors="replace").split("\n"):
                 try:
                     record = json.loads(line)
-                except json.JSONDecodeError:
-                    continue  # a line cut off by a crash
-                latest[record["run_id"]] = record
+                    latest[record["run_id"]] = record
+                except (ValueError, KeyError, TypeError):
+                    continue  # a line cut off by a crash, or damaged
         return latest
 
     def record_run(self, record: dict) -> None:
@@ -137,7 +158,9 @@ class Store:
                          + json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
     def next_run_id(self) -> int:
-        return max(self.runs(), default=0) + 1
+        # published run ids count too, so a lost run log can't hand one out twice
+        published = [e["run_id"] for e in self.index()["publications"]]
+        return max([*self.runs(), *published], default=0) + 1
 
     def recover(self, now: str) -> list[dict]:
         """Resolve runs left ``running``; call only while holding the lock (TRD 4 step 10)."""
@@ -206,7 +229,7 @@ class Store:
 
     def refresh_status(self) -> dict:
         path = self.root / "refresh_status.json"
-        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        return _read_json(path) if path.is_file() else {}
 
     def write_refresh_status(self, rows: dict) -> None:
         _replace(self.root / "refresh_status.json", _json(rows))

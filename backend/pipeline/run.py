@@ -293,6 +293,10 @@ def main(argv: list[str] | None = None) -> int:
     except (StoreError, data_config.ConfigError) as error:
         print(str(error), file=sys.stderr)
         return FAILED
+    except OSError as error:  # disk full or permission: say so without local paths
+        print(f"{type(error).__name__}: {error.strerror or 'file operation failed'}",
+              file=sys.stderr)
+        return FAILED
 
 
 if __name__ == "__main__":

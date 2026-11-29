@@ -84,6 +84,22 @@ with tempfile.TemporaryDirectory(prefix="hydropulse-pg-") as temp:
             if len(sys.argv) > 3:
                 from browser_publication import verify_browser
                 verify_browser(Path(sys.argv[3]), port, query, folder, bin_dir)
+        if os.environ.get("HYDROPULSE_TEST_WRITER") == "1":
+            query((tests.parent / "proposals/production_writer.sql").read_text(encoding="utf-8"))
+            query((tests / "production_writer_cases.sql").read_text(encoding="utf-8"))
+            prefix = "SET ROLE hydropulse_producer; "
+            for operation in (
+                "CREATE TABLE public.unrelated_table(id integer)",
+                "SELECT secret FROM unrelated_private.records",
+                "UPDATE public.publications SET processing_fingerprint='forbidden'",
+                "DELETE FROM public.readings",
+                "UPDATE public.issued_warnings SET action_text='forbidden'",
+                "SELECT nextval('public.publications_id_seq')",
+            ):
+                query(prefix + operation + ";", "permission denied")
+            query("SET ROLE anon; INSERT INTO public.publications DEFAULT VALUES;", "permission denied")
+            query("SET ROLE authenticated; UPDATE public.stations SET is_pilot=true;", "permission denied")
+            print("Passed: scoped writer ingestion, reading upsert, results, publication switch and rollback; prohibited DDL, private reads and writes denied.")
         print("Passed: privilege assertions, pilot-only visibility for both roles, denied column reads/writes and detection of an excessive grant.")
     finally:
         run("pg_ctl", "-D", cluster, "-w", "stop", "-m", "fast")

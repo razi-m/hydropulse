@@ -4,6 +4,7 @@ import { createContext,useCallback,useContext,useEffect,useState } from 'react';
 import { DepthHistory } from './DepthHistory';
 import { coordinateLabel, StationDiscovery,type DiscoveryStation } from './StationDiscovery';
 import { BorewellCheck } from './BorewellCheck';
+import { evidence } from '../data/stationStatus';
 
 interface Station extends DiscoveryStation {
   station_id: string;
@@ -24,6 +25,11 @@ interface Station extends DiscoveryStation {
   publication_id: string | number | null;
   is_rolled_back: boolean;
   has_newer_readings: boolean;
+  observed_change_m?: number | null;
+  observed_duration_days?: number | null;
+  missing_days_28?: number | null;
+  evidence_reason?: string | null;
+  status_reason?: string | null;
 }
 interface Day { day: string; median_depth_m: number; n_readings: number; n_flagged: number }
 type Result<T> = {loading:true} | {loading:false; data:T[]} | {loading:false; error:true};
@@ -83,32 +89,55 @@ function station(value:unknown): value is Station {
     (value.outlook_unavailable_reason === null || typeof value.outlook_unavailable_reason === 'string') &&
     [value.observed_evidence,value.forecast_evidence].every(n=> n === null || (Number.isInteger(n) && Number(n)>=0 && Number(n)<=100)) &&
     typeof value.station_stale === 'boolean' && typeof value.input_stale === 'boolean' &&
+    ['latest_depth_m','observed_change_m','observed_duration_days','missing_days_28'].every(k =>
+      value[k] === undefined || value[k] === null || (typeof value[k] === 'number' && Number.isFinite(value[k]))) &&
+    ['evidence_reason','status_reason'].every(k => value[k] === undefined || value[k] === null || typeof value[k] === 'string') &&
     ['measured_at','last_measured_at','published_at'].every(k => value[k] === null ||
       (typeof value[k] === 'string' && Number.isFinite(Date.parse(value[k] as string))));
 }
 function day(value:unknown): value is Day {
   return object(value) && typeof value.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.day) &&
+    Number.isFinite(Date.parse(value.day)) && new Date(value.day).toISOString().slice(0,10) === value.day &&
     typeof value.median_depth_m === 'number' && Number.isFinite(value.median_depth_m) &&
     Number.isInteger(value.n_readings) && Number(value.n_readings)>0 && Number.isInteger(value.n_flagged) && Number(value.n_flagged)>=0;
 }
+const rangeOptions = [['all','All available records'],['30','Last 30 calendar days'],
+  ['90','Last 90 calendar days'],['365','Last 365 calendar days']];
+const millisecondsPerDay = 24 * 60 * 60 * 1000;
+
 function Days({id}: {id:string}) {
+  const [range,setRange] = useState('all');
   const {result,retry} = useRows('daily_levels',new URLSearchParams({
     station_id:'eq.'+id,select:'day,median_depth_m,n_readings,n_flagged',order:'day.desc',limit:'400'
   }).toString(),day);
   if (result.loading) return <p role="status">Loading daily levels…</p>;
   if ('error' in result) return <p role="alert">Daily levels unavailable. <button onClick={retry}>Retry</button></p>;
   if (!result.data.length) return <p>No recorded daily levels.</p>;
-  return <><DepthHistory rows={result.data.map(d=>({day:d.day,depth:d.median_depth_m}))}/>
-    <details><summary>Daily measurement table ({result.data.length})</summary><table>
-      <caption>Latest 400 recorded days, newest first</caption><thead><tr>{['IST date','Depth (m)','Valid','Flagged'].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
-      <tbody>{result.data.map(d=><tr key={d.day}><td>{d.day}</td><td>{d.median_depth_m.toFixed(3)}</td><td>{d.n_readings}</td><td>{d.n_flagged}</td></tr>)}</tbody></table></details></>;
+  const latestDay = Date.parse(result.data[0].day);
+  const cutoff = latestDay - (Number(range)-1)*millisecondsPerDay;
+  const visible = range === 'all' ? result.data : result.data.filter(row=>Date.parse(row.day)>=cutoff);
+  const calendarDays = 1 + (latestDay-Date.parse(visible[visible.length-1].day))/millisecondsPerDay;
+  const missingDays = calendarDays-visible.length;
+  return <>
+    <label>History window <select value={range} onChange={event=>setRange(event.target.value)}>
+      {rangeOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+    </select></label>
+    <p>{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</p>
+    <DepthHistory rows={visible.map(day=>({day:day.day,depth:day.median_depth_m}))}/>
+    <details><summary>Daily measurement table ({visible.length})</summary><table>
+      <caption>Published daily medians, newest first</caption>
+      <thead><tr>{['IST date','Depth (m below ground)','Valid readings','Flagged readings'].map(heading=><th key={heading} scope="col">{heading}</th>)}</tr></thead>
+      <tbody>{visible.map(day=><tr key={day.day}><td><time dateTime={day.day}>{day.day}</time></td>
+        <td>{day.median_depth_m.toFixed(3)}</td><td>{day.n_readings}</td><td>{day.n_flagged}</td></tr>)}</tbody>
+    </table></details>
+  </>;
 }
 const columns = [
   'station_id','display_name','coord_status','effective_status','status','station_stale','input_stale',
   'published_at','publication_id','measured_at','last_measured_at','observed_evidence','forecast_evidence',
   'outlook_unavailable_reason','outlook_available','outlook_active','is_rolled_back','has_newer_readings',
   'district','severity_band','trigger','observed_state','forecast_state','latest_depth_m','l0_stress',
-  'evidence_band','action_text'
+  'evidence_band','action_text','observed_change_m','observed_duration_days','missing_days_28','evidence_reason','status_reason'
 ].join(',');
 const labels: Record<string,string> = {watch:'Watch',insufficient_data:'Insufficient data',no_unusual_decline:'No unusual decline'};
 function timestamp(value:string | null) {
@@ -167,6 +196,27 @@ function Provenance() {
       <p>No public refresh records.</p>}
   </section>;
 }
+function ObservedAssessment({station}: {station: Station}) {
+  const change = station.observed_change_m;
+  const observedChange = change == null ? 'Unavailable' : change === 0 ? 'No change' :
+    (change > 0 ? 'Fell ' : 'Rose ') + Math.abs(change).toFixed(3) + ' m';
+  return <section aria-label="Observed groundwater and evidence">
+    <dl>
+      <dt>Station depth at warning input</dt><dd>{station.latest_depth_m == null ? 'Unavailable' : station.latest_depth_m.toFixed(3)+' m below ground'}</dd>
+      <dt>Observed water-level change</dt><dd>{observedChange}
+        {change != null && station.observed_duration_days != null ? ' over '+station.observed_duration_days+' days' : ''}</dd>
+      <dt>Days missing in the 28-day evidence window</dt><dd>{station.missing_days_28 ?? 'Unavailable'}</dd>
+      <dt>Observed evidence quality at issue</dt><dd>{evidence(station.observed_evidence)}</dd>
+      <dt>Forecast evidence quality at issue</dt><dd>{evidence(station.forecast_evidence)}</dd>
+    </dl>
+    <p>Evidence quality describes the readings and coverage behind a warning. It is separate from forecast probability.</p>
+    {station.status_reason && <p>Issued assessment · {station.status_reason}</p>}
+    {station.evidence_reason && <p>Evidence details · {station.evidence_reason}</p>}
+    <p>{station.outlook_available ? (station.outlook_active ? 'Active outlook' : 'Outlook expired') :
+      'Outlook unavailable · '+(station.outlook_unavailable_reason ?? 'No operational outlook published.')}</p>
+  </section>;
+}
+
 function StationBrowser({path}: {path:string}) {
   const {result,retry} = useRows('v_current_status','select='+columns+'&order=display_name,station_id',station);
   const {snapshot} = useContext(Source);
@@ -192,8 +242,7 @@ function StationBrowser({path}: {path:string}) {
     <p>Last station measurement · {timestamp(row.last_measured_at)}{row.station_stale && ' · stale or missing'}.<br/>
       Warning input · {timestamp(row.measured_at)}{row.input_stale && ' · stale or missing'}.</p>
     {path==='/history' ? <Days key={row.station_id} id={row.station_id}/> : path==='/report' ?
-      <Cards key={row.station_id} id={row.station_id}/> : <><p>Evidence at issue · observed {row.observed_evidence ?? 'Unavailable'}, forecast {row.forecast_evidence ?? 'Unavailable'} (scale 0–100).</p>
-        <p>{row.outlook_available ? (row.outlook_active ? 'Active outlook' : 'Outlook expired') : 'Outlook unavailable · '+(row.outlook_unavailable_reason ?? 'No operational outlook published.')}</p></>}
+      <Cards key={row.station_id} id={row.station_id}/> : <ObservedAssessment station={row}/>}
     <details onToggle={event=>setShowSources(event.currentTarget.open)}><summary>Data sources and refresh activity</summary>
       {showSources && <Provenance/>}</details>
     {path==='/forecast' && <details><summary>Action Planner</summary><ActionPlanner areaName={row.display_name}/></details>}

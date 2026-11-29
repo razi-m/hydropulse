@@ -1,3 +1,4 @@
+import { Personalization } from './components/Personalization';
 import { Navigation, EditorialPage, Home, Analytics, Workflow } from './components/AtlasPages';
 import './atlas.css';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -193,7 +194,8 @@ export default function App() {
         </div>}
         {['/forecast','/report','/history'].includes(path) && <section className="atlasStory"><Analytics path={path} navigate={go}/>
           {path === '/forecast' && <details className="scenarioDemo" onToggle={e => setScenarioOpen(e.currentTarget.open)}><summary>Explore illustrative ward scenarios</summary><p>Development fixture · These curves use a rainfall slider and local formulas.</p><div className="forecastSection">{scenarioOpen && <Suspense fallback={<p role="status">Loading scenario charts…</p>}><ModulesSection selectedWard={selectedWard} onSelectWard={setSelectedWard} weather={weather} rain={rain} setRain={setRain} compact/></Suspense>}</div></details>}</section>}
-        {!['/','/about','/features','/workflow','/map','/impact','/forecast','/history','/report'].includes(path) && <section className="atlasStory"><h1>Page unavailable</h1><a href="/">Return to the atlas</a></section>}
+        {path === '/account' && <Personalization/>}
+        {!['/account','/','/about','/features','/workflow','/map','/impact','/forecast','/history','/report'].includes(path) && <section className="atlasStory"><h1>Page unavailable</h1><a href="/">Return to the atlas</a></section>}
       </main>
       <footer className="atlasFooter"><Logo/><span>Hyderabad, Telangana</span><a href="/map" onClick={e=>{e.preventDefault();go('/map')}}>Open the ward atlas →</a></footer>
       <aside hidden={!chatOpen} className={`chatPanel${chatOpen ? ' open' : ''}`} aria-hidden={!chatOpen}>

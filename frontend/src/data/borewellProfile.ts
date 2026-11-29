@@ -1,6 +1,9 @@
 export const borewellStorageKey = 'hydropulse:borewell-profile:v1';
 
+export type DepthUnit = 'm' | 'ft';
+const metresPerFoot = 0.3048;
 export const borewellFields = {
+  depthUnit: 'm' as DepthUnit,
   pumpDepth: '',
   drilledDepth: '',
   waterStruckDepths: '',
@@ -14,13 +17,45 @@ export const borewellFields = {
 };
 
 export type BorewellDraft = typeof borewellFields;
-export type BorewellField = keyof BorewellDraft;
+export type BorewellField = Exclude<keyof BorewellDraft, 'depthUnit'>;
+const depthFields = ['pumpDepth', 'drilledDepth', 'restingLevel', 'pumpingLevel'] as const;
 type Errors = Partial<Record<BorewellField, string>>;
 
 function decimal(value: string): number {
   const input = value.trim();
   if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(input)) return NaN;
   return Number(input);
+}
+
+export function toMetres(value: string, unit: DepthUnit): number {
+  const depth = decimal(value);
+  return unit === 'ft' ? depth * metresPerFoot : depth;
+}
+
+export function changeDepthUnit(draft: BorewellDraft, unit: DepthUnit): BorewellDraft | null {
+  if (draft.depthUnit === unit) return draft;
+  const next = { ...draft, depthUnit: unit };
+  const format = new Intl.NumberFormat('en', { useGrouping: false, maximumSignificantDigits: 15 });
+  function convert(input: string) {
+    const metres = toMetres(input, draft.depthUnit);
+    const result = unit === 'm' ? metres : metres / metresPerFoot;
+    return Number.isFinite(result) ? format.format(result) : null;
+  }
+
+  for (const field of depthFields) {
+    if (!draft[field].trim()) continue;
+    const converted = convert(draft[field]);
+    if (converted === null) return null;
+    next[field] = converted;
+  }
+
+  if (draft.waterStruckDepths.trim()) {
+    const rows = draft.waterStruckDepths.split(/[,\n]/).map(convert);
+    if (rows.some(row => row === null)) return null;
+    next.waterStruckDepths = rows.join(', ');
+  }
+
+  return next;
 }
 
 function observedDate(value: string, today: string): boolean {
@@ -31,8 +66,7 @@ function observedDate(value: string, today: string): boolean {
 
 export function validateBorewell(draft: BorewellDraft, today: string): Errors {
   const errors: Errors = {};
-  const depths: BorewellField[] = ['pumpDepth', 'drilledDepth', 'restingLevel', 'pumpingLevel'];
-  const positive: BorewellField[] = [...depths, 'dailyNeed', 'pumpingHours', 'sumpSize'];
+  const positive: BorewellField[] = [...depthFields, 'dailyNeed', 'pumpingHours', 'sumpSize'];
   for (const key of positive) {
     if (!draft[key].trim()) continue;
     const value = decimal(draft[key]);
@@ -86,7 +120,9 @@ export function readBorewellDraft(value: string | null): BorewellDraft | null {
 
   const saved = data as Record<string, unknown>;
   const draft = { ...borewellFields };
-  for (const field of Object.keys(draft) as BorewellField[]) {
+  if (saved.depthUnit !== undefined && saved.depthUnit !== 'ft' && saved.depthUnit !== 'm') return null;
+  draft.depthUnit = saved.depthUnit ?? 'm';
+  for (const field of Object.keys(draft).filter(key => key !== 'depthUnit') as BorewellField[]) {
     if (field === 'pastEpisodes' && saved[field] === undefined) continue;
     if (typeof saved[field] !== 'string') return null;
     draft[field] = saved[field];

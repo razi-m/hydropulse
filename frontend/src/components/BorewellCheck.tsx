@@ -1,17 +1,17 @@
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
-  borewellFields, borewellStorageKey, readBorewellDraft, validateBorewell,
+  borewellFields, borewellStorageKey, changeDepthUnit, readBorewellDraft, toMetres, validateBorewell,
 } from '../data/borewellProfile';
-import type { BorewellDraft, BorewellField } from '../data/borewellProfile';
+import type { BorewellDraft, BorewellField, DepthUnit } from '../data/borewellProfile';
 
 const measurementFields = [
-  ['pumpDepth', 'Pump setting depth (m)'],
-  ['drilledDepth', 'Total drilled depth (m)'],
-  ['waterStruckDepths', 'Water-struck depths from the driller’s log (m)'],
-  ['restingLevel', 'Resting depth to water (m)'],
+  ['pumpDepth', 'Pump setting depth'],
+  ['drilledDepth', 'Total drilled depth'],
+  ['waterStruckDepths', 'Water-struck depths from the driller’s log'],
+  ['restingLevel', 'Resting depth to water'],
   ['restingDate', 'Resting measurement date'],
-  ['pumpingLevel', 'Pumping depth to water (m)'],
+  ['pumpingLevel', 'Pumping depth to water'],
 ] as const;
 
 const usageFields = [
@@ -20,6 +20,8 @@ const usageFields = [
   ['sumpSize', 'Sump capacity (kL)'],
   ['pastEpisodes', 'Dates when the well ran dry or yielded less water'],
 ] as const;
+
+const depthInputs = new Set<BorewellField>(['pumpDepth', 'drilledDepth', 'waterStruckDepths', 'restingLevel', 'pumpingLevel']);
 
 const fieldHints: Partial<Record<BorewellField, string>> = {
   waterStruckDepths: 'Separate the depths with commas.',
@@ -108,7 +110,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
     const fieldId = id + '-' + field;
     const helpId = fieldId + '-help';
     return <div key={field} className="grid min-w-0 gap-1">
-      <label htmlFor={fieldId}>{label}{field === 'pumpDepth' ? ' (required)' : ''}</label>
+      <label htmlFor={fieldId}>{label}{depthInputs.has(field) ? ' (' + draft.depthUnit + ')' : ''}{field === 'pumpDepth' ? ' (required)' : ''}</label>
       <input id={fieldId} name={field} type={date ? 'date' : 'text'}
         inputMode={date || field === 'waterStruckDepths' || field === 'pastEpisodes' ? undefined : 'decimal'} max={date ? today : undefined}
         value={draft[field]} autoComplete="off" required={field === 'pumpDepth'}
@@ -127,10 +129,27 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
   return <section className="record borewellCheck" aria-labelledby={id + '-heading'}>
     <h3 id={id + '-heading'}>Check my borewell</h3>
-    <p>Enter depths in metres below ground level. Use your borewell records or measured levels.</p>
+    <p>Enter depths below ground level. Use your borewell records or measured levels. Select metres or feet for all depths.</p>
     <p>Saved only in this browser on this device. HydroPulse sends none of these measurements to its servers. Anyone using this browser profile can reopen the saved measurements.</p>
 
     <form ref={form} onSubmit={save} noValidate autoComplete="off" aria-label="Borewell measurements">
+      <label htmlFor={id + '-unit'}>Depth units</label>{' '}
+      <select id={id + '-unit'} value={draft.depthUnit}
+        className="rounded-sm border border-[var(--rule)] bg-transparent px-2 py-1"
+        onChange={event => {
+          const unit = event.target.value as DepthUnit;
+          const next = changeDepthUnit(draft, unit);
+          if (!next) {
+            setNotice('Correct the depth entries before changing units.');
+            return;
+          }
+          setDraft(next);
+          setReviewed(false);
+          setNotice('Depths are now in ' + (unit === 'm' ? 'metres.' : 'feet.'));
+        }}>
+        <option value="m">Metres (m)</option>
+        <option value="ft">Feet (ft)</option>
+      </select>
       <fieldset className="my-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         <legend>Borewell measurements</legend>
         {measurementFields.map(input)}
@@ -154,13 +173,30 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
     <p role="status" aria-live="polite">{notice}</p>
     {reviewed && <section aria-labelledby={id + '-result'}>
-      <h4 id={id + '-result'}>Borewell assessment unavailable</h4>
-      <p>{stationName ? 'Station context · ' + stationName + '. ' : ''}{
-        draft.restingLevel.trim()
-          ? 'An assessment needs a measured station level near the date of your resting measurement.'
-          : 'A borewell assessment needs your measured resting depth to water and its date.'
-      }</p>
+      <h4 id={id + '-result'}>Borewell assessment unavailable · Limited data</h4>
+      <h5>Your well records</h5>
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
+        {measurementFields.filter(([field]) => depthInputs.has(field) && field !== 'waterStruckDepths' && draft[field].trim()).map(([field, label]) =>
+          <div key={field} className="contents">
+            <dt>{label}</dt>
+            <dd>{draft[field]} {draft.depthUnit}{draft.depthUnit === 'ft' &&
+              ' (' + new Intl.NumberFormat('en', { maximumFractionDigits: 3 }).format(toMetres(draft[field], draft.depthUnit)) + ' m)'}</dd>
+          </div>
+        )}
+        {draft.restingDate && <div className="contents">
+          <dt>Resting measurement date</dt><dd><time dateTime={draft.restingDate}>{draft.restingDate}</time></dd>
+        </div>}
+      </dl>
+      <p>{stationName ? 'Nearby station context · ' + stationName + '. ' : 'Station context unavailable. '}
+        Station readings describe the surrounding groundwater. Private-well levels come from your own measurements.</p>
+      {!draft.restingLevel.trim() && <p>Add a dated resting depth to water to prepare for an assessment.</p>}
       {!draft.pumpingLevel.trim() && <p>Pumping drawdown is unknown.</p>}
+      <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
+        <dt>Water column and pump margin</dt><dd>Not assessed</dd>
+        <dt>14-day risk</dt><dd>Unavailable</dd>
+        <dt>Society action recommendations</dt><dd>Unavailable</dd>
+      </dl>
+      <p>A well assessment needs a matched station reading and an approved calculation. The 14-day result also needs a released station forecast.</p>
       <p>In hard rock, water moves through fractures, so nearby wells can behave differently. Measurement timing and pumping conditions affect water levels. Mechanical faults are outside this assessment.</p>
     </section>}
   </section>;

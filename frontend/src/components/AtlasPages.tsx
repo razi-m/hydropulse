@@ -66,6 +66,7 @@ export function EditorialPage({ path, navigate }: {path: keyof typeof copy; navi
 
     {path === '/features' && <div className="record borewellFoundation">
       <details><summary>Borewell Check</summary><BorewellCheck/></details>
+      <Link path="/account" navigate={navigate}>Account and saved areas</Link>
       <details><summary>Action Planner</summary><ActionPlanner/></details>
       <details><summary>Groundwater exploitation assessments</summary>
         <p>The official categories apply to assessment units, such as mandals. Groundwater extraction categories and assessment years will appear when matching boundaries and reuse terms are verified.</p>

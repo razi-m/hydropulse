@@ -119,11 +119,16 @@ try {
     await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
     await check('document.querySelector(".publishedHistory tbody tr")?.textContent.includes("2026-11-2774.545")');
     await check('document.querySelectorAll(".publishedHistory tbody tr").length === 400');
+    await dom('(()=>{const el=[...document.querySelectorAll(".publishedHistory select")].find(select=>[...select.options].some(opt=>opt.value==="30"));el.value="30";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
+    await check('document.querySelectorAll(".publishedHistory tbody tr").length > 0 && document.querySelectorAll(".publishedHistory tbody tr").length <= 30 && document.querySelector(".publishedHistory tbody tr")?.textContent.includes("74.545")');
+
     for (const [route, expected] of [['/report','Evaluation · failed'],['/forecast','Outlook unavailable']]) {
       await nav(route);
       await check('document.querySelector(".publishedHistory select")?.options.length === 146');
       await dom('(()=>{const el=document.querySelector(".publishedHistory select");el.value="st_9635c3144c9d";el.dispatchEvent(new Event("change",{bubbles:true}));})()');
       await check('document.querySelector(".publishedHistory").innerText.includes('+JSON.stringify(expected)+')');
+      if (route === '/forecast') await check('document.querySelector(".publishedHistory")?.innerText.includes("100/100")');
+
     }
     await click('.stationDiscovery summary');
     await dom('document.querySelector(".stationDiscovery input[type=search]").focus()');
@@ -147,7 +152,7 @@ try {
     await call('Emulation.setDeviceMetricsOverride',{width,height,screenWidth:width,screenHeight:height,deviceScaleFactor:1,mobile:width===360});
     await call('Emulation.setTouchEmulationEnabled',{enabled:width===360});
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:width===360?'reduce':'no-preference'}]});
-    for(const route of ['/','/about','/workflow','/features','/map','/forecast','/history','/report','/impact']){
+    for(const route of ['/','/about','/workflow','/features','/map','/forecast','/history','/report','/impact','/account']){
       await nav(route);
       await check('location.pathname === '+JSON.stringify(route)+' && document.querySelector("main h1") && document.querySelector(".atlasHeader")');
       if(route==='/map') await check('document.querySelectorAll(".leaflet-overlay-pane path").length > 140');
@@ -256,6 +261,9 @@ try {
   await dom('[...document.querySelectorAll(".borewellCheck button")].find(b=>b.textContent==="Delete my borewell data").click()');
   await check('localStorage.getItem("hydropulse:borewell-profile:v1")===null');
   console.log('Borewell form validation, local save, reload and deletion passed.');
+  await nav('/account');
+  await check('document.body.innerText.includes("Phone verification and private account storage are awaiting activation") && document.querySelector("main input[type=tel]")?.matches(":disabled")');
+
   console.log('Screenshots: '+results);
   }
 } finally {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { borewellFields, readBorewellDraft, validateBorewell } from './src/data/borewellProfile.ts';
+import { borewellFields, changeDepthUnit, readBorewellDraft, toMetres, validateBorewell } from './src/data/borewellProfile.ts';
 
 function validate(values) {
   return validateBorewell({ ...borewellFields, ...values }, '2026-11-29');
@@ -50,4 +50,26 @@ test('validates optional well history and restores drafts saved before that fiel
   const stored = { ...borewellFields, pumpDepth: '22' };
   delete stored.pastEpisodes;
   assert.deepEqual(readBorewellDraft(JSON.stringify(stored)), { ...borewellFields, pumpDepth: '22' });
+});
+
+
+test('converts every depth to the selected unit and leaves non-depth fields alone', () => {
+  const feet = { ...borewellFields, depthUnit: 'ft', pumpDepth: '100', drilledDepth: '150',
+    restingLevel: '0', restingDate: '2026-11-29', pumpingLevel: '120', waterStruckDepths: '60, 110',
+    dailyNeed: '6', pumpingHours: '8', sumpSize: '3' };
+  const metres = changeDepthUnit(feet, 'm');
+  assert.deepEqual(metres, { ...feet, depthUnit: 'm', pumpDepth: '30.48', drilledDepth: '45.72',
+    restingLevel: '0', pumpingLevel: '36.576', waterStruckDepths: '18.288, 33.528' });
+  assert.deepEqual(changeDepthUnit(metres, 'ft'), feet);
+  assert.deepEqual(validate(feet), validate(metres));
+  assert.equal(toMetres('100', 'ft'), 30.48);
+});
+
+test('does not reinterpret invalid depths and preserves the unit in browser records', () => {
+  const draft = { ...borewellFields, pumpDepth: '80', depthUnit: 'ft' };
+  assert.equal(changeDepthUnit({ ...draft, waterStruckDepths: '3,x' }, 'm'), null);
+  assert.deepEqual(readBorewellDraft(JSON.stringify(draft)), draft);
+  assert.equal(readBorewellDraft(JSON.stringify({ ...draft, depthUnit: 'cm' })), null);
+  delete draft.depthUnit;
+  assert.equal(readBorewellDraft(JSON.stringify(draft)).depthUnit, 'm');
 });

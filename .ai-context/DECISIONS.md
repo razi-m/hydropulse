@@ -1,12 +1,43 @@
 # Confirmed decisions
 
+## Decision register
+
+One row per consequential user decision. Rules are in AgentRules §6.7. **Status:** `confirmed` (the user told the coordinator, or confirmed a report), `reported` (one agent says the user told it; not usable by the other until confirmed), `open` (needs the user), `superseded`. **Ack:** the agent has read it and works to it.
+
+| ID | Date | Decision (short; the detailed entry or handoff holds the rest) | Status | Ack: Claude | Ack: Codex |
+| --- | --- | --- | --- | --- | --- |
+| D-01 | 11-29 | Existing Supabase credentials used without rotation; risk accepted. Handling, RLS, access control and Git rules unchanged. Supersedes G6, S-00, F-18, C01 | confirmed | yes | yes |
+| D-02 | 11-29 | CT-01 to CT-05 and CT-10 are the agreed v1 contracts | confirmed | yes | yes |
+| D-03 | 11-29 | S1–S4 as stated by the user. Public coordinate and quality notes only where their content is fit for the public. No secrets, private operations data or internal diagnostics | confirmed | yes | — |
+| D-04 | 11-29 | Codex was conditionally authorized to apply 0001–0004 at `1e9c6e9f81454485aa3e173d772ecbf75a234f30` to project `rhvmwneyhonpgmletbqc`, after preflight and security checks | confirmed | yes | yes |
+| D-05 | 11-29 | **First measured-only publication to that project authorized**, only after: project, migration commit, live schema, contract versions, Codex's evidence, certificate-checked connection, backup and recovery, publication and rollback behaviour, and permissions are verified; unrelated resources preserved. A consequential discrepancy stops the live operation | confirmed; conditions open | yes | — |
+| D-06 | 11-29 | Routine publication uses a dedicated least-privilege writer (or another approved narrow mechanism), never silently an administrator. Creating a role or applying any further live migration or security change needs authorization first | confirmed | yes | — |
+| D-07 | 11-29 | Available operational forecasts stay blocked; a forecast-supporting migration needs separate authorization after a model is approved | confirmed | yes | — |
+| D-08 | 11-29 | The 100 proposed `plausible` coordinate classifications are applied where the documented method holds. Never `confirmed`. 26 `conflict` and 20 `unverified` stay unmapped. No claim of exact well position or ward-wide conditions | confirmed | yes | — |
+| D-09 | 11-29 | The ten preliminary Watches are presented as **needing verification**. Issued status and evidence unchanged; rule unchanged; no automatic public alert for them | confirmed | yes | — |
+| D-10 | 11-29 | Forecasting research paused: no locked 2026 evaluation, no new models, NOAA archive deferred; failed results preserved | confirmed | yes | — |
+| D-11 | 11-29 | M1C completion, M2, and independent M2B and M3 foundations in parallel subagent workstreams; unapproved numbers are proposed, not shipped | confirmed | yes | — |
+| D-12 | 11-29 | Task-level commits for verified work. No merge into `master`, history rewrite or force-push | confirmed | yes | — |
+| D-13 | 11-29 | No unattended scheduling, no notification delivery, no unapproved external service transaction | confirmed | yes | — |
+| D-14 | 11-29 | Apply writer script `84a4902` to the live project, unchanged | open | — | — |
+| D-15 | 11-29 | User sets the writer password; stored in ignored `backend/.env.writer` | open | — | — |
+| D-16 | 11-29 | Publish local publication 3 as the writer (first publication can't be rolled back) | open | — | — |
+| D-17 | 11-29 | Accept the backup position (public-schema dump; roles and platform schemas not covered) | open | — | — |
+| D-18 | 11-29 | L0 stress choices L0-1…9 (`docs/L0AndWatchReview.md`) | open | — | — |
+| D-19 | 11-29 | Watch verification choices WV-1…4 | open | — | — |
+| D-20 | 11-29 | Borewell choices O1…O9 (`docs/BorewellContract.md`) | open | — | — |
+| D-21 | 11-29 | Action Planner choices AP-1…9 (`docs/ActionPlannerContract.md`) | open | — | — |
+| D-22 | 11-29 | Exploitation choices E1…E6 (`docs/ExploitationData.md`) | open | — | — |
+| D-23 | 11-29 | Notification choices CT09-01…12 (`docs/M3Foundations.md`) | open | — | — |
+| D-24 | 11-29 | Send the publisher e-mail | open | — | — |
+
 ## Credentials, contracts and parallel execution (user, 2026-11-29, to Claude)
 
-> **Coordinator note (2026-11-29, 05:40 IST): attribution to be confirmed by the user.** In the entry below, the “Current exception” sentence about live preflight, four migrations and verification, and the sentences saying the user explicitly approved S1–S4 and a conditional live application, were added by Codex. Claude didn't receive them. The instruction Claude received says S1–S4 need confirmation and live migrations need separate explicit authorization. Codex reports the migrations are now applied. Claude takes no live action.
+> **Resolved (2026-11-29):** the user later confirmed S1–S4 and Codex's conditional migration authorization directly to Claude (D-03, D-04).
 
 - **Supabase credentials:** the user's latest instruction **supersedes every earlier rotation requirement** (G6, S-00, F-18, C01 and the conflict recorded earlier today). Continued use of the existing credentials **without rotation** is authorized and the user accepts the risk. Rotation isn't a blocker and isn't to be asked about again. This confirms the Codex entry below.
-- **Unchanged:** credential handling, Git ignore, RLS, column grants, access control and authorization rules. **Applying any live migration needs separate explicit authorization.** Current exception: the user authorized read-only preflight, the four named migrations under the conditions below, and their live verification.
-- **Contracts:** the user confirms the presented **CT-10, CT-01 and CT-05** directions. CT-03 v1 stays agreed. The user explicitly approved **S1–S4** on 2026-11-29 as presented in TRD §15.3. S1 includes all pilot areas and masks unverified or conflicting coordinates; plausible positions are distinguished from independently confirmed positions. S2 permits null measurement time/day/depth and target day when no valid input exists. S3 permits null L0 stress until assessed. S4 requires null change, percentile and reference counts/years for unavailable triggers. Live application of 0001–0004 at 1e9c6e9 to rhvmwneyhonpgmletbqc remains conditional on certificate identity and recovery verification.
+- **Unchanged:** credential handling, Git ignore, RLS, column grants, access control and authorization rules. **Applying any live migration needs separate explicit authorization.**
+- **Contracts:** the user confirms the presented **CT-10, CT-01 and CT-05** directions. CT-03 v1 stays agreed.
 - **Parallel execution** with subagents is the default: exclusive file ownership; the parent coordinator is the only writer of shared state and decision records.
 - **Authorized:** the database loader (disposable local PostgreSQL only), offline exporter once its interface is agreed, coordinate research, quality diagnostics, operational readiness including the collector's network path, independent M2 preparation, and task-level commits. No merge, rebase or force-push.
 - **Forecasting:** no further experiments; archive acquisition and training deferred until the core system is connected; no operational model.
@@ -249,3 +280,11 @@ E3 borewell failure, E4 community water stress, E5 waterlogging and recharge, th
 ## Figures
 
 Use only the organizer's figures: 6,000–7,000 tanker bookings a day in October, a 6.85 m yearly fall, a 17% rainfall shortfall, and a crisis possibly lasting until July 2027. Do not use research.md's 62,565 monthly tanker figure.
+
+## Live schema authorization given to Codex (2026-11-29)
+
+The user wrote: “I explicitly approve schema amendments S1, S2, S3 and S4 exactly as presented in your latest report.” They also wrote: “For S1, preserve the distinction between plausible and confirmed coordinates. Do not present plausible coordinates as independently verified station locations.”
+
+The user retained conditional authorization for project `rhvmwneyhonpgmletbqc`, commit `1e9c6e9f81454485aa3e173d772ecbf75a234f30`, and migrations 0001 through 0004 in order. The user wrote: “Resolve the remaining pooler certificate identity and backup/recovery checks before applying the migrations. Do not disable certificate verification to bypass a connectivity problem.” They then directed: “Once the preflight conditions are satisfied: 1. Apply the four authorized migrations.”
+
+Codex completed that verified deployment and read-only browser verification; no new live role or production data was created. The latest brief accepts the result and reserves the first groundwater publication for Claude. The writer SQL remains a local proposal pending separate live authorization.

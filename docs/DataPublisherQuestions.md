@@ -56,6 +56,8 @@ I am working on a student project on groundwater monitoring around Hyderabad. It
 9. Which time zone are the timestamps in? Is each value an instantaneous reading or an average, and does the time mark the start or end of an interval? In 2021–2022 many readings fall at 03, 09, 15 and 21 hours, and later ones at 00, 06, 12 and 18. What changed?
 10. What do positive values mean (many are exactly +1.000, others between +25 and +35)? What do very large values such as 2,800,000 indicate?
 
+10a. At Pirjadiguda (Medipally) many recent readings are exactly +1.000. What do they indicate? At Kapra_1, several midnight readings rise sharply and fall back the same day. Is there a known sensor or logging cause?
+
 **D. Maintenance, pumping and wells**
 
 11. Is there a record of sensor maintenance, replacement, recalibration, relocation or outages, including June–July 2024 and June–July 2025, when many stations reported no data?
@@ -66,6 +68,7 @@ I am working on a student project on groundwater monitoring around Hyderabad. It
 **E. Use of the data**
 
 15. The portal lists the licence as "Other (Open)". May the data and charts derived from it be shown publicly with attribution, and how should the source be cited?
+16. For the 2025 groundwater resource assessment: what reuse terms apply to the mandal categories and extraction percentages, and where can the percentages for all mandals and matching mandal boundaries be obtained?
 
 Any partial answer would be useful. Thank you for publishing the data and for your time.
 

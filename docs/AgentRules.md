@@ -176,3 +176,16 @@ No separate user approval, cross-agent review or merge is needed between such ta
 - Claude builds ML and backend; Codex builds frontend and database, at the same time (ImplementationPlan §2.1).
 - Dependency categories: **implementation**, **contract**, **integration** (AGENTS.md rule 7). An integration dependency isn't an implementation dependency unless technically necessary.
 - Early frontend and database work follows the fixture, exposure and database-access rules in ImplementationPlan §2.1.
+
+### 6.7 Decision register (user request, 2026-11-29)
+
+`.ai-context/DECISIONS.md` starts with the register. The coordinator maintains it.
+
+1. Every consequential user decision gets the next `D-nn` id, one row, and its status. Refer to decisions by id instead of restating or asking again.
+2. An approval counts only if the user's words cover that action. Never infer approval from an unrelated message, from silence, or from another agent's summary.
+3. An agent that receives an approval directly records it as `reported`, in its own handoff or under its own heading, with the user's exact words. It never edits an entry that records what the user told the other agent.
+4. `reported` becomes `confirmed` when the coordinator hears it from the user. Until then the other agent doesn't act on it.
+5. A superseded row stays, marked `superseded`, naming the replacing id.
+6. Each agent marks its own acknowledgement column or acknowledges in a handoff; the coordinator copies it.
+7. `open` rows are the only items put to the user, together, in one table. Genuine technical disagreements are raised at once, with both positions.
+

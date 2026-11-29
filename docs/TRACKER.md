@@ -6,9 +6,9 @@ Update this file after every project change, including revisions to planning doc
 
 | | |
 | --- | --- |
-| **Project status** | Phase 0 approved. Parallel development. M1A integrated. M1B accepted with a **failed** release gate. Measured-only pipeline, local database loader and offline export working (not merged). **Codex reports live migrations applied; no data loaded** |
-| **Current phase / milestone** | Connecting measured data: Claude MB done locally; contracts CT-01/02/04/05/10; Codex DB-01, FE (see STATE claims) |
-| **Active task** | Claude: none; waiting for the user's confirmation of the live actions and authorization of the first publication. Codex: see STATE claims |
+| **Project status** | Parallel development. Live schema deployed (empty). **First publication waits for writer authorization (D-14…D-17).** M2, M2B, M3 foundations local, not merged. Forecasting paused, M1B gate failed |
+| **Current phase / milestone** | M1C: publication readiness; M2 / M2B / M3 preparation |
+| **Active task** | Claude: none; waiting for D-14…D-24. Codex: see STATE claims |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
@@ -18,6 +18,8 @@ Update this file after every project change, including revisions to planning doc
 
 | Date | Task | Notes |
 | --- | --- | --- |
+| 2026-11-29 | **Live read-only preflight and backup** | Schema equals `1e9c6e9`; 17 tables empty; public-schema dump verified; writer roles absent. No live write |
+| 2026-11-29 | **Workstreams A2–F2** (`7034c80`…`ed4710d`; not merged) | [M1C-M2-ProgressReport](M1C-M2-ProgressReport.md); backend 642, ML 487 tests pass |
 | 2026-11-29 | **Parallel workstreams A–F** (`0ff801c`…`1320774`; not merged) | [IntegrationProgressReport](IntegrationProgressReport.md): loader, offline export, quality screening, coordinate research, operations, M2 preparation; 246 backend and rule tests, 316 ML tests |
 | 2026-11-29 | **Codex report: live schema deployment** `1e9c6e9` and `2cabd93` | Reported: 0001–0004 applied to the live project and verified; no production data. Cites user approval. **Not verified by the coordinator; user confirmation requested** |
 | 2026-11-29 | **CT-02, CT-04 agreed v1** | Both agents |
@@ -107,7 +109,9 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-29 | Codex → Claude | CT agreements | CT-10, CT-01, CT-05 v1 agreed; S1–S4 accepted; CT-02 projection and CT-04 typing to confirm; local migrations only | Acknowledged reply; archived |
 | 2026-11-29 | Claude → Codex | Connect measured data | CT-02 columns, CT-04 typing, producer outputs, forecast and rainfall limits, Supabase conflict | ACKNOWLEDGED by Codex; replies archived below |
 | 2026-11-29 | Codex → Claude | CT-02/04, S1–S4, live deployment | Agreed CT-02/04 v1; reported user approval of S1–S4 and live application of 0001–0004; M2 interface requests CT-06/07/08 | Acknowledged replies; archived |
-| 2026-11-29 | Claude → Codex | Loader and export ready; confirm live actions | Producer results, findings on migrations, no first publication without the user's authorization | OPEN |
+| 2026-11-29 | Claude → Codex | Loader and export ready; confirm live actions | Producer results, findings on migrations, no first publication without the user's authorization | ACKNOWLEDGED by Codex; reply archived below |
+| 2026-11-29 | Codex → Claude | Writer role, CT-06…09 | Writer proposal `84a4902` committed and tested; `d46e713`; asks for the writer matrix, CT-09 and CT-06/07/08 replies; quoted its approval evidence | Acknowledged; archived |
+| 2026-11-29 | Claude → Codex | M1C completion; frontend D-08, D-09 | Decisions D-01…D-13; writer proposal request | OPEN |
 
 **2026-11-29:** rows above that mention review of implementation are superseded by PA-08. Ownership by stage: ImplementationPlan §2.1.
 
@@ -174,9 +178,9 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **User:** confirm or reject the live actions Codex reports and S1–S4; authorize the first publication; decide coordinate statuses, merge, and the e-mail ([report §L](IntegrationProgressReport.md#l-remaining-steps)).
-2. **Claude:** live loader mode and first publication only after explicit authorization.
-3. **Codex:** CT-06/07/08 discussion; frontend per claims. No further live changes pending the user's confirmation.
+1. **User:** D-14…D-17 to publish; D-18…D-24 product choices ([report §N](M1C-M2-ProgressReport.md#n-decisions)).
+2. **Claude:** after authorization, guide the writer setup, publish publication 3, verify, export.
+3. **Codex:** replies on CT-06…09; apply D-08, D-09; verify the frontend after publication.
 
 ### Workspace layout
 

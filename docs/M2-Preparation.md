@@ -18,6 +18,8 @@
 
 ## 2. Seasonal depth percentile (TRD §5.7.3)
 
+> Update 2026-11-29: the early-January defect described below is fixed (`6d5309e`). Current L0 work: [L0AndWatchReview](L0AndWatchReview.md); exploitation: [ExploitationData](ExploitationData.md).
+
 `season_depth_percentile` in `backend/pipeline/payload.py` matches the TRD on mid-rank ties (ties are defined in §5.3.3, reused here), the inclusive ±15 days, prior calendar years only, the 29 February anchor and "null below two prior years".
 
 **One divergence (defect in Claude's code, not fixed here).** For t0 in early January (about 1–15 January), the loop stops at the season instance of the previous year, so 21–31 December of the previous year are skipped although they are prior-year days inside the window. Vector "early January includes late December of the previous year": expected 66.7, current result 100.0. `watch.reference_changes` handles this by also visiting t0's year. Proposed fix: loop `range(first_year - 1, t0.year + 1)` and count each value under `min(year, t0.year - 1)`. The expected failure is strict, so the test must be updated with the fix. The fix changes stored values, so bump the payload or rule version in the processing fingerprint.

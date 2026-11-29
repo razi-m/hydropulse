@@ -1,0 +1,69 @@
+{
+  "version": "ct09-proposal-1",
+  "status": "proposal: CT-09 is not agreed; all data is synthetic; nothing can send",
+  "delivery": {
+    "channel": "whatsapp",
+    "statuses": ["pending", "sent", "failed", "unknown"],
+    "transitions": [[null, "pending"], ["pending", "sent"], ["pending", "failed"], ["pending", "unknown"], ["failed", "pending"]],
+    "pending_timeout_minutes": 30,
+    "max_attempts": 3,
+    "retryable_codes": ["provider_unavailable_not_accepted", "rate_limited"],
+    "permanent_codes": ["invalid_destination", "no_destination", "recipient_not_joined", "rejected_by_provider"],
+    "owner_columns": ["id", "user_id", "warning_id", "channel", "status", "updated_at"]
+  },
+  "eligibility": {
+    "base": {
+      "now": "2026-11-29T09:00:00+05:30",
+      "policy": {"required_consent_version": "consent-test-1", "accepted_criteria": ["criteria-test-1"]},
+      "candidate": {
+        "warning_id": 501,
+        "area_id": "ar_synthetic",
+        "warning": {"station_id": "st_synthetic", "status": "watch", "trigger": "observed", "severity_band": 2, "is_new_watch": true, "measured_at": "2026-11-27T18:00:00+05:30", "measurement_day": "2026-11-27", "evidence_band": "High", "action_text": "Synthetic action text."},
+        "outlook": {"available": false, "target_day": "2026-12-11"},
+        "station_last_measured_at": "2026-11-27T18:00:00+05:30",
+        "publication_kind": "normal",
+        "publication_is_current": true,
+        "publication_is_newest_normal": true,
+        "created_in_this_run": true
+      },
+      "subscriber": {"user_id": "00000000-0000-4000-8000-000000000001", "saved_area_ids": ["ar_synthetic"], "whatsapp_opt_in": true, "consent_version": "consent-test-1", "consent_at": "2026-11-20T10:00:00+05:30", "deletion_requested_at": null, "phone_verified": true},
+      "verification": {"verification_id": "ver-test-1", "warning_id": 501, "station_id": "st_synthetic", "measured_at": "2026-11-27T18:00:00+05:30", "outcome": "verified", "criteria_version": "criteria-test-1", "verified_by": "synthetic-reviewer", "verified_at": "2026-11-29T08:00:00+05:30"}
+    },
+    "cases": [
+      {"name": "synthetic verified watch is eligible", "expect": []},
+      {"name": "D-09 preliminary watch without a record", "set": {"verification": null}, "expect": ["preliminary_unverified"]},
+      {"name": "default policy accepts nothing", "set": {"policy": {}}, "expect": ["verification_criteria_not_accepted", "consent_not_current"]},
+      {"name": "verification did not pass", "set": {"verification.outcome": "inconclusive"}, "expect": ["verification_not_passed"]},
+      {"name": "verification of an earlier warning", "set": {"verification.warning_id": 400}, "expect": ["verification_for_other_inputs"]},
+      {"name": "verification dated in the future", "set": {"verification.verified_at": "2026-11-30T08:00:00+05:30"}, "expect": ["verification_incomplete"]},
+      {"name": "inputs stale after seven days", "set": {"now": "2026-12-05T09:00:00+05:30"}, "expect": ["station_stale", "input_stale"]},
+      {"name": "seventh day is still fresh", "set": {"now": "2026-12-04T23:00:00+05:30"}, "expect": []},
+      {"name": "stale input although the station is fresh", "set": {"now": "2026-12-05T09:00:00+05:30", "candidate.station_last_measured_at": "2026-12-04T18:00:00+05:30"}, "expect": ["input_stale"]},
+      {"name": "expired outlook with a forecast trigger", "set": {"candidate.warning.trigger": "forecast", "candidate.outlook": {"available": true, "target_day": "2026-11-28"}}, "expect": ["outlook_not_active"]},
+      {"name": "rolled back publication", "set": {"candidate.publication_is_newest_normal": false}, "expect": ["publication_rolled_back_or_superseded"]},
+      {"name": "not a normal publication", "set": {"candidate.publication_kind": "rollback"}, "expect": ["publication_not_normal"]},
+      {"name": "publication from an earlier run", "set": {"candidate.created_in_this_run": false}, "expect": ["publication_not_created_in_this_run"]},
+      {"name": "continuing watch", "set": {"candidate.warning.is_new_watch": false}, "expect": ["not_new_watch"]},
+      {"name": "insufficient data", "set": {"candidate.warning.status": "insufficient_data"}, "expect": ["not_watch"]},
+      {"name": "watch without severity", "set": {"candidate.warning.severity_band": null}, "expect": ["watch_incomplete"]},
+      {"name": "area not saved", "set": {"subscriber.saved_area_ids": []}, "expect": ["area_not_saved"]},
+      {"name": "consent withdrawn", "set": {"subscriber.whatsapp_opt_in": false}, "expect": ["not_opted_in"]},
+      {"name": "old consent version", "set": {"subscriber.consent_version": "consent-test-0"}, "expect": ["consent_not_current"]},
+      {"name": "deletion requested", "set": {"subscriber.deletion_requested_at": "2026-11-28T10:00:00+05:30"}, "expect": ["deletion_requested"]},
+      {"name": "phone not verified", "set": {"subscriber.phone_verified": false}, "expect": ["phone_not_verified"]}
+    ]
+  },
+  "consumer_fixtures": {
+    "note": "Shapes proposed for the browser. user_id is the signed-in synthetic user. Phone numbers are masked.",
+    "profiles": [{"user_id": "00000000-0000-4000-8000-000000000001", "whatsapp_opt_in": true, "consent_version": "consent-test-1", "consent_at": "2026-11-20T04:30:00+00:00", "deletion_requested_at": null}],
+    "saved_areas": [{"user_id": "00000000-0000-4000-8000-000000000001", "area_id": "ar_synthetic", "created_at": "2026-11-20T04:31:00+00:00"}],
+    "v_my_alert_status": [
+      {"id": 1, "warning_id": 501, "area_id": "ar_synthetic", "area_name": "Synthetic area", "channel": "whatsapp", "status": "pending", "updated_at": "2026-11-29T03:30:00+00:00", "measured_at": "2026-11-27T12:30:00+00:00", "issued_at": "2026-11-29T03:00:00+00:00"},
+      {"id": 2, "warning_id": 502, "area_id": "ar_synthetic", "area_name": "Synthetic area", "channel": "whatsapp", "status": "sent", "updated_at": "2026-11-22T03:30:00+00:00", "measured_at": "2026-11-20T12:30:00+00:00", "issued_at": "2026-11-22T03:00:00+00:00"},
+      {"id": 3, "warning_id": 503, "area_id": "ar_synthetic", "area_name": "Synthetic area", "channel": "whatsapp", "status": "failed", "updated_at": "2026-11-15T03:30:00+00:00", "measured_at": "2026-11-13T12:30:00+00:00", "issued_at": "2026-11-15T03:00:00+00:00"},
+      {"id": 4, "warning_id": 504, "area_id": "ar_synthetic", "area_name": "Synthetic area", "channel": "whatsapp", "status": "unknown", "updated_at": "2026-11-08T03:30:00+00:00", "measured_at": "2026-11-06T12:30:00+00:00", "issued_at": "2026-11-08T03:00:00+00:00"}
+    ],
+    "status_wording": {"pending": "Being sent", "sent": "Accepted by the messaging service (delivery not confirmed)", "failed": "Not sent", "unknown": "Outcome unknown; not sent again"},
+    "private_account": {"phoneMasked": "+91******0001", "areas": [{"id": "ar_synthetic", "name": "Synthetic area"}], "availableAreas": [{"id": "ar_synthetic", "name": "Synthetic area"}, {"id": "ar_synthetic_2", "name": "Second synthetic area"}], "alertsEnabled": true, "borewellProfiles": [], "deletionRequested": false}
+  }
+}

@@ -9,6 +9,7 @@ loader can assign database identifiers.
 
 from datetime import datetime, timedelta, timezone
 
+import numpy as np
 import pandas as pd
 
 from . import _ml  # noqa: F401
@@ -37,24 +38,33 @@ def day(value) -> str | None:
 
 
 def number(value, places: int = 3):
-    return None if value is None or pd.isna(value) else round(float(value), places)
+    # The same rounding as the daily-level table, so a day never shows two values.
+    return None if value is None or pd.isna(value) else float(np.round(float(value), places))
 
 
 def season_depth_percentile(series: pd.Series, t0) -> float | None:
-    """D(t0) among prior-year daily medians within 15 days of its day of year."""
+    """D(t0) among prior-year daily medians within 15 days of its day of year.
+
+    A window that wraps over New Year counts with the earlier year, as in the
+    Watch reference (``watch.reference_changes``).
+    """
     t0 = pd.Timestamp(t0)
     seen = history(series, t0)
-    values, years = [], set()
-    for year in range(seen.index.min().year - 1, t0.year):
+    if seen.empty or pd.isna(seen.get(t0)):
+        return None
+    boundary = pd.Timestamp(t0.year, 1, 1)
+    values, years, used = [], set(), set()
+    for year in range(seen.index.min().year - 1, t0.year + 1):
         centre = watch._anchor(year, t0.month, t0.day)
         for offset in range(-watch.SEASON_HALF_WINDOW, watch.SEASON_HALF_WINDOW + 1):
             end = centre + pd.Timedelta(days=offset)
-            if end >= pd.Timestamp(t0.year, 1, 1):
+            if end >= boundary or end in used:
                 continue
             value = seen.get(end)
             if value is not None and pd.notna(value):
+                used.add(end)
                 values.append(float(value))
-                years.add(year)
+                years.add(min(year, t0.year - 1))
     if len(years) < watch.MIN_REFERENCE_YEARS:
         return None
     return round(watch.midrank_percentile(float(seen[t0]), values), 1)

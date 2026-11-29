@@ -32,7 +32,7 @@ from . import checks, config as data_config, evaluations, ingest, payload, readt
 from .store import LockHeld, Store, StoreError
 
 SETTINGS = Path(__file__).resolve().parents[1] / "config" / "pipeline.json"
-RULES_VERSION = "warning-rules-v1"
+RULES_VERSION = "warning-rules-v2"
 DONE, FAILED, GATE, BUSY = 0, 1, 2, 3
 
 

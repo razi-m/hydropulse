@@ -316,6 +316,27 @@ def test_shared_read_time_vectors(case):
     assert {k: result[k] for k in case["expected"]} == case["expected"]
 
 
+def test_approved_coordinates_apply_only_to_the_exact_unshared_position(world):
+    world.run()
+    stations = {s["display_name"]: s for s in world.table("stations")}
+    def decision(name, latitude, longitude):
+        return {stations[name]["id"]: {"source_latitude": latitude, "source_longitude": longitude,
+                                       "station_code": "CODE1"}}
+    decided = {**decision("Falls", "17.4000", "78.4000"),
+               **decision("Steady", "17.4500", "78.4500"),   # shared: stays a conflict
+               **decision("Old", "17.0000", "78.0000")}      # position changed: ignored
+    code, record = world.run(coordinates=decided)
+    assert record["status"] == "succeeded" and len(world.store.index()["publications"]) == 2
+    after = {s["display_name"]: s for s in world.table("stations")}
+    assert after["Falls"]["coord_status"] == "plausible" and "CODE1" in after["Falls"]["coord_source"]
+    assert "not confirmed" in after["Falls"]["coord_note"]
+    assert after["Steady"]["coord_status"] == "conflict"
+    assert after["Old"]["coord_status"] == "unverified"
+    rows = {r["display_name"]: r for r in readtime.current_status(world.store, ISSUED)}
+    assert rows["Falls"]["display_latitude"] is not None
+    assert rows["Steady"]["display_latitude"] is None and rows["Old"]["display_latitude"] is None
+
+
 def report(outcome="failed"):
     version = {k: None for k in evaluations.VERSION_KEYS}
     version.update(id="mv_x", source_md5s=["a" * 32])

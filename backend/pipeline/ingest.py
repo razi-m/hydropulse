@@ -51,8 +51,30 @@ def _coordinate_status(stations: list) -> dict:
     return result
 
 
+PLAUSIBLE_NOTE = ("Plausible, not confirmed: the same publisher's two services agree and the "
+                  "position lies in the stated district. The exact well position is not "
+                  "independently verified.")
+
+
+def apply_coordinates(station: dict, decisions: dict) -> None:
+    """Apply an approved classification, only to the exact position it was made for."""
+    decision = decisions.get(station["id"])
+    if decision is None or station["coord_status"] != "unverified":
+        return  # a shared position stays a conflict whatever an older decision says
+    position = (f"{float(station['source_latitude']):.4f}",
+                f"{float(station['source_longitude']):.4f}")
+    if position != (decision["source_latitude"], decision["source_longitude"]):
+        return
+    station["coord_status"] = "plausible"
+    station["coord_source"] = (
+        f"Position as published by the source; India-WRIS station {decision['station_code']} "
+        "(same publisher); district boundary check")
+    station["coord_note"] = PLAUSIBLE_NOTE
+
+
 def ingest(sources: list[Source], pilot_districts: list, notes: dict,
-           cleaning: validation.CleaningConfig = validation.CleaningConfig()) -> Ingest:
+           cleaning: validation.CleaningConfig = validation.CleaningConfig(),
+           coordinates: dict | None = None) -> Ingest:
     pilot_districts = {normalize_district(d) for d in pilot_districts}
     registry, cache, files = StationRegistry(), {}, []
     for source in sources:
@@ -99,7 +121,9 @@ def ingest(sources: list[Source], pilot_districts: list, notes: dict,
         note = notes.get(station["id"], {})
         station["coord_status"], station["coord_note"] = status[station["id"]]
         station["is_pilot"] = not note.get("pilot_excluded", False)
-        station["quality_note"] = note.get("quality_note")
+        # Only wording written for the public is published.
+        station["quality_note"] = note.get("public_note")
+        apply_coordinates(station, coordinates or {})
         stations.append(station)
     pilot = {s["id"] for s in stations if s["is_pilot"]}
 

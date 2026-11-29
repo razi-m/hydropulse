@@ -4,11 +4,16 @@
     "st_9635c3144c9d": {
       "quality_note": "Daily levels repeatedly plateau near 74.53-74.63 m below ground (24% of valid days in the M1A audit). The cause is unknown. Treat as a data-quality limitation.",
       "pilot_excluded": false,
-      "plateau_band_m": [74.53, 74.63]
+      "plateau_band_m": [
+        74.53,
+        74.63
+      ],
+      "public_note": "Daily levels repeatedly level off at about 74.5 to 74.6 m below ground. The cause is unknown, so treat these values with caution."
     },
     "st_7e3f920ee0df": {
       "quality_note": "Conflicting duplicate readings: two series appear under one station name and position. Excluded from the pilot.",
-      "pilot_excluded": true
+      "pilot_excluded": true,
+      "public_note": "Conflicting readings appear under this station name and position. It is not included."
     }
   }
 }

@@ -33,6 +33,7 @@ from .store import LockHeld, Store, StoreError
 
 SETTINGS = Path(__file__).resolve().parents[1] / "config" / "pipeline.json"
 RULES_VERSION = "warning-rules-v2"
+COORDINATES = ml_paths.ML_ROOT / "coordinate_decisions.json"
 DONE, FAILED, GATE, BUSY = 0, 1, 2, 3
 
 
@@ -40,11 +41,17 @@ def load_settings(path: Path = SETTINGS) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def coordinate_decisions(path: Path = COORDINATES) -> dict:
+    """Approved coordinate classifications by station id."""
+    return json.loads(path.read_text(encoding="utf-8"))["stations"] if path.is_file() else {}
+
+
 def now_ist() -> datetime:
     return datetime.now(payload.IST).replace(microsecond=0)
 
 
-def fingerprint(selected: list, settings: dict, notes: dict, evaluation: dict | None) -> str:
+def fingerprint(selected: list, settings: dict, notes: dict, evaluation: dict | None,
+                coordinates: dict) -> str:
     """TRD section 4 step 3, extended with everything else that changes the outputs."""
     version = (evaluation or {}).get("model_version", {})
     parts = {
@@ -54,6 +61,7 @@ def fingerprint(selected: list, settings: dict, notes: dict, evaluation: dict | 
         "model_config_version": version.get("model_config_version"),
         "pipeline_config": hashlib.sha256(canonical_json(settings).encode()).hexdigest(),
         "station_notes": hashlib.sha256(canonical_json(notes).encode()).hexdigest(),
+        "coordinates": hashlib.sha256(canonical_json(coordinates).encode()).hexdigest(),
         "evaluation": None if evaluation is None else hashlib.sha256(
             canonical_json(evaluation["evaluation"]).encode()).hexdigest(),
         "warning_rules": RULES_VERSION, "payload_schema": payload.SCHEMA_VERSION,
@@ -132,7 +140,8 @@ def _refresh(store: Store, selected: list, record: dict, published: dict | None,
 def run(store: Store, dirs, settings: dict, trigger: str = "manual", force: bool = False,
         dry_run: bool = False, issued: datetime | None = None,
         artifacts_root: Path = ml_paths.ARTIFACTS_ROOT,
-        notes: dict | None = None) -> tuple[int, dict]:
+        notes: dict | None = None,
+        coordinates: dict | None = None) -> tuple[int, dict]:
     notes = station_notes() if notes is None else notes
     roots = [dirs.raw, dirs.download, dirs.manifests, store.root, artifacts_root,
              Path(__file__).resolve().parents[2]]
@@ -148,7 +157,8 @@ def run(store: Store, dirs, settings: dict, trigger: str = "manual", force: bool
         try:
             selected = sources.resolve(dirs, settings["dataset"])
             evaluation = evaluations.load(artifacts_root / settings["evaluation_report"])
-            mark = fingerprint(selected, settings, notes, evaluation)
+            decided = coordinate_decisions() if coordinates is None else coordinates
+            mark = fingerprint(selected, settings, notes, evaluation, decided)
             record["processing_fingerprint"] = mark
             done = [e for e in store.index()["publications"]
                     if e["processing_fingerprint"] == mark]
@@ -157,7 +167,8 @@ def run(store: Store, dirs, settings: dict, trigger: str = "manual", force: bool
                               note=f"already published as {done[0]['publication_id']}")
                 code = DONE
             else:
-                ingested = ingest.ingest(selected, settings["pilot_districts"], notes)
+                ingested = ingest.ingest(selected, settings["pilot_districts"], notes,
+                                         coordinates=decided)
                 current = store.current()
                 previous = store.read(current, "manifest") if current else None
                 gates = ingest.quality_gates(

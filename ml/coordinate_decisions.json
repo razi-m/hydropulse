@@ -1,0 +1,815 @@
+{
+ "version": "coordinates-v1",
+ "decision": "User approval 2026-11-29: apply the 100 proposed plausible classifications; never confirmed without independent evidence; conflicting and unverified stations stay unmapped",
+ "status": "plausible",
+ "method": "unshared source position; inside the stated district polygon; India-WRIS station of the same name and district within 100 m; at least 3 and at least half of same-time readings equal",
+ "independence": "India-WRIS repeats the same publisher's station record; only district containment is independent",
+ "evidence": {
+  "report": "docs/StationCoordinateReport.md",
+  "access_date": "2026-11-28",
+  "verification_csv_sha256": "aa7699d8ab9c630bc9a567ca6ad257b2ce902af2022cd952d0faf880699a4af8",
+  "series_link_csv_sha256": "8a04f02a8f1c0675d0ce24e2e0b21a15873a07a46ef55756b41c64937230ae77"
+ },
+ "stations": {
+  "st_03a5fb5944ca": {
+   "source_latitude": "17.3510",
+   "source_longitude": "78.4580",
+   "station_code": "TSGWDNHP0135",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_03bb0006f052": {
+   "source_latitude": "17.2019",
+   "source_longitude": "78.1039",
+   "station_code": "TSGWD_1619",
+   "distance_m": 5.0,
+   "readings_equal": 10,
+   "readings_compared": 10
+  },
+  "st_07fb685ecc5d": {
+   "source_latitude": "17.4625",
+   "source_longitude": "78.5614",
+   "station_code": "TSGWDNHP0344",
+   "distance_m": 1.2,
+   "readings_equal": 4,
+   "readings_compared": 8
+  },
+  "st_095cd0658ead": {
+   "source_latitude": "16.9106",
+   "source_longitude": "78.6054",
+   "station_code": "TSGWDNHP0007",
+   "distance_m": 6.2,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_0d1335ac13ef": {
+   "source_latitude": "17.4939",
+   "source_longitude": "78.5081",
+   "station_code": "TSGWD_1374",
+   "distance_m": 4.8,
+   "readings_equal": 10,
+   "readings_compared": 10
+  },
+  "st_0e7679ab424b": {
+   "source_latitude": "17.4969",
+   "source_longitude": "78.5126",
+   "station_code": "TSGWDNHP0354",
+   "distance_m": 5.4,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_0f981712830a": {
+   "source_latitude": "17.0478",
+   "source_longitude": "78.6359",
+   "station_code": "TSGWDNHP0003",
+   "distance_m": 4.4,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_0fad4be788f5": {
+   "source_latitude": "17.5432",
+   "source_longitude": "78.5147",
+   "station_code": "TSGWDNHP0353",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_16660a71b89d": {
+   "source_latitude": "17.4193",
+   "source_longitude": "78.3528",
+   "station_code": "TSGWDNHP0544",
+   "distance_m": 3.8,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_17bc9618eac7": {
+   "source_latitude": "17.0289",
+   "source_longitude": "78.1070",
+   "station_code": "TSGWDNHP0021",
+   "distance_m": 2.2,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_1cdb44a51443": {
+   "source_latitude": "17.4547",
+   "source_longitude": "78.5594",
+   "station_code": "TSGWDNHP0054",
+   "distance_m": 5.6,
+   "readings_equal": 11,
+   "readings_compared": 15
+  },
+  "st_1cff98d0f0d4": {
+   "source_latitude": "17.2579",
+   "source_longitude": "78.5867",
+   "station_code": "TSGWDNHP0001",
+   "distance_m": 3.9,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_1d9dab0ff00b": {
+   "source_latitude": "17.3718",
+   "source_longitude": "78.5744",
+   "station_code": "TSGWDNHP0339",
+   "distance_m": 0.0,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_1eab2b534151": {
+   "source_latitude": "17.2206",
+   "source_longitude": "78.7598",
+   "station_code": "TSGWDNHP0002",
+   "distance_m": 1.5,
+   "readings_equal": 15,
+   "readings_compared": 15
+  },
+  "st_1fb8804380de": {
+   "source_latitude": "17.3797",
+   "source_longitude": "78.1848",
+   "station_code": "TSGWDNHP0017",
+   "distance_m": 3.9,
+   "readings_equal": 8,
+   "readings_compared": 12
+  },
+  "st_202cffa57d94": {
+   "source_latitude": "17.4640",
+   "source_longitude": "78.4281",
+   "station_code": "TSGWDNHP0356",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_2e8a71930c52": {
+   "source_latitude": "17.1153",
+   "source_longitude": "78.5346",
+   "station_code": "TSGWDNHP0006",
+   "distance_m": 3.5,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_31fa9cd9b0fe": {
+   "source_latitude": "17.3438",
+   "source_longitude": "78.2977",
+   "station_code": "TSGWDNHP0013",
+   "distance_m": 2.4,
+   "readings_equal": 16,
+   "readings_compared": 16
+  },
+  "st_343c5e601a38": {
+   "source_latitude": "17.1717",
+   "source_longitude": "78.2948",
+   "station_code": "TSGWDNHP0011",
+   "distance_m": 6.2,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_3498bed42466": {
+   "source_latitude": "17.3312",
+   "source_longitude": "78.5368",
+   "station_code": "TSGWDNHP0565",
+   "distance_m": 6.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_356f7fa2b45f": {
+   "source_latitude": "17.3386",
+   "source_longitude": "78.5791",
+   "station_code": "TSGWDNHP0564",
+   "distance_m": 6.0,
+   "readings_equal": 4,
+   "readings_compared": 8
+  },
+  "st_37d256ada17d": {
+   "source_latitude": "16.9820",
+   "source_longitude": "78.2883",
+   "station_code": "TSGWDNHP0009",
+   "distance_m": 3.2,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_41e09ac10c5d": {
+   "source_latitude": "17.0619",
+   "source_longitude": "78.7689",
+   "station_code": "TSGWD_1610",
+   "distance_m": 5.0,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_455ac527373f": {
+   "source_latitude": "17.3778",
+   "source_longitude": "78.5607",
+   "station_code": "TSGWDNHP0338",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_46336c0f628c": {
+   "source_latitude": "17.4270",
+   "source_longitude": "78.5056",
+   "station_code": "TSGWDNHP0142",
+   "distance_m": 3.4,
+   "readings_equal": 4,
+   "readings_compared": 8
+  },
+  "st_4679aa8ee563": {
+   "source_latitude": "17.5208",
+   "source_longitude": "78.6594",
+   "station_code": "TSGWDNHP0048",
+   "distance_m": 3.9,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_486c12f77b18": {
+   "source_latitude": "17.4837",
+   "source_longitude": "78.5365",
+   "station_code": "TSGWDNHP0347",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_48d14b0105c6": {
+   "source_latitude": "17.3381",
+   "source_longitude": "78.5346",
+   "station_code": "TSGWDNHP0559",
+   "distance_m": 4.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_4909749aa2a9": {
+   "source_latitude": "17.4369",
+   "source_longitude": "78.5621",
+   "station_code": "TSGWDNHP0334",
+   "distance_m": 3.3,
+   "readings_equal": 5,
+   "readings_compared": 5
+  },
+  "st_4c3778b199f3": {
+   "source_latitude": "17.5627",
+   "source_longitude": "78.5226",
+   "station_code": "TSGWDNHP0057",
+   "distance_m": 4.4,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_4ff6bce8ec0a": {
+   "source_latitude": "17.4452",
+   "source_longitude": "78.5786",
+   "station_code": "TSGWDNHP0342",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_53fff9b46bbb": {
+   "source_latitude": "17.1265",
+   "source_longitude": "78.0126",
+   "station_code": "TSGWDNHP0020",
+   "distance_m": 3.5,
+   "readings_equal": 9,
+   "readings_compared": 9
+  },
+  "st_592065a27b2f": {
+   "source_latitude": "17.3982",
+   "source_longitude": "78.5313",
+   "station_code": "TSGWDNHP0341",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_5a4f33da4cfc": {
+   "source_latitude": "17.4057",
+   "source_longitude": "78.6023",
+   "station_code": "TSGWDNHP0052",
+   "distance_m": 6.7,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_5afda7022f8f": {
+   "source_latitude": "17.3850",
+   "source_longitude": "78.4740",
+   "station_code": "TSGWDNHP0145",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_5b8d49cc4f9b": {
+   "source_latitude": "17.3810",
+   "source_longitude": "78.4850",
+   "station_code": "TSGWDNHP0136",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_5c80884b2dad": {
+   "source_latitude": "17.5086",
+   "source_longitude": "78.4761",
+   "station_code": "TSGWDNHP0362",
+   "distance_m": 3.6,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_5fa9dc498c6e": {
+   "source_latitude": "17.4419",
+   "source_longitude": "78.3538",
+   "station_code": "TSGWDNHP0541",
+   "distance_m": 6.9,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_6033fd4a1f30": {
+   "source_latitude": "16.9062",
+   "source_longitude": "78.7259",
+   "station_code": "TSGWDNHP0004",
+   "distance_m": 5.0,
+   "readings_equal": 15,
+   "readings_compared": 15
+  },
+  "st_63acd3b8fb8e": {
+   "source_latitude": "17.3610",
+   "source_longitude": "78.5080",
+   "station_code": "TSGWDNHP0146",
+   "distance_m": 0.0,
+   "readings_equal": 7,
+   "readings_compared": 11
+  },
+  "st_67dd549de04f": {
+   "source_latitude": "17.2259",
+   "source_longitude": "78.3351",
+   "station_code": "TSGWDNHP0012",
+   "distance_m": 3.9,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_6dcf11ac3218": {
+   "source_latitude": "17.3158",
+   "source_longitude": "78.5819",
+   "station_code": "TSGWDNHP0560",
+   "distance_m": 3.0,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_72126459d9ff": {
+   "source_latitude": "17.2255",
+   "source_longitude": "78.1691",
+   "station_code": "TSGWDNHP0018",
+   "distance_m": 4.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_72e755954149": {
+   "source_latitude": "17.3822",
+   "source_longitude": "78.4496",
+   "station_code": "TSGWDNHP0131",
+   "distance_m": 6.3,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_7ac5fe6e8829": {
+   "source_latitude": "17.4681",
+   "source_longitude": "78.6111",
+   "station_code": "TSGWD_1383",
+   "distance_m": 5.0,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_7c343326de39": {
+   "source_latitude": "17.2761",
+   "source_longitude": "78.2231",
+   "station_code": "TSGWD_1612",
+   "distance_m": 4.8,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_7e44db5fe94b": {
+   "source_latitude": "17.3239",
+   "source_longitude": "78.0639",
+   "station_code": "TSGWD_1590",
+   "distance_m": 1.7,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_7fc212aed36c": {
+   "source_latitude": "17.4876",
+   "source_longitude": "78.5640",
+   "station_code": "TSGWDNHP0349",
+   "distance_m": 3.8,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_7ff4ce55ce37": {
+   "source_latitude": "17.4324",
+   "source_longitude": "78.1882",
+   "station_code": "TSGWDNHP0015",
+   "distance_m": 3.4,
+   "readings_equal": 8,
+   "readings_compared": 11
+  },
+  "st_840ed72cc742": {
+   "source_latitude": "17.5411",
+   "source_longitude": "78.4378",
+   "station_code": "TSGWDNHP0361",
+   "distance_m": 2.6,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_8642b77b3ef1": {
+   "source_latitude": "17.4524",
+   "source_longitude": "78.4339",
+   "station_code": "TSGWDNHP0130",
+   "distance_m": 5.4,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_8b47e0987520": {
+   "source_latitude": "17.2500",
+   "source_longitude": "78.3681",
+   "station_code": "TSGWD_1622",
+   "distance_m": 4.7,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_9635c3144c9d": {
+   "source_latitude": "17.5432",
+   "source_longitude": "78.3802",
+   "station_code": "TSGWDNHP0055",
+   "distance_m": 7.3,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_96aec5ea315b": {
+   "source_latitude": "17.4818",
+   "source_longitude": "78.6528",
+   "station_code": "TSGWDNHP0049",
+   "distance_m": 5.3,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_96d0a21387c3": {
+   "source_latitude": "17.4811",
+   "source_longitude": "78.3969",
+   "station_code": "TSGWD_1387",
+   "distance_m": 4.8,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_9ae43a52f70d": {
+   "source_latitude": "17.4905",
+   "source_longitude": "78.5783",
+   "station_code": "TSGWDNHP0348",
+   "distance_m": 5.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_9c6850fda581": {
+   "source_latitude": "17.1991",
+   "source_longitude": "78.4704",
+   "station_code": "TSGWDNHP0022",
+   "distance_m": 1.5,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_9c99c58e5fee": {
+   "source_latitude": "17.4410",
+   "source_longitude": "78.5090",
+   "station_code": "TSGWDNHP0143",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_9e62f12ce8b1": {
+   "source_latitude": "17.4092",
+   "source_longitude": "78.4847",
+   "station_code": "TSGWDNHP0137",
+   "distance_m": 0.2,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_9e7e89cc447e": {
+   "source_latitude": "17.4423",
+   "source_longitude": "78.4439",
+   "station_code": "TSGWDNHP0129",
+   "distance_m": 4.0,
+   "readings_equal": 8,
+   "readings_compared": 12
+  },
+  "st_a4936c590b4b": {
+   "source_latitude": "17.3076",
+   "source_longitude": "78.1082",
+   "station_code": "TSGWDNHP0016",
+   "distance_m": 4.9,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_a63de5cbb3c1": {
+   "source_latitude": "17.4198",
+   "source_longitude": "78.3885",
+   "station_code": "TSGWDNHP0542",
+   "distance_m": 3.7,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_aaca337f8a7e": {
+   "source_latitude": "16.9439",
+   "source_longitude": "78.3294",
+   "station_code": "TSGWD_1599",
+   "distance_m": 4.8,
+   "readings_equal": 10,
+   "readings_compared": 10
+  },
+  "st_ad4cfa8db919": {
+   "source_latitude": "17.4832",
+   "source_longitude": "78.3368",
+   "station_code": "TSGWDNHP0538",
+   "distance_m": 4.9,
+   "readings_equal": 4,
+   "readings_compared": 8
+  },
+  "st_ae800b632198": {
+   "source_latitude": "17.3976",
+   "source_longitude": "78.4453",
+   "station_code": "TSGWDNHP0132",
+   "distance_m": 6.8,
+   "readings_equal": 5,
+   "readings_compared": 8
+  },
+  "st_affdd869be36": {
+   "source_latitude": "17.3361",
+   "source_longitude": "78.4114",
+   "station_code": "TSGWDNHP0553",
+   "distance_m": 5.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_b117d9c75446": {
+   "source_latitude": "17.5265",
+   "source_longitude": "78.5418",
+   "station_code": "TSGWDNHP0350",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_b162db1a59de": {
+   "source_latitude": "17.3658",
+   "source_longitude": "78.4169",
+   "station_code": "TSGWDNHP0556",
+   "distance_m": 2.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_b2249c329abc": {
+   "source_latitude": "17.4458",
+   "source_longitude": "78.3641",
+   "station_code": "TSGWDNHP0546",
+   "distance_m": 5.5,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_b3c4030ad304": {
+   "source_latitude": "17.4021",
+   "source_longitude": "78.5619",
+   "station_code": "TSGWDNHP0060",
+   "distance_m": 5.8,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_b9e67d38035d": {
+   "source_latitude": "17.3290",
+   "source_longitude": "78.6056",
+   "station_code": "TSGWDNHP0561",
+   "distance_m": 5.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_ba6db7b3d433": {
+   "source_latitude": "17.3740",
+   "source_longitude": "78.4370",
+   "station_code": "TSGWDNHP0133",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_ba7f36236300": {
+   "source_latitude": "17.5116",
+   "source_longitude": "78.4446",
+   "station_code": "TSGWDNHP0359",
+   "distance_m": 4.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_bbbc08b4e560": {
+   "source_latitude": "17.4367",
+   "source_longitude": "78.5649",
+   "station_code": "TSGWDNHP0053",
+   "distance_m": 5.3,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_c09ee8b9e215": {
+   "source_latitude": "17.1169",
+   "source_longitude": "78.3789",
+   "station_code": "TSGWD_1609",
+   "distance_m": 5.0,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_c2cecdb6bf60": {
+   "source_latitude": "17.6569",
+   "source_longitude": "78.6953",
+   "station_code": "TSGWDNHP0059",
+   "distance_m": 5.5,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_c7d91174cb0d": {
+   "source_latitude": "16.8265",
+   "source_longitude": "78.3664",
+   "station_code": "TSGWDNHP0008",
+   "distance_m": 2.1,
+   "readings_equal": 7,
+   "readings_compared": 11
+  },
+  "st_c8f3045dc782": {
+   "source_latitude": "17.6741",
+   "source_longitude": "78.4732",
+   "station_code": "TSGWDNHP0056",
+   "distance_m": 3.7,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_caac8ed52447": {
+   "source_latitude": "17.4350",
+   "source_longitude": "78.6132",
+   "station_code": "TSGWDNHP0051",
+   "distance_m": 4.7,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_cf0aaf288ef7": {
+   "source_latitude": "17.5497",
+   "source_longitude": "78.4600",
+   "station_code": "TSGWD_1380",
+   "distance_m": 2.4,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_d2822932d0a6": {
+   "source_latitude": "17.3330",
+   "source_longitude": "78.4840",
+   "station_code": "TSGWDNHP0134",
+   "distance_m": 0.0,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_d80cb1bd64de": {
+   "source_latitude": "17.3308",
+   "source_longitude": "78.5736",
+   "station_code": "TSGWDNHP0562",
+   "distance_m": 2.7,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_d93b0776ca66": {
+   "source_latitude": "16.8541",
+   "source_longitude": "78.5321",
+   "station_code": "TSGWDNHP0005",
+   "distance_m": 6.2,
+   "readings_equal": 11,
+   "readings_compared": 11
+  },
+  "st_db6b96637fa2": {
+   "source_latitude": "17.4997",
+   "source_longitude": "78.4128",
+   "station_code": "TSGWDNHP0358",
+   "distance_m": 3.4,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_dba1285d5237": {
+   "source_latitude": "17.4220",
+   "source_longitude": "78.5120",
+   "station_code": "TSGWDNHP0144",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_dddc88522aae": {
+   "source_latitude": "17.4558",
+   "source_longitude": "78.5810",
+   "station_code": "TSGWDNHP0346",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_dfc99221eb92": {
+   "source_latitude": "17.0898",
+   "source_longitude": "78.0394",
+   "station_code": "TSGWDNHP0019",
+   "distance_m": 4.4,
+   "readings_equal": 5,
+   "readings_compared": 9
+  },
+  "st_e24e0b71cc1b": {
+   "source_latitude": "17.1194",
+   "source_longitude": "78.0750",
+   "station_code": "TSGWD_1600",
+   "distance_m": 4.9,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_e7c73b6bb402": {
+   "source_latitude": "17.1104",
+   "source_longitude": "78.2718",
+   "station_code": "TSGWDNHP0537",
+   "distance_m": 0.6,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_e9060fb6f773": {
+   "source_latitude": "17.4714",
+   "source_longitude": "78.5386",
+   "station_code": "TSGWDNHP0343",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_ec426863af05": {
+   "source_latitude": "17.3244",
+   "source_longitude": "78.6011",
+   "station_code": "TSGWDNHP0563",
+   "distance_m": 0.9,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_edb906bafff3": {
+   "source_latitude": "17.3389",
+   "source_longitude": "78.6281",
+   "station_code": "TSGWD_1593",
+   "distance_m": 4.8,
+   "readings_equal": 12,
+   "readings_compared": 12
+  },
+  "st_eefcb73bc526": {
+   "source_latitude": "17.3921",
+   "source_longitude": "78.5537",
+   "station_code": "TSGWDNHP0337",
+   "distance_m": 0.0,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_ef4be8522a92": {
+   "source_latitude": "17.3574",
+   "source_longitude": "78.5353",
+   "station_code": "TSGWDNHP0558",
+   "distance_m": 4.0,
+   "readings_equal": 4,
+   "readings_compared": 8
+  },
+  "st_ef776766fef0": {
+   "source_latitude": "17.6022",
+   "source_longitude": "78.6326",
+   "station_code": "TSGWDNHP0058",
+   "distance_m": 4.2,
+   "readings_equal": 14,
+   "readings_compared": 14
+  },
+  "st_f2e131e04e41": {
+   "source_latitude": "17.4979",
+   "source_longitude": "78.5442",
+   "station_code": "TSGWDNHP0351",
+   "distance_m": 0.0,
+   "readings_equal": 8,
+   "readings_compared": 8
+  },
+  "st_f42a680dab04": {
+   "source_latitude": "17.4354",
+   "source_longitude": "78.4830",
+   "station_code": "TSGWDNHP0147",
+   "distance_m": 2.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_f475154add68": {
+   "source_latitude": "17.5063",
+   "source_longitude": "78.4266",
+   "station_code": "TSGWDNHP0360",
+   "distance_m": 1.5,
+   "readings_equal": 7,
+   "readings_compared": 7
+  },
+  "st_fb8a5c110d0b": {
+   "source_latitude": "17.4615",
+   "source_longitude": "78.3357",
+   "station_code": "TSGWDNHP0086",
+   "distance_m": 5.2,
+   "readings_equal": 4,
+   "readings_compared": 4
+  },
+  "st_fccf0338abc8": {
+   "source_latitude": "17.4839",
+   "source_longitude": "78.4122",
+   "station_code": "TSGWDNHP0357",
+   "distance_m": 0.0,
+   "readings_equal": 3,
+   "readings_compared": 3
+  }
+ }
+}

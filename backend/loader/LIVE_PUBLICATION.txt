@@ -1,0 +1,176 @@
+LIVE PUBLICATION: OPERATOR PROCEDURE
+Project rhvmwneyhonpgmletbqc. Prepared 2026-11-29. NOT YET RUN.
+
+Nothing below that writes to the live project may be run until the user has
+authorized it (decisions D-05 and D-06). Steps marked [USER] need a password
+typed by the user; never paste a password or connection string into chat, a
+command line, a script or a tracked file.
+
+0. STATE FOUND BY THE READ-ONLY PREFLIGHT (2026-11-29)
+   PostgreSQL 17.12. The public schema equals the fingerprint of migrations
+   0001-0004 at 1e9c6e9 (schema_1e9c6e9.json). All 17 publication tables empty.
+   No other object in public. Writer roles absent. Database about 12 MB.
+   PUBLIC gives: CONNECT and TEMP on the database, USAGE on schema public.
+   The publication adds about 113 MB (about 125 MB afterwards; measured locally).
+
+1. NEEDED AUTHORIZATION
+   a. Apply db/proposals/production_writer.sql (commit 84a4902), unchanged, to the
+      project: two roles (hydropulse_writer, hydropulse_producer), grants and
+      publisher_* policies. No change to existing tables, data or browser roles.
+   b. Set the password of hydropulse_producer.
+   c. Publish local publication 3 as that role.
+
+2. SHARED SETTINGS (PowerShell)
+   $hostName = '<Session pooler host, from the dashboard "Connect" panel>'
+   $ca   = 'D:\Projects\HydroPulse-Data\certificates\supabase-prod-ca-2021.crt'
+   $psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
+   $ref  = 'rhvmwneyhonpgmletbqc'
+   $own  = "host=$hostName port=5432 dbname=postgres user=postgres.$ref " +
+           "sslmode=verify-full sslrootcert=" + $ca.Replace('\','/')
+   Make sure no PG* environment variable is set (Get-ChildItem env:PG*).
+
+   Root certificate: "Supabase Root 2021 CA", expires 2031-04-26.
+   Source: https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+   (named for Studio's download button in github.com/supabase/supabase,
+   apps/studio/hooks/custom-content/custom-content.json).
+   SHA-256 of the certificate (DER):
+     80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA
+   The loader accepts no other root. Comparing it with the dashboard's own download
+   (Database settings, SSL configuration) is an optional second check.
+
+3. OPTIONAL SCHEMA BACKUP BEFORE ANY CHANGE [USER, read only]
+   $dir = 'D:\Projects\HydroPulse-Data\backups'; New-Item -ItemType Directory -Force $dir
+   & 'C:\Program Files\PostgreSQL\18\bin\pg_dump.exe' -d $own --schema=public -Fc `
+       -f "$dir\public-before-writer.dump"
+
+4. APPLY THE WRITER SQL [USER, after authorization 1a]
+   git -C D:\Projects\HydroPulse-Codex diff --quiet 84a4902 -- db/proposals/production_writer.sql
+   $LASTEXITCODE      # must be 0
+   & $psql -X -v ON_ERROR_STOP=1 -d $own `
+       -f D:\Projects\HydroPulse-Codex\db\proposals\production_writer.sql
+   The file is one transaction and fails if the roles already exist.
+   (SHA-256 of the checked-out file on 2026-11-29:
+   cd01130098b8edbb7c1eb0c3d1cbf8c6bc020add28fe27610aa3b9da41970372)
+
+5. SET THE WRITER PASSWORD [USER, after authorization 1b]
+   Generate 32 or more random letters and digits in a password manager.
+   & $psql -X -d $own
+   At the prompt:   \password hydropulse_producer     (typed twice, not echoed;
+   psql sends only the SCRAM verifier, so the password isn't in server logs)
+   Then:            \q
+
+6. STORE THE WRITER CONNECTION STRING [USER]
+   notepad "D:\Projects\Datanyx'26\backend\.env.writer"
+   One line (save with exactly this file name, not .env.writer.txt):
+   HYDROPULSE_LIVE_DSN="host=<pooler host> port=5432 dbname=postgres user=hydropulse_producer.<project ref> password=<password>"
+   Check that Git ignores it:
+   git -C "D:\Projects\Datanyx'26" check-ignore backend/.env.writer
+   Don't copy it into a worktree. The publisher never needs backend\.env.
+
+7. PUBLISH (after authorization 1c)
+   cd D:\Projects\HydroPulse-Claude
+   $py    = 'D:\Projects\HydroPulse-Claude\ml\.venv\Scripts\python.exe'
+   $store = 'D:\Projects\HydroPulse-Claude\ml\artifacts\publications'
+   $live  = '--live','--project-ref','rhvmwneyhonpgmletbqc','--sslrootcert',$ca,
+            '--env-file',"D:\Projects\Datanyx'26\backend\.env.writer"
+
+   7.1  & $py -m backend.loader preflight @live
+        Required: exit 0; verdict.may_publish_with_this_connection = true;
+        publication_tables_empty = true; blocking = [].
+   7.2  & $py -m backend.loader load --dry-run --store $store --publication 3 @live
+        Required: would = "publish"; refusals_for_this_connection = []; payload
+        readings 470501, daily_levels 118835, areas / outlooks / warnings 146,
+        status counts 75 insufficient, 61 no unusual, 10 watch.
+   7.3  & $py -m backend.loader load --store $store --publication 3 --trigger initial @live
+        Required: status "succeeded". Locally 17 s; allow several minutes over the
+        network. The session sets statement_timeout 10 min (the project default,
+        2 min, could cut a large statement short).
+   7.4  & $py -m backend.loader verify --store $store --publication 3 @live
+        Required: matches = true. Content hashes equal to the local rehearsal:
+        readings     5fc745a2e769bb8724f5973c6f9334b34d5b9476da2f694a19034e5f5905737d
+        daily_levels d95e7c18c2be0cd7dc596e3434285f27744c9ae34647cf84bae7c357929f61ef
+   7.5  & $py -m backend.loader load --store $store --publication 3 @live
+        Required: "skipped_unchanged". Then status @live.
+
+   load and rollback refuse every login except hydropulse_producer, and refuse if
+   the schema or the writer's privileges differ from the reference.
+
+8. PUBLIC VIEW CHECK [USER, SQL editor, read only]
+   BEGIN READ ONLY; SET LOCAL ROLE anon;
+   SELECT coord_status, count(*), count(display_latitude) AS mapped
+     FROM public.v_current_status GROUP BY 1 ORDER BY 1;
+     -- conflict 26/0, plausible 100/100, unverified 20/0
+   SELECT status, effective_status, count(*) FROM public.v_current_status GROUP BY 1,2;
+   SELECT count(*) FROM public.v_current_status WHERE outlook_available OR outlook_active; -- 0
+   SELECT count(*) FROM public.v_issued_history;  -- 146
+   ROLLBACK;
+
+   Know before publishing:
+   - Effective status is computed at read time. The newest reading is 2026-11-27,
+     so from 2026-12-05 (IST) every area reads "insufficient data" unless a newer
+     publication is loaded.
+   - In an empty database all 10 watches are stored with is_new_watch = true
+     ("new" is relative to the database's previous publication). No alert exists,
+     but a consumer must not present the flag as news (D-09: needs verification).
+
+9. IF SOMETHING GOES WRONG
+   Failed or interrupted load: one transaction, nothing is published. The run row
+   says "failed", or stays "running" until the next load marks it "abandoned".
+   Re-run 7.2 and 7.3. Rolled-back rows still occupy space until autovacuum.
+
+   "another run active" after a killed client: the pooler may still hold the
+   server session and its lock. Wait, then look (owner, read only):
+     SELECT a.pid, a.usename, a.state, a.query_start FROM pg_locks l
+       JOIN pg_stat_activity a USING (pid) WHERE l.locktype = 'advisory';
+   Terminating it (pg_terminate_backend) needs the user's decision.
+
+   Rollback to an earlier publication (only once a second one exists):
+     & $py -m backend.loader rollback <database id> --note "<why>" @live
+   It moves the current pointer and sets a note. Station rows, coordinates,
+   readings and daily levels are not versioned and stay as last loaded. The views
+   show is_rolled_back = true. Loading the newer payload again does not undo it;
+   roll forward with the same command.
+
+   THE FIRST PUBLICATION HAS NOTHING TO ROLL BACK TO, and the writer can't delete
+   it. Choices: publish a corrected, newer payload; or, with a new explicit
+   authorization, the owner empties the publication tables (rehearsed locally;
+   destroys all publication data, leaves schema, roles and auth untouched):
+     TRUNCATE public.areas, public.daily_levels, public.ingestion_runs,
+       public.issued_outlooks, public.issued_warnings, public.model_version_snapshots,
+       public.model_versions, public.public_refresh_status, public.publication_models,
+       public.publication_snapshots, public.publications, public.readings,
+       public.run_snapshots, public.source_snapshots, public.station_aliases,
+       public.station_model_evaluations, public.stations RESTART IDENTITY;
+
+   Disable the writer at once (owner): ALTER ROLE hydropulse_producer NOLOGIN;
+   (open sessions continue until ended).
+   Remove the writer entirely (owner; new authorization; rehearsed locally):
+     GRANT hydropulse_writer, hydropulse_producer TO CURRENT_USER;
+     DROP OWNED BY hydropulse_producer, hydropulse_writer;
+     DROP ROLE hydropulse_producer;  DROP ROLE hydropulse_writer;
+
+10. BACKUP AND RECOVERY STATUS
+    - No schema backup file or description of its coverage was found in the shared
+      records or either worktree. The only record is the instruction that backup
+      and recovery checks precede the migrations, and Codex's report that it
+      deployed them. Treat the earlier backup as unverified.
+    - The schema is reproducible from the four migrations at 1e9c6e9 (the live
+      schema matches them). Roles are reproducible from the writer SQL.
+    - The publication tables are empty, so there is no publication data to back up
+      before the first load. Everything loaded can be loaded again from the local
+      store (checksummed payloads) which should itself be copied off this computer
+      or at least outside the worktree.
+    - auth, storage and other platform schemas are not touched, and not covered
+      by step 3.
+    - Supabase documents automatic daily backups for Pro, Team and Enterprise, and
+      recommends own exports for Free (supabase.com/docs/guides/platform/backups).
+      This project's plan and backups were not verified. Platform backups don't
+      store passwords of custom roles.
+    - After publication: repeat step 3 with another file name.
+    pg_dump 18 was rehearsed against a local server only.
+
+11. LIMITS OF THE LOCAL REHEARSAL
+    Local server 18.1; live 17.12. The writer SQL has not run on 17 or on Supabase.
+    Preflight 7.1 compares the result before anything is published.
+    The pooler-to-database leg reports no TLS in pg_stat_ssl (inside Supabase);
+    the loader-to-pooler connection is verify-full.

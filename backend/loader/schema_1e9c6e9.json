@@ -1,0 +1,4936 @@
+{
+ "base": {
+  "column areas.boundary_geojson": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column areas.boundary_source": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column areas.created_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column areas.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column areas.name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column areas.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column areas.updated_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column daily_levels.day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "date"
+  },
+  "column daily_levels.median_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(8,3)"
+  },
+  "column daily_levels.n_flagged": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "smallint"
+  },
+  "column daily_levels.n_readings": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "smallint"
+  },
+  "column daily_levels.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column daily_levels.updated_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column ingestion_runs.counts": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column ingestion_runs.error": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column ingestion_runs.finished_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column ingestion_runs.gate_results": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column ingestion_runs.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column ingestion_runs.note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column ingestion_runs.processing_fingerprint": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column ingestion_runs.started_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column ingestion_runs.status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column ingestion_runs.trigger": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_outlooks.available": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column issued_outlooks.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column issued_outlooks.interval_hi_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_outlooks.interval_lo_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_outlooks.issued_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column issued_outlooks.latest_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_outlooks.measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column issued_outlooks.measurement_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column issued_outlooks.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_outlooks.predicted_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_outlooks.predicted_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_outlooks.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column issued_outlooks.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_outlooks.target_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column issued_outlooks.unavailable_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.action_text": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.baseline_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column issued_warnings.baseline_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_warnings.catalog_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.evidence_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.evidence_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.forecast_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_warnings.forecast_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.forecast_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column issued_warnings.forecast_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column issued_warnings.forecast_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column issued_warnings.forecast_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_warnings.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column issued_warnings.is_new_watch": {
+   "default": "false",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column issued_warnings.issued_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column issued_warnings.l0_stress": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.latest_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_warnings.measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column issued_warnings.measurement_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column issued_warnings.missing_days_28": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.observed_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column issued_warnings.observed_duration_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.observed_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.observed_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column issued_warnings.observed_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column issued_warnings.observed_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column issued_warnings.observed_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_warnings.observed_window_valid_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.outlook_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column issued_warnings.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column issued_warnings.season_depth_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column issued_warnings.severity_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column issued_warnings.severity_capped": {
+   "default": "false",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column issued_warnings.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_warnings.status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column issued_warnings.status_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column issued_warnings.trigger": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column model_version_snapshots.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_version_snapshots.snapshot_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column model_versions.algorithm": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.artifact_path": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column model_versions.backtest_summary": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column model_versions.cleaning_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.code_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.created_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column model_versions.feature_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.model_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.params": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column model_versions.periods": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column model_versions.purpose": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.scope": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.seed": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "integer"
+  },
+  "column model_versions.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column model_versions.training_cutoff": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "date"
+  },
+  "column model_versions.training_label_source": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column model_versions.training_subset_fingerprint": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column public_refresh_status.last_attempt_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column public_refresh_status.last_attempt_status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column public_refresh_status.last_source_change_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column public_refresh_status.last_success_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column public_refresh_status.latest_downloaded_md5": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column public_refresh_status.latest_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column public_refresh_status.latest_published_md5": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column public_refresh_status.latest_validated_md5": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column public_refresh_status.resource_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column public_refresh_status.resource_label": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column publication_models.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column publication_models.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column publication_snapshots.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column publication_snapshots.snapshot_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column publications.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column publications.is_current": {
+   "default": "false",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column publications.kind": {
+   "default": "'normal'::text",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column publications.note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column publications.processing_fingerprint": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column publications.published_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column publications.run_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column readings.created_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column readings.depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(8,3)"
+  },
+  "column readings.measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column readings.quality_flag": {
+   "default": "'ok'::text",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column readings.snapshot_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column readings.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column readings.updated_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column run_snapshots.role": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column run_snapshots.run_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column run_snapshots.snapshot_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column source_snapshots.fetched_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column source_snapshots.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column source_snapshots.latest_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column source_snapshots.local_path": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column source_snapshots.md5": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column source_snapshots.resource_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column source_snapshots.retained": {
+   "default": "true",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column source_snapshots.size_bytes": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column source_snapshots.source_last_modified": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column source_snapshots.source_url": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column source_snapshots.validated_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column source_snapshots.validation_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column source_snapshots.validation_status": {
+   "default": "'pending'::text",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_aliases.created_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column station_aliases.reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_aliases.source_key": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_aliases.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_model_evaluations.error_quantiles": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column station_model_evaluations.evaluation_reused": {
+   "default": "false",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column station_model_evaluations.exceedance_reliability": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column station_model_evaluations.id": {
+   "default": null,
+   "generated": "",
+   "identity": "a",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column station_model_evaluations.interval_coverage_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(4,3)"
+  },
+  "column station_model_evaluations.interval_hi_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column station_model_evaluations.interval_lo_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column station_model_evaluations.label": {
+   "default": "'retrospective (latest-revision data)'::text",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_model_evaluations.mae_last_year_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column station_model_evaluations.mae_persistence_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column station_model_evaluations.mae_ratio": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column station_model_evaluations.mae_ratio_ci_hi": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column station_model_evaluations.mae_ratio_ci_lo": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column station_model_evaluations.mae_xgb_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column station_model_evaluations.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column station_model_evaluations.n_calibration_errors": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column station_model_evaluations.n_cutoffs_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column station_model_evaluations.n_nonoverlap_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column station_model_evaluations.outcome": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_model_evaluations.outcome_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_model_evaluations.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "bigint"
+  },
+  "column station_model_evaluations.skill": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column station_model_evaluations.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column station_model_evaluations.warning_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column stations.coord_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column stations.coord_source": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column stations.coord_status": {
+   "default": "'unverified'::text",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.created_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column stations.display_latitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(9,6)"
+  },
+  "column stations.display_longitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(9,6)"
+  },
+  "column stations.display_name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.district": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.district_lgd_code": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column stations.first_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column stations.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.is_pilot": {
+   "default": "false",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "boolean"
+  },
+  "column stations.last_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column stations.quality_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column stations.source_key": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.source_latitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(9,6)"
+  },
+  "column stations.source_longitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "numeric(9,6)"
+  },
+  "column stations.source_name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "text"
+  },
+  "column stations.updated_at": {
+   "default": "now()",
+   "generated": "",
+   "identity": "",
+   "not_null": true,
+   "type": "timestamp with time zone"
+  },
+  "column v_current_status.action_text": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.area_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.area_name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.baseline_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_current_status.baseline_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.catalog_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.coord_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.coord_source": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.coord_status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.display_latitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric"
+  },
+  "column v_current_status.display_longitude": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric"
+  },
+  "column v_current_status.display_name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.district": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.effective_status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.evidence_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.evidence_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.forecast_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.forecast_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.forecast_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_current_status.forecast_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_current_status.forecast_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_current_status.forecast_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.has_newer_readings": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_current_status.input_stale": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.interval_hi_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.interval_lo_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.is_new_watch": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.is_rolled_back": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.issued_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_current_status.l0_stress": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.last_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_current_status.latest_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_current_status.measurement_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_current_status.missing_days_28": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.observed_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.observed_duration_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.observed_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.observed_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_current_status.observed_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_current_status.observed_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_current_status.observed_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.observed_window_valid_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.outlook_active": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.outlook_available": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.outlook_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_current_status.outlook_unavailable_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.predicted_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.predicted_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_current_status.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_current_status.publication_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.published_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_current_status.quality_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.season_depth_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_current_status.severity_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_current_status.severity_capped": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.station_stale": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_current_status.status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.status_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_current_status.target_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_current_status.trigger": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.action_text": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.available": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_issued_history.baseline_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_issued_history.baseline_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.catalog_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.evidence_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.evidence_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.forecast_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.forecast_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.forecast_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_issued_history.forecast_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_issued_history.forecast_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_issued_history.forecast_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_issued_history.interval_hi_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.interval_lo_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.is_new_watch": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_issued_history.issued_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_issued_history.l0_stress": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.latest_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_issued_history.measurement_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_issued_history.missing_days_28": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.observed_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.observed_duration_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.observed_evidence": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.observed_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_issued_history.observed_reference_n": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_issued_history.observed_reference_years": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_issued_history.observed_state": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.observed_window_valid_days": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.outlook_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_issued_history.predicted_change_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.predicted_depth_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_issued_history.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_issued_history.published_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_issued_history.season_depth_percentile": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(5,1)"
+  },
+  "column v_issued_history.severity_band": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "smallint"
+  },
+  "column v_issued_history.severity_capped": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_issued_history.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.status_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.target_day": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_issued_history.trigger": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_issued_history.unavailable_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_public_snapshots.fetched_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_public_snapshots.latest_measured_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_public_snapshots.md5": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_public_snapshots.resource_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_public_snapshots.source_last_modified": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_public_snapshots.validation_status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.algorithm": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.backtest_summary": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_report_card.cleaning_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.code_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.error_quantiles": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_report_card.evaluation_reused": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "boolean"
+  },
+  "column v_report_card.exceedance_reliability": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_report_card.feature_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_report_card.interval_coverage_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(4,3)"
+  },
+  "column v_report_card.interval_hi_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_report_card.interval_lo_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_report_card.label": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.mae_last_year_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_report_card.mae_persistence_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_report_card.mae_ratio": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column v_report_card.mae_ratio_ci_hi": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column v_report_card.mae_ratio_ci_lo": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column v_report_card.mae_xgb_m": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(8,3)"
+  },
+  "column v_report_card.model_config_version": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.model_created_at": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "timestamp with time zone"
+  },
+  "column v_report_card.model_version_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.n_calibration_errors": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_report_card.n_cutoffs_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_report_card.n_nonoverlap_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_report_card.outcome": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.outcome_reason": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.params": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_report_card.periods": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_report_card.publication_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "bigint"
+  },
+  "column v_report_card.purpose": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.scope": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.seed": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "integer"
+  },
+  "column v_report_card.skill": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "numeric(6,3)"
+  },
+  "column v_report_card.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.training_cutoff": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "date"
+  },
+  "column v_report_card.training_label_source": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.training_subset_fingerprint": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_report_card.warning_eval": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "jsonb"
+  },
+  "column v_unverified_stations.coord_note": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_unverified_stations.coord_status": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_unverified_stations.display_name": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_unverified_stations.district": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "column v_unverified_stations.station_id": {
+   "default": null,
+   "generated": "",
+   "identity": "",
+   "not_null": false,
+   "type": "text"
+  },
+  "constraint areas.areas_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (id = ('ar_'::text || substr(station_id, 4)))",
+   "validated": true
+  },
+  "constraint areas.areas_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (boundary_geojson IS NULL OR NULLIF(TRIM(BOTH FROM boundary_source), ''::text) IS NOT NULL)",
+   "validated": true
+  },
+  "constraint areas.areas_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint areas.areas_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint areas.areas_station_id_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (station_id)",
+   "validated": true
+  },
+  "constraint daily_levels.daily_levels_n_flagged_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (n_flagged >= 0)",
+   "validated": true
+  },
+  "constraint daily_levels.daily_levels_n_readings_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (n_readings >= 1)",
+   "validated": true
+  },
+  "constraint daily_levels.daily_levels_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (station_id, day)",
+   "validated": true
+  },
+  "constraint daily_levels.daily_levels_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint ingestion_runs.ingestion_runs_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (status <> 'running'::text OR finished_at IS NULL)",
+   "validated": true
+  },
+  "constraint ingestion_runs.ingestion_runs_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint ingestion_runs.ingestion_runs_status_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (status = ANY (ARRAY['running'::text, 'succeeded'::text, 'skipped_unchanged'::text, 'failed'::text, 'quality_gate_failed'::text, 'abandoned'::text]))",
+   "validated": true
+  },
+  "constraint ingestion_runs.ingestion_runs_trigger_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (trigger = ANY (ARRAY['scheduled'::text, 'manual'::text, 'initial'::text]))",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((interval_lo_m IS NULL) = (interval_hi_m IS NULL) AND interval_lo_m <= interval_hi_m)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (target_day IS NULL OR measurement_day IS NOT NULL AND target_day = (measurement_day + 14))",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_check2": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (available AND model_version_id IS NOT NULL AND predicted_change_m IS NOT NULL AND predicted_depth_m IS NOT NULL AND target_day IS NOT NULL OR NOT available AND NULLIF(TRIM(BOTH FROM unavailable_reason), ''::text) IS NOT NULL AND predicted_change_m IS NULL AND predicted_depth_m IS NULL AND interval_lo_m IS NULL)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_publication_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id) REFERENCES public.publications(id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_publication_id_model_version_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id, model_version_id) REFERENCES public.publication_models(publication_id, model_version_id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_publication_id_station_id_id_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (publication_id, station_id, id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_publication_id_station_id_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (publication_id, station_id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.issued_outlooks_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint issued_outlooks.measured_only_outlooks": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (NOT available)",
+   "validated": true
+  },
+  "constraint issued_outlooks.outlook_gate": {
+   "deferrable": true,
+   "deferred": true,
+   "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (status =\nCASE\n    WHEN measured_at IS NULL OR ((issued_at AT TIME ZONE 'Asia/Kolkata'::text)::date - (measured_at AT TIME ZONE 'Asia/Kolkata'::text)::date) > 7 THEN 'insufficient_data'::text\n    WHEN 'unusual'::text = observed_state OR 'unusual'::text = forecast_state THEN 'watch'::text\n    WHEN 'normal'::text = observed_state OR 'normal'::text = forecast_state THEN 'no_unusual_decline'::text\n    ELSE 'insufficient_data'::text\nEND)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (NOT trigger IS DISTINCT FROM\nCASE\n    WHEN status <> 'watch'::text THEN NULL::text\n    WHEN observed_state = 'unusual'::text AND forecast_state = 'unusual'::text THEN 'both'::text\n    WHEN observed_state = 'unusual'::text THEN 'observed'::text\n    WHEN forecast_state = 'unusual'::text THEN 'forecast'::text\n    ELSE NULL::text\nEND)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check2": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((severity_band IS NOT NULL) = (status = 'watch'::text) AND severity_band >= 1 AND severity_band <= 3)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check3": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((observed_evidence IS NULL) = (observed_state = 'unavailable'::text) AND observed_evidence >= 0 AND observed_evidence <= 100)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check4": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((forecast_evidence IS NULL) = (forecast_state = 'unavailable'::text) AND forecast_evidence >= 0 AND forecast_evidence <= 100)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check5": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (observed_state <> 'unavailable'::text OR observed_change_m IS NULL AND observed_percentile IS NULL AND observed_reference_n IS NULL AND observed_reference_years IS NULL)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_check6": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (forecast_state <> 'unavailable'::text OR forecast_change_m IS NULL AND forecast_percentile IS NULL AND forecast_reference_n IS NULL AND forecast_reference_years IS NULL)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_evidence_band_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (evidence_band = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text]))",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_forecast_state_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (forecast_state = ANY (ARRAY['unusual'::text, 'normal'::text, 'unavailable'::text]))",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_l0_stress_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (l0_stress = ANY (ARRAY['high'::text, 'elevated'::text, 'normal'::text, 'not_assessable'::text]))",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_missing_days_28_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (missing_days_28 >= 0 AND missing_days_28 <= 28)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_observed_state_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (observed_state = ANY (ARRAY['unusual'::text, 'normal'::text, 'unavailable'::text]))",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_publication_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id) REFERENCES public.publications(id)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_publication_id_station_id_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (publication_id, station_id)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_publication_id_station_id_outlook_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id, station_id, outlook_id) REFERENCES public.issued_outlooks(publication_id, station_id, id)",
+   "validated": true
+  },
+  "constraint issued_warnings.issued_warnings_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint model_version_snapshots.model_version_snapshots_model_version_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (model_version_id) REFERENCES public.model_versions(id)",
+   "validated": true
+  },
+  "constraint model_version_snapshots.model_version_snapshots_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (model_version_id, snapshot_id)",
+   "validated": true
+  },
+  "constraint model_version_snapshots.model_version_snapshots_snapshot_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (snapshot_id) REFERENCES public.source_snapshots(id)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_algorithm_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (algorithm = 'xgboost'::text)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((station_id IS NOT NULL) = (scope = 'single_station'::text))",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (purpose <> 'forecast'::text OR training_label_source = 'none'::text)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_id_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (id ~ '^mv_[0-9a-f]{24}$'::text)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_purpose_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (purpose = ANY (ARRAY['forecast'::text, 'borewell_l2'::text]))",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_scope_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (scope = ANY (ARRAY['single_station'::text, 'pooled'::text]))",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint model_versions.model_versions_training_label_source_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (training_label_source = ANY (ARRAY['none'::text, 'real'::text, 'proxy'::text, 'simulated'::text]))",
+   "validated": true
+  },
+  "constraint public_refresh_status.public_refresh_status_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (resource_id)",
+   "validated": true
+  },
+  "constraint publication_models.publication_models_model_version_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (model_version_id) REFERENCES public.model_versions(id)",
+   "validated": true
+  },
+  "constraint publication_models.publication_models_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (publication_id, model_version_id)",
+   "validated": true
+  },
+  "constraint publication_models.publication_models_publication_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id) REFERENCES public.publications(id)",
+   "validated": true
+  },
+  "constraint publication_snapshots.publication_snapshots_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (publication_id, snapshot_id)",
+   "validated": true
+  },
+  "constraint publication_snapshots.publication_snapshots_publication_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id) REFERENCES public.publications(id)",
+   "validated": true
+  },
+  "constraint publication_snapshots.publication_snapshots_snapshot_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (snapshot_id) REFERENCES public.source_snapshots(id)",
+   "validated": true
+  },
+  "constraint publications.current_at_commit": {
+   "deferrable": true,
+   "deferred": true,
+   "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+   "validated": true
+  },
+  "constraint publications.publications_kind_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (kind = 'normal'::text)",
+   "validated": true
+  },
+  "constraint publications.publications_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint publications.publications_processing_fingerprint_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (processing_fingerprint)",
+   "validated": true
+  },
+  "constraint publications.publications_run_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (run_id) REFERENCES public.ingestion_runs(id)",
+   "validated": true
+  },
+  "constraint publications.publications_run_id_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (run_id)",
+   "validated": true
+  },
+  "constraint readings.readings_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (station_id, measured_at)",
+   "validated": true
+  },
+  "constraint readings.readings_quality_flag_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (quality_flag = ANY (ARRAY['ok'::text, 'suspect_at_or_above_ground'::text, 'suspect_depth_range'::text, 'suspect_jump'::text, 'conflicting_duplicate'::text]))",
+   "validated": true
+  },
+  "constraint readings.readings_snapshot_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (snapshot_id) REFERENCES public.source_snapshots(id)",
+   "validated": true
+  },
+  "constraint readings.readings_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint run_snapshots.run_snapshots_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (run_id, snapshot_id)",
+   "validated": true
+  },
+  "constraint run_snapshots.run_snapshots_role_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (role = ANY (ARRAY['fetched'::text, 'reused'::text]))",
+   "validated": true
+  },
+  "constraint run_snapshots.run_snapshots_run_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (run_id) REFERENCES public.ingestion_runs(id)",
+   "validated": true
+  },
+  "constraint run_snapshots.run_snapshots_snapshot_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (snapshot_id) REFERENCES public.source_snapshots(id)",
+   "validated": true
+  },
+  "constraint source_snapshots.source_snapshots_md5_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (md5 ~ '^[0-9a-f]{32}$'::text)",
+   "validated": true
+  },
+  "constraint source_snapshots.source_snapshots_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint source_snapshots.source_snapshots_resource_id_md5_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (resource_id, md5)",
+   "validated": true
+  },
+  "constraint source_snapshots.source_snapshots_size_bytes_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (size_bytes > 0)",
+   "validated": true
+  },
+  "constraint source_snapshots.source_snapshots_validation_status_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (validation_status = ANY (ARRAY['pending'::text, 'valid'::text, 'invalid'::text]))",
+   "validated": true
+  },
+  "constraint station_aliases.protect_initial_alias": {
+   "deferrable": true,
+   "deferred": true,
+   "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+   "validated": true
+  },
+  "constraint station_aliases.station_aliases_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (source_key)",
+   "validated": true
+  },
+  "constraint station_aliases.station_aliases_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((model_version_id IS NULL) = (outcome = 'training_unavailable'::text))",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (outcome = 'passed'::text OR interval_lo_m IS NULL AND interval_hi_m IS NULL AND interval_coverage_eval IS NULL AND error_quantiles IS NULL AND exceedance_reliability IS NULL)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_check2": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (error_quantiles IS NULL OR COALESCE(n_calibration_errors, 0) >= 30)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_check3": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((interval_lo_m IS NULL) = (interval_hi_m IS NULL) AND interval_lo_m <= interval_hi_m)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_outcome_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (outcome = ANY (ARRAY['passed'::text, 'failed'::text, 'training_unavailable'::text]))",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_publication_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id) REFERENCES public.publications(id)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_publication_id_model_version_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (publication_id, model_version_id) REFERENCES public.publication_models(publication_id, model_version_id)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_publication_id_station_id_model_v_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE NULLS NOT DISTINCT (publication_id, station_id, model_version_id)",
+   "validated": true
+  },
+  "constraint station_model_evaluations.station_model_evaluations_station_id_fkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "FOREIGN KEY (station_id) REFERENCES public.stations(id)",
+   "validated": true
+  },
+  "constraint stations.initial_station_alias": {
+   "deferrable": true,
+   "deferred": true,
+   "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+   "validated": true
+  },
+  "constraint stations.stations_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (display_latitude = source_latitude AND display_longitude = source_longitude OR NULLIF(TRIM(BOTH FROM coord_source), ''::text) IS NOT NULL)",
+   "validated": true
+  },
+  "constraint stations.stations_check1": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK ((first_measured_at IS NULL) = (last_measured_at IS NULL) AND first_measured_at <= last_measured_at)",
+   "validated": true
+  },
+  "constraint stations.stations_coord_status_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (coord_status = ANY (ARRAY['unverified'::text, 'plausible'::text, 'conflict'::text, 'confirmed'::text]))",
+   "validated": true
+  },
+  "constraint stations.stations_id_check": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "CHECK (id ~ '^st_[0-9a-f]{12}$'::text)",
+   "validated": true
+  },
+  "constraint stations.stations_pkey": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "PRIMARY KEY (id)",
+   "validated": true
+  },
+  "constraint stations.stations_source_key_key": {
+   "deferrable": false,
+   "deferred": false,
+   "definition": "UNIQUE (source_key)",
+   "validated": true
+  },
+  "function check_outlook_evaluation()": {
+   "body_sha256": "e46b002580ac92d9f43c9391c3f2c6775defab53c4277f7b422d2513a07d318f",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function prepare_station()": {
+   "body_sha256": "bdc7533492055258b0118c1f9d6709868db8e6f1f616b484edc69a1a7ac2c306",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function protect_publication()": {
+   "body_sha256": "3c80a825bc3914f84e5ef2c682dd604ee994194a418548e0a4b7d9ca468620c1",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": {
+   "body_sha256": "72e9dcc331dd9feaea38c3fabafad047842f28ce143cce6c316af92e1c795b66",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "sql",
+   "result": "TABLE(effective_status text, station_stale boolean, input_stale boolean, outlook_active boolean, outlook_expired boolean, has_newer_readings boolean, is_rolled_back boolean)",
+   "security_definer": false,
+   "volatility": "i"
+  },
+  "function reject_result_change()": {
+   "body_sha256": "3ace80bf5a5ad2329deeb78e30e59b422553711e12054b62b39ca732895be203",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function require_current_publication()": {
+   "body_sha256": "ae35ebac8f2008ed21c07cc83ae0c212a6a5557cef8bfabe6c4c5d584a8ddf00",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function require_initial_alias()": {
+   "body_sha256": "94b457db9ab19895e0c3e52702beee59afc6ccce5d0e15fbf269688b84bb4e2a",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "function snapshot_is_published(bigint)": {
+   "body_sha256": "34e663adc19eb89a4ae801298e84302088e2529848f8a8b9583ced016f24fe64",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "sql",
+   "result": "boolean",
+   "security_definer": true,
+   "volatility": "s"
+  },
+  "function station_map_point(requested_id text)": {
+   "body_sha256": "6339e487fc0c0a0fc8131fa7ccc97535273cca46f091acf40ed5a1e4bb062c80",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "sql",
+   "result": "TABLE(latitude numeric, longitude numeric, coord_source text)",
+   "security_definer": true,
+   "volatility": "s"
+  },
+  "function touch_updated_at()": {
+   "body_sha256": "16cfa4922ce6ed5a85c094519a22faa07f86df9d6d6acb42aa12e4321d63ad17",
+   "config": [
+    "search_path=pg_catalog"
+   ],
+   "language": "plpgsql",
+   "result": "trigger",
+   "security_definer": false,
+   "volatility": "v"
+  },
+  "grant anon column model_versions.algorithm": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.backtest_summary": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.cleaning_config_version": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.code_version": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.created_at": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.feature_config_version": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.id": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.model_config_version": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.params": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.periods": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.purpose": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.scope": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.seed": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.station_id": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.training_cutoff": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.training_label_source": [
+   "SELECT"
+  ],
+  "grant anon column model_versions.training_subset_fingerprint": [
+   "SELECT"
+  ],
+  "grant anon column readings.created_at": [
+   "SELECT"
+  ],
+  "grant anon column readings.depth_m": [
+   "SELECT"
+  ],
+  "grant anon column readings.measured_at": [
+   "SELECT"
+  ],
+  "grant anon column readings.quality_flag": [
+   "SELECT"
+  ],
+  "grant anon column readings.station_id": [
+   "SELECT"
+  ],
+  "grant anon column readings.updated_at": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.fetched_at": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.id": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.latest_measured_at": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.md5": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.resource_id": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.source_last_modified": [
+   "SELECT"
+  ],
+  "grant anon column source_snapshots.validation_status": [
+   "SELECT"
+  ],
+  "grant anon column stations.coord_note": [
+   "SELECT"
+  ],
+  "grant anon column stations.coord_source": [
+   "SELECT"
+  ],
+  "grant anon column stations.coord_status": [
+   "SELECT"
+  ],
+  "grant anon column stations.display_name": [
+   "SELECT"
+  ],
+  "grant anon column stations.district": [
+   "SELECT"
+  ],
+  "grant anon column stations.district_lgd_code": [
+   "SELECT"
+  ],
+  "grant anon column stations.first_measured_at": [
+   "SELECT"
+  ],
+  "grant anon column stations.id": [
+   "SELECT"
+  ],
+  "grant anon column stations.is_pilot": [
+   "SELECT"
+  ],
+  "grant anon column stations.last_measured_at": [
+   "SELECT"
+  ],
+  "grant anon column stations.quality_note": [
+   "SELECT"
+  ],
+  "grant anon function check_outlook_evaluation()": [
+   "EXECUTE"
+  ],
+  "grant anon function prepare_station()": [
+   "EXECUTE"
+  ],
+  "grant anon function protect_publication()": [
+   "EXECUTE"
+  ],
+  "grant anon function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": [
+   "EXECUTE"
+  ],
+  "grant anon function reject_result_change()": [
+   "EXECUTE"
+  ],
+  "grant anon function require_current_publication()": [
+   "EXECUTE"
+  ],
+  "grant anon function require_initial_alias()": [
+   "EXECUTE"
+  ],
+  "grant anon function snapshot_is_published(bigint)": [
+   "EXECUTE"
+  ],
+  "grant anon function station_map_point(requested_id text)": [
+   "EXECUTE"
+  ],
+  "grant anon function touch_updated_at()": [
+   "EXECUTE"
+  ],
+  "grant anon schema public": [
+   "USAGE"
+  ],
+  "grant anon table areas": [
+   "SELECT"
+  ],
+  "grant anon table daily_levels": [
+   "SELECT"
+  ],
+  "grant anon table issued_outlooks": [
+   "SELECT"
+  ],
+  "grant anon table issued_warnings": [
+   "SELECT"
+  ],
+  "grant anon table public_refresh_status": [
+   "SELECT"
+  ],
+  "grant anon table publication_models": [
+   "SELECT"
+  ],
+  "grant anon table publications": [
+   "SELECT"
+  ],
+  "grant anon table station_model_evaluations": [
+   "SELECT"
+  ],
+  "grant anon table v_current_status": [
+   "SELECT"
+  ],
+  "grant anon table v_issued_history": [
+   "SELECT"
+  ],
+  "grant anon table v_public_snapshots": [
+   "SELECT"
+  ],
+  "grant anon table v_report_card": [
+   "SELECT"
+  ],
+  "grant anon table v_unverified_stations": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.algorithm": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.backtest_summary": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.cleaning_config_version": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.code_version": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.created_at": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.feature_config_version": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.id": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.model_config_version": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.params": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.periods": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.purpose": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.scope": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.seed": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.station_id": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.training_cutoff": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.training_label_source": [
+   "SELECT"
+  ],
+  "grant authenticated column model_versions.training_subset_fingerprint": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.created_at": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.depth_m": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.measured_at": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.quality_flag": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.station_id": [
+   "SELECT"
+  ],
+  "grant authenticated column readings.updated_at": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.fetched_at": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.id": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.latest_measured_at": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.md5": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.resource_id": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.source_last_modified": [
+   "SELECT"
+  ],
+  "grant authenticated column source_snapshots.validation_status": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.coord_note": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.coord_source": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.coord_status": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.display_name": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.district": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.district_lgd_code": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.first_measured_at": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.id": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.is_pilot": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.last_measured_at": [
+   "SELECT"
+  ],
+  "grant authenticated column stations.quality_note": [
+   "SELECT"
+  ],
+  "grant authenticated function check_outlook_evaluation()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function prepare_station()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function protect_publication()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": [
+   "EXECUTE"
+  ],
+  "grant authenticated function reject_result_change()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function require_current_publication()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function require_initial_alias()": [
+   "EXECUTE"
+  ],
+  "grant authenticated function snapshot_is_published(bigint)": [
+   "EXECUTE"
+  ],
+  "grant authenticated function station_map_point(requested_id text)": [
+   "EXECUTE"
+  ],
+  "grant authenticated function touch_updated_at()": [
+   "EXECUTE"
+  ],
+  "grant authenticated schema public": [
+   "USAGE"
+  ],
+  "grant authenticated table areas": [
+   "SELECT"
+  ],
+  "grant authenticated table daily_levels": [
+   "SELECT"
+  ],
+  "grant authenticated table issued_outlooks": [
+   "SELECT"
+  ],
+  "grant authenticated table issued_warnings": [
+   "SELECT"
+  ],
+  "grant authenticated table public_refresh_status": [
+   "SELECT"
+  ],
+  "grant authenticated table publication_models": [
+   "SELECT"
+  ],
+  "grant authenticated table publications": [
+   "SELECT"
+  ],
+  "grant authenticated table station_model_evaluations": [
+   "SELECT"
+  ],
+  "grant authenticated table v_current_status": [
+   "SELECT"
+  ],
+  "grant authenticated table v_issued_history": [
+   "SELECT"
+  ],
+  "grant authenticated table v_public_snapshots": [
+   "SELECT"
+  ],
+  "grant authenticated table v_report_card": [
+   "SELECT"
+  ],
+  "grant authenticated table v_unverified_stations": [
+   "SELECT"
+  ],
+  "grant public function check_outlook_evaluation()": [
+   "EXECUTE"
+  ],
+  "grant public function prepare_station()": [
+   "EXECUTE"
+  ],
+  "grant public function protect_publication()": [
+   "EXECUTE"
+  ],
+  "grant public function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": [
+   "EXECUTE"
+  ],
+  "grant public function reject_result_change()": [
+   "EXECUTE"
+  ],
+  "grant public function require_current_publication()": [
+   "EXECUTE"
+  ],
+  "grant public function require_initial_alias()": [
+   "EXECUTE"
+  ],
+  "grant public function touch_updated_at()": [
+   "EXECUTE"
+  ],
+  "grant public schema public": [
+   "USAGE"
+  ],
+  "index areas.areas_pkey": {
+   "definition": "CREATE UNIQUE INDEX areas_pkey ON public.areas USING btree (id)",
+   "valid": true
+  },
+  "index areas.areas_station_id_key": {
+   "definition": "CREATE UNIQUE INDEX areas_station_id_key ON public.areas USING btree (station_id)",
+   "valid": true
+  },
+  "index daily_levels.daily_levels_pkey": {
+   "definition": "CREATE UNIQUE INDEX daily_levels_pkey ON public.daily_levels USING btree (station_id, day)",
+   "valid": true
+  },
+  "index ingestion_runs.ingestion_runs_pkey": {
+   "definition": "CREATE UNIQUE INDEX ingestion_runs_pkey ON public.ingestion_runs USING btree (id)",
+   "valid": true
+  },
+  "index ingestion_runs.single_running_ingestion": {
+   "definition": "CREATE UNIQUE INDEX single_running_ingestion ON public.ingestion_runs USING btree (status) WHERE (status = 'running'::text)",
+   "valid": true
+  },
+  "index issued_outlooks.issued_outlooks_pkey": {
+   "definition": "CREATE UNIQUE INDEX issued_outlooks_pkey ON public.issued_outlooks USING btree (id)",
+   "valid": true
+  },
+  "index issued_outlooks.issued_outlooks_publication_id_station_id_id_key": {
+   "definition": "CREATE UNIQUE INDEX issued_outlooks_publication_id_station_id_id_key ON public.issued_outlooks USING btree (publication_id, station_id, id)",
+   "valid": true
+  },
+  "index issued_outlooks.issued_outlooks_publication_id_station_id_key": {
+   "definition": "CREATE UNIQUE INDEX issued_outlooks_publication_id_station_id_key ON public.issued_outlooks USING btree (publication_id, station_id)",
+   "valid": true
+  },
+  "index issued_outlooks.station_outlooks_recent": {
+   "definition": "CREATE INDEX station_outlooks_recent ON public.issued_outlooks USING btree (station_id, issued_at DESC)",
+   "valid": true
+  },
+  "index issued_warnings.issued_warnings_pkey": {
+   "definition": "CREATE UNIQUE INDEX issued_warnings_pkey ON public.issued_warnings USING btree (id)",
+   "valid": true
+  },
+  "index issued_warnings.issued_warnings_publication_id_station_id_key": {
+   "definition": "CREATE UNIQUE INDEX issued_warnings_publication_id_station_id_key ON public.issued_warnings USING btree (publication_id, station_id)",
+   "valid": true
+  },
+  "index issued_warnings.publication_warning_rank": {
+   "definition": "CREATE INDEX publication_warning_rank ON public.issued_warnings USING btree (publication_id, status, severity_band DESC)",
+   "valid": true
+  },
+  "index issued_warnings.station_warnings_recent": {
+   "definition": "CREATE INDEX station_warnings_recent ON public.issued_warnings USING btree (station_id, issued_at DESC)",
+   "valid": true
+  },
+  "index model_version_snapshots.model_version_snapshots_pkey": {
+   "definition": "CREATE UNIQUE INDEX model_version_snapshots_pkey ON public.model_version_snapshots USING btree (model_version_id, snapshot_id)",
+   "valid": true
+  },
+  "index model_versions.model_versions_pkey": {
+   "definition": "CREATE UNIQUE INDEX model_versions_pkey ON public.model_versions USING btree (id)",
+   "valid": true
+  },
+  "index public_refresh_status.public_refresh_status_pkey": {
+   "definition": "CREATE UNIQUE INDEX public_refresh_status_pkey ON public.public_refresh_status USING btree (resource_id)",
+   "valid": true
+  },
+  "index publication_models.publication_models_pkey": {
+   "definition": "CREATE UNIQUE INDEX publication_models_pkey ON public.publication_models USING btree (publication_id, model_version_id)",
+   "valid": true
+  },
+  "index publication_snapshots.publication_snapshots_pkey": {
+   "definition": "CREATE UNIQUE INDEX publication_snapshots_pkey ON public.publication_snapshots USING btree (publication_id, snapshot_id)",
+   "valid": true
+  },
+  "index publications.one_current_publication": {
+   "definition": "CREATE UNIQUE INDEX one_current_publication ON public.publications USING btree (is_current) WHERE is_current",
+   "valid": true
+  },
+  "index publications.publications_pkey": {
+   "definition": "CREATE UNIQUE INDEX publications_pkey ON public.publications USING btree (id)",
+   "valid": true
+  },
+  "index publications.publications_processing_fingerprint_key": {
+   "definition": "CREATE UNIQUE INDEX publications_processing_fingerprint_key ON public.publications USING btree (processing_fingerprint)",
+   "valid": true
+  },
+  "index publications.publications_run_id_key": {
+   "definition": "CREATE UNIQUE INDEX publications_run_id_key ON public.publications USING btree (run_id)",
+   "valid": true
+  },
+  "index readings.reading_station_recent": {
+   "definition": "CREATE INDEX reading_station_recent ON public.readings USING btree (station_id, measured_at DESC)",
+   "valid": true
+  },
+  "index readings.readings_pkey": {
+   "definition": "CREATE UNIQUE INDEX readings_pkey ON public.readings USING btree (station_id, measured_at)",
+   "valid": true
+  },
+  "index run_snapshots.run_snapshots_pkey": {
+   "definition": "CREATE UNIQUE INDEX run_snapshots_pkey ON public.run_snapshots USING btree (run_id, snapshot_id)",
+   "valid": true
+  },
+  "index source_snapshots.source_snapshots_pkey": {
+   "definition": "CREATE UNIQUE INDEX source_snapshots_pkey ON public.source_snapshots USING btree (id)",
+   "valid": true
+  },
+  "index source_snapshots.source_snapshots_resource_id_md5_key": {
+   "definition": "CREATE UNIQUE INDEX source_snapshots_resource_id_md5_key ON public.source_snapshots USING btree (resource_id, md5)",
+   "valid": true
+  },
+  "index station_aliases.station_aliases_pkey": {
+   "definition": "CREATE UNIQUE INDEX station_aliases_pkey ON public.station_aliases USING btree (source_key)",
+   "valid": true
+  },
+  "index station_model_evaluations.station_model_evaluations_pkey": {
+   "definition": "CREATE UNIQUE INDEX station_model_evaluations_pkey ON public.station_model_evaluations USING btree (id)",
+   "valid": true
+  },
+  "index station_model_evaluations.station_model_evaluations_publication_id_station_id_model_v_key": {
+   "definition": "CREATE UNIQUE INDEX station_model_evaluations_publication_id_station_id_model_v_key ON public.station_model_evaluations USING btree (publication_id, station_id, model_version_id) NULLS NOT DISTINCT",
+   "valid": true
+  },
+  "index stations.station_pilot_coordinates": {
+   "definition": "CREATE INDEX station_pilot_coordinates ON public.stations USING btree (is_pilot, coord_status)",
+   "valid": true
+  },
+  "index stations.stations_pkey": {
+   "definition": "CREATE UNIQUE INDEX stations_pkey ON public.stations USING btree (id)",
+   "valid": true
+  },
+  "index stations.stations_source_key_key": {
+   "definition": "CREATE UNIQUE INDEX stations_source_key_key ON public.stations USING btree (source_key)",
+   "valid": true
+  },
+  "policy areas.pilot_areas": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy daily_levels.pilot_days": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy issued_outlooks.public_results": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy issued_warnings.public_results": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy model_versions.published_model_versions": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(id IN ( SELECT publication_models.model_version_id\n   FROM public.publication_models))"
+  },
+  "policy public_refresh_status.refresh_visible": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true"
+  },
+  "policy publication_models.published_models": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true"
+  },
+  "policy publications.published_headers": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "true"
+  },
+  "policy readings.pilot_readings": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy source_snapshots.published_sources": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "public.snapshot_is_published(id)"
+  },
+  "policy station_model_evaluations.public_results": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "(station_id IN ( SELECT stations.id\n   FROM public.stations\n  WHERE stations.is_pilot))"
+  },
+  "policy stations.public_station": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "anon",
+    "authenticated"
+   ],
+   "using": "is_pilot"
+  },
+  "relation areas": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation daily_levels": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation ingestion_runs": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation ingestion_runs_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation issued_outlooks": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation issued_outlooks_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation issued_warnings": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation issued_warnings_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation model_version_snapshots": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation model_versions": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation public_refresh_status": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation publication_models": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation publication_snapshots": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation publications": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation publications_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation readings": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation run_snapshots": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation source_snapshots": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation source_snapshots_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation station_aliases": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation station_model_evaluations": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation station_model_evaluations_id_seq": {
+   "force_rls": false,
+   "kind": "S",
+   "options": [],
+   "rls": false
+  },
+  "relation stations": {
+   "force_rls": false,
+   "kind": "r",
+   "options": [],
+   "rls": true
+  },
+  "relation v_current_status": {
+   "force_rls": false,
+   "kind": "v",
+   "options": [
+    "security_invoker=true"
+   ],
+   "rls": false
+  },
+  "relation v_issued_history": {
+   "force_rls": false,
+   "kind": "v",
+   "options": [
+    "security_invoker=true"
+   ],
+   "rls": false
+  },
+  "relation v_public_snapshots": {
+   "force_rls": false,
+   "kind": "v",
+   "options": [
+    "security_invoker=true"
+   ],
+   "rls": false
+  },
+  "relation v_report_card": {
+   "force_rls": false,
+   "kind": "v",
+   "options": [
+    "security_invoker=true"
+   ],
+   "rls": false
+  },
+  "relation v_unverified_stations": {
+   "force_rls": false,
+   "kind": "v",
+   "options": [
+    "security_invoker=true"
+   ],
+   "rls": false
+  },
+  "trigger areas.touch": {
+   "definition": "CREATE TRIGGER touch BEFORE UPDATE ON public.areas FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at()",
+   "enabled": "O"
+  },
+  "trigger daily_levels.touch": {
+   "definition": "CREATE TRIGGER touch BEFORE UPDATE ON public.daily_levels FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at()",
+   "enabled": "O"
+  },
+  "trigger issued_outlooks.outlook_gate": {
+   "definition": "CREATE CONSTRAINT TRIGGER outlook_gate AFTER INSERT ON public.issued_outlooks DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.check_outlook_evaluation()",
+   "enabled": "O"
+  },
+  "trigger issued_outlooks.preserve_result": {
+   "definition": "CREATE TRIGGER preserve_result BEFORE DELETE OR UPDATE ON public.issued_outlooks FOR EACH ROW EXECUTE FUNCTION public.reject_result_change()",
+   "enabled": "O"
+  },
+  "trigger issued_warnings.preserve_result": {
+   "definition": "CREATE TRIGGER preserve_result BEFORE DELETE OR UPDATE ON public.issued_warnings FOR EACH ROW EXECUTE FUNCTION public.reject_result_change()",
+   "enabled": "O"
+  },
+  "trigger publications.current_at_commit": {
+   "definition": "CREATE CONSTRAINT TRIGGER current_at_commit AFTER INSERT OR UPDATE ON public.publications DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_current_publication()",
+   "enabled": "O"
+  },
+  "trigger publications.preserve_publication": {
+   "definition": "CREATE TRIGGER preserve_publication BEFORE DELETE OR UPDATE ON public.publications FOR EACH ROW EXECUTE FUNCTION public.protect_publication()",
+   "enabled": "O"
+  },
+  "trigger readings.touch": {
+   "definition": "CREATE TRIGGER touch BEFORE UPDATE ON public.readings FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at()",
+   "enabled": "O"
+  },
+  "trigger station_aliases.protect_initial_alias": {
+   "definition": "CREATE CONSTRAINT TRIGGER protect_initial_alias AFTER DELETE OR UPDATE ON public.station_aliases DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_initial_alias()",
+   "enabled": "O"
+  },
+  "trigger station_model_evaluations.preserve_result": {
+   "definition": "CREATE TRIGGER preserve_result BEFORE DELETE OR UPDATE ON public.station_model_evaluations FOR EACH ROW EXECUTE FUNCTION public.reject_result_change()",
+   "enabled": "O"
+  },
+  "trigger stations.initial_station_alias": {
+   "definition": "CREATE CONSTRAINT TRIGGER initial_station_alias AFTER INSERT ON public.stations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.require_initial_alias()",
+   "enabled": "O"
+  },
+  "trigger stations.station_identity": {
+   "definition": "CREATE TRIGGER station_identity BEFORE INSERT OR UPDATE ON public.stations FOR EACH ROW EXECUTE FUNCTION public.prepare_station()",
+   "enabled": "O"
+  },
+  "trigger stations.touch": {
+   "definition": "CREATE TRIGGER touch BEFORE UPDATE ON public.stations FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at()",
+   "enabled": "O"
+  },
+  "view v_current_status": " SELECT a.id AS area_id,\n    a.name AS area_name,\n    s.id AS station_id,\n    s.display_name,\n    s.district,\n    s.coord_status,\n    s.coord_source,\n    s.coord_note,\n    pt.latitude AS display_latitude,\n    pt.longitude AS display_longitude,\n    s.quality_note,\n    s.last_measured_at,\n    p.id AS publication_id,\n    p.published_at,\n    p.note AS publication_note,\n    w.id,\n    w.outlook_id,\n    w.issued_at,\n    w.measured_at,\n    w.measurement_day,\n    w.latest_depth_m,\n    w.baseline_day,\n    w.baseline_depth_m,\n    w.observed_duration_days,\n    w.observed_window_valid_days,\n    w.observed_change_m,\n    w.observed_percentile,\n    w.observed_reference_n,\n    w.observed_reference_years,\n    w.observed_state,\n    w.forecast_change_m,\n    w.forecast_percentile,\n    w.forecast_reference_n,\n    w.forecast_reference_years,\n    w.forecast_state,\n    w.status,\n    w.trigger,\n    w.severity_band,\n    w.observed_evidence,\n    w.forecast_evidence,\n    w.evidence_band,\n    w.severity_capped,\n    w.missing_days_28,\n    w.season_depth_percentile,\n    w.l0_stress,\n    w.catalog_version,\n    w.evidence_reason,\n    w.status_reason,\n    w.action_text,\n    w.is_new_watch,\n    o.available AS outlook_available,\n    o.unavailable_reason AS outlook_unavailable_reason,\n    o.target_day,\n    o.predicted_depth_m,\n    o.predicted_change_m,\n    o.interval_lo_m,\n    o.interval_hi_m,\n    o.model_version_id,\n    rt.effective_status,\n    rt.station_stale,\n    rt.input_stale,\n    rt.outlook_active,\n    rt.has_newer_readings,\n    rt.is_rolled_back\n   FROM public.areas a\n     JOIN public.stations s ON s.id = a.station_id AND s.is_pilot\n     LEFT JOIN public.publications p ON p.is_current\n     LEFT JOIN public.issued_warnings w ON w.publication_id = p.id AND w.station_id = s.id\n     LEFT JOIN public.issued_outlooks o ON o.publication_id = p.id AND o.station_id = s.id\n     LEFT JOIN LATERAL public.station_map_point(s.id) pt(latitude, longitude, coord_source) ON true\n     CROSS JOIN LATERAL public.read_time_status(now(), s.last_measured_at, w.measured_at, w.status, o.available, o.target_day, COALESCE(p.id <> (( SELECT publications.id\n           FROM public.publications\n          ORDER BY publications.published_at DESC, publications.id DESC\n         LIMIT 1)), false)) rt(effective_status, station_stale, input_stale, outlook_active, outlook_expired, has_newer_readings, is_rolled_back);",
+  "view v_issued_history": " SELECT w.id,\n    w.publication_id,\n    w.station_id,\n    w.outlook_id,\n    w.issued_at,\n    w.measured_at,\n    w.measurement_day,\n    w.latest_depth_m,\n    w.baseline_day,\n    w.baseline_depth_m,\n    w.observed_duration_days,\n    w.observed_window_valid_days,\n    w.observed_change_m,\n    w.observed_percentile,\n    w.observed_reference_n,\n    w.observed_reference_years,\n    w.forecast_change_m,\n    w.forecast_percentile,\n    w.forecast_reference_n,\n    w.forecast_reference_years,\n    w.observed_state,\n    w.forecast_state,\n    w.status,\n    w.trigger,\n    w.severity_band,\n    w.observed_evidence,\n    w.forecast_evidence,\n    w.evidence_band,\n    w.severity_capped,\n    w.missing_days_28,\n    w.season_depth_percentile,\n    w.l0_stress,\n    w.catalog_version,\n    w.evidence_reason,\n    w.status_reason,\n    w.action_text,\n    w.is_new_watch,\n    p.published_at,\n    o.available,\n    o.target_day,\n    o.unavailable_reason,\n    o.predicted_depth_m,\n    o.predicted_change_m,\n    o.interval_lo_m,\n    o.interval_hi_m,\n    o.model_version_id\n   FROM public.issued_warnings w\n     JOIN public.publications p ON p.id = w.publication_id\n     LEFT JOIN public.issued_outlooks o ON o.id = w.outlook_id;",
+  "view v_public_snapshots": " SELECT resource_id,\n    md5,\n    source_last_modified,\n    fetched_at,\n    latest_measured_at,\n    validation_status\n   FROM public.source_snapshots;",
+  "view v_report_card": " SELECT e.id,\n    e.publication_id,\n    e.station_id,\n    e.model_version_id,\n    e.outcome,\n    e.outcome_reason,\n    e.n_cutoffs_eval,\n    e.n_nonoverlap_eval,\n    e.mae_xgb_m,\n    e.mae_persistence_m,\n    e.mae_last_year_m,\n    e.mae_ratio,\n    e.mae_ratio_ci_lo,\n    e.mae_ratio_ci_hi,\n    e.skill,\n    e.n_calibration_errors,\n    e.interval_lo_m,\n    e.interval_hi_m,\n    e.interval_coverage_eval,\n    e.error_quantiles,\n    e.exceedance_reliability,\n    e.warning_eval,\n    e.evaluation_reused,\n    e.label,\n    m.algorithm,\n    m.purpose,\n    m.training_label_source,\n    m.scope,\n    m.training_subset_fingerprint,\n    m.cleaning_config_version,\n    m.feature_config_version,\n    m.model_config_version,\n    m.params,\n    m.seed,\n    m.training_cutoff,\n    m.code_version,\n    m.periods,\n    m.backtest_summary,\n    m.created_at AS model_created_at\n   FROM public.station_model_evaluations e\n     JOIN public.publications p ON p.id = e.publication_id AND p.is_current\n     LEFT JOIN public.model_versions m ON m.id = e.model_version_id;",
+  "view v_unverified_stations": " SELECT id AS station_id,\n    display_name,\n    district,\n    coord_status,\n    coord_note\n   FROM public.stations\n  WHERE is_pilot AND (coord_status = ANY (ARRAY['conflict'::text, 'unverified'::text]));"
+ },
+ "commit": "1e9c6e9f81454485aa3e173d772ecbf75a234f30",
+ "generated_on_server_version": 180001,
+ "migrations_sha256": {
+  "0001_observations.sql": "c161cd283ae351576e5cb5811b582afe050050e67785f86733246291fcadd4e8",
+  "0002_publications.sql": "a2f61d06e50daee6f5641138361caf7e27b9b0da54a2d0348bda2ff656c514ad",
+  "0003_station_results.sql": "37a9fe47427fc3d64acf3e4cca54ac67798c36c485a493be2e90ee576f813617",
+  "0004_public_reads.sql": "fe4492893e23918e49904af981e3b95fce545f515102b5f49b81e193f2e6fee3"
+ },
+ "writer": {
+  "grant hydropulse_producer column areas.boundary_geojson": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column areas.boundary_source": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column areas.name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column daily_levels.median_depth_m": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column daily_levels.n_flagged": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column daily_levels.n_readings": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.counts": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.error": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.finished_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.gate_results": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.processing_fingerprint": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column ingestion_runs.status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.last_attempt_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.last_attempt_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.last_source_change_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.last_success_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.latest_downloaded_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.latest_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.latest_published_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.latest_validated_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column public_refresh_status.resource_label": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column publications.is_current": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column publications.note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column readings.depth_m": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column readings.quality_flag": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column readings.snapshot_id": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.fetched_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.latest_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.local_path": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.retained": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.size_bytes": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.source_last_modified": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.source_url": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.validated_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.validation_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column source_snapshots.validation_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.coord_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.coord_source": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.coord_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.display_latitude": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.display_longitude": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.display_name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.district": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.district_lgd_code": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.first_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.is_pilot": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.last_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.quality_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer column stations.source_name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_producer function check_outlook_evaluation()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function prepare_station()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function protect_publication()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function reject_result_change()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function require_current_publication()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function require_initial_alias()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer function touch_updated_at()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_producer schema public": [
+   "USAGE"
+  ],
+  "grant hydropulse_producer table areas": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table daily_levels": [
+   "DELETE",
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table ingestion_runs": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table issued_outlooks": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table issued_warnings": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table model_version_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table model_versions": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table public_refresh_status": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table publication_models": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table publication_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table publications": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table readings": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table run_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table source_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table station_aliases": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table station_model_evaluations": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_producer table stations": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer column areas.boundary_geojson": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column areas.boundary_source": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column areas.name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column daily_levels.median_depth_m": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column daily_levels.n_flagged": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column daily_levels.n_readings": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.counts": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.error": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.finished_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.gate_results": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.processing_fingerprint": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column ingestion_runs.status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.last_attempt_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.last_attempt_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.last_source_change_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.last_success_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.latest_downloaded_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.latest_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.latest_published_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.latest_validated_md5": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column public_refresh_status.resource_label": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column publications.is_current": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column publications.note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column readings.depth_m": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column readings.quality_flag": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column readings.snapshot_id": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.fetched_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.latest_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.local_path": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.retained": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.size_bytes": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.source_last_modified": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.source_url": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.validated_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.validation_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column source_snapshots.validation_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.coord_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.coord_source": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.coord_status": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.display_latitude": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.display_longitude": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.display_name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.district": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.district_lgd_code": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.first_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.is_pilot": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.last_measured_at": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.quality_note": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer column stations.source_name": [
+   "UPDATE"
+  ],
+  "grant hydropulse_writer function check_outlook_evaluation()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function prepare_station()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function protect_publication()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function read_time_status(as_of timestamp with time zone, last_reading timestamp with time zone, issued_input timestamp with time zone, issued_status text, available boolean, target_day date, rollback boolean)": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function reject_result_change()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function require_current_publication()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function require_initial_alias()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer function touch_updated_at()": [
+   "EXECUTE"
+  ],
+  "grant hydropulse_writer schema public": [
+   "USAGE"
+  ],
+  "grant hydropulse_writer table areas": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table daily_levels": [
+   "DELETE",
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table ingestion_runs": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table issued_outlooks": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table issued_warnings": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table model_version_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table model_versions": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table public_refresh_status": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table publication_models": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table publication_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table publications": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table readings": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table run_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table source_snapshots": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table station_aliases": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table station_model_evaluations": [
+   "INSERT",
+   "SELECT"
+  ],
+  "grant hydropulse_writer table stations": [
+   "INSERT",
+   "SELECT"
+  ],
+  "policy areas.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy areas.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy areas.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy daily_levels.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy daily_levels.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy daily_levels.publisher_recompute": {
+   "check": null,
+   "command": "DELETE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy daily_levels.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy ingestion_runs.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy ingestion_runs.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy ingestion_runs.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy issued_outlooks.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy issued_outlooks.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy issued_warnings.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy issued_warnings.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy model_version_snapshots.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy model_version_snapshots.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy model_versions.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy model_versions.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy public_refresh_status.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy public_refresh_status.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy public_refresh_status.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy publication_models.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy publication_models.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy publication_snapshots.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy publication_snapshots.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy publications.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy publications.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy publications.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy readings.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy readings.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy readings.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy run_snapshots.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy run_snapshots.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy source_snapshots.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy source_snapshots.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy source_snapshots.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy station_aliases.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy station_aliases.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy station_model_evaluations.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy station_model_evaluations.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy stations.publisher_insert": {
+   "check": "true",
+   "command": "INSERT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": null
+  },
+  "policy stations.publisher_read": {
+   "check": null,
+   "command": "SELECT",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "policy stations.publisher_update": {
+   "check": "true",
+   "command": "UPDATE",
+   "permissive": "PERMISSIVE",
+   "roles": [
+    "hydropulse_writer"
+   ],
+   "using": "true"
+  },
+  "role hydropulse_producer": {
+   "member_of": [
+    "hydropulse_writer"
+   ],
+   "rolbypassrls": false,
+   "rolcanlogin": true,
+   "rolcreatedb": false,
+   "rolcreaterole": false,
+   "rolinherit": true,
+   "rolreplication": false,
+   "rolsuper": false
+  },
+  "role hydropulse_writer": {
+   "member_of": [],
+   "rolbypassrls": false,
+   "rolcanlogin": false,
+   "rolcreatedb": false,
+   "rolcreaterole": false,
+   "rolinherit": true,
+   "rolreplication": false,
+   "rolsuper": false
+  }
+ },
+ "writer_commit": "84a4902"
+}

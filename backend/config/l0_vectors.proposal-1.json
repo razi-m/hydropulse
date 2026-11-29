@@ -1,0 +1,51 @@
+{
+  "version": "l0-proposal-1",
+  "status": "PROPOSAL - NOT APPROVED. Not used by the publication; l0_stress stays null.",
+  "rules": "TRD section 5.7.3; open choices in docs/M2-Preparation.md",
+  "l0_cases": [
+    {"name": "watch band 2 is high", "effective_status": "watch", "severity_band": 2, "season_depth_percentile": 40.0, "exploitation_category": null, "expected": "high"},
+    {"name": "watch band 3 is high", "effective_status": "watch", "severity_band": 3, "season_depth_percentile": 0.0, "exploitation_category": "safe", "expected": "high"},
+    {"name": "watch band 1 at percentile 90 is high", "effective_status": "watch", "severity_band": 1, "season_depth_percentile": 90.0, "exploitation_category": null, "expected": "high"},
+    {"name": "watch band 1 just below 90 is elevated", "effective_status": "watch", "severity_band": 1, "season_depth_percentile": 89.9, "exploitation_category": null, "expected": "elevated"},
+    {"name": "watch band 1 shallow is still elevated", "effective_status": "watch", "severity_band": 1, "season_depth_percentile": 5.0, "exploitation_category": "safe", "expected": "elevated"},
+    {"name": "watch band 1, over-exploited, 89.9 stays elevated", "effective_status": "watch", "severity_band": 1, "season_depth_percentile": 89.9, "exploitation_category": "over_exploited", "expected": "elevated"},
+    {"name": "no watch at percentile 90 is elevated", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 90.0, "exploitation_category": null, "expected": "elevated"},
+    {"name": "no watch at percentile 100 is not high", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 100.0, "exploitation_category": "over_exploited", "expected": "elevated"},
+    {"name": "no watch just below 90 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 89.9, "exploitation_category": null, "expected": "normal"},
+    {"name": "critical unit at 75 is elevated", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 75.0, "exploitation_category": "critical", "expected": "elevated"},
+    {"name": "over-exploited unit at 75 is elevated", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 75.0, "exploitation_category": "over_exploited", "expected": "elevated"},
+    {"name": "critical unit just below 75 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 74.9, "exploitation_category": "critical", "expected": "normal"},
+    {"name": "semi-critical unit at 89.9 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 89.9, "exploitation_category": "semi_critical", "expected": "normal"},
+    {"name": "safe unit at 80 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 80.0, "exploitation_category": "safe", "expected": "normal"},
+    {"name": "saline unit at 80 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 80.0, "exploitation_category": "saline", "expected": "normal"},
+    {"name": "category absent at 80 is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 80.0, "exploitation_category": null, "expected": "normal"},
+    {"name": "percentile zero is normal", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 0.0, "exploitation_category": null, "expected": "normal"},
+    {"name": "insufficient data with a deep level is not assessable", "effective_status": "insufficient_data", "severity_band": null, "season_depth_percentile": 99.0, "exploitation_category": "over_exploited", "expected": "not_assessable"},
+    {"name": "insufficient data without percentile is not assessable", "effective_status": "insufficient_data", "severity_band": null, "season_depth_percentile": null, "exploitation_category": null, "expected": "not_assessable"},
+    {"name": "no watch without two prior years is not assessable", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": null, "exploitation_category": "critical", "expected": "not_assessable"},
+    {"name": "watch without two prior years is not assessable", "effective_status": "watch", "severity_band": 3, "season_depth_percentile": null, "exploitation_category": "over_exploited", "expected": "not_assessable"}
+  ],
+  "l0_invalid_inputs": [
+    {"name": "unknown status", "effective_status": "stale", "severity_band": null, "season_depth_percentile": 50.0, "exploitation_category": null},
+    {"name": "watch without band", "effective_status": "watch", "severity_band": null, "season_depth_percentile": 50.0, "exploitation_category": null},
+    {"name": "watch with band 4", "effective_status": "watch", "severity_band": 4, "season_depth_percentile": 50.0, "exploitation_category": null},
+    {"name": "band without watch", "effective_status": "no_unusual_decline", "severity_band": 1, "season_depth_percentile": 50.0, "exploitation_category": null},
+    {"name": "percentile above 100", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 100.1, "exploitation_category": null},
+    {"name": "negative percentile", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": -0.1, "exploitation_category": null},
+    {"name": "unlisted category label", "effective_status": "no_unusual_decline", "severity_band": null, "season_depth_percentile": 50.0, "exploitation_category": "Over-Exploited"}
+  ],
+  "season_depth_percentile_rules": "series lists the only days with a daily median (metres below ground; larger is deeper); all other days are missing. expected is the value rounded to one decimal, null when fewer than two prior years contribute.",
+  "season_depth_percentile_cases": [
+    {"name": "one value below, one above", "t0": "2026-06-15", "series": {"2024-06-15": 8.0, "2025-06-15": 12.0, "2026-06-15": 10.0}, "expected": 50.0},
+    {"name": "ties count half", "t0": "2026-06-15", "series": {"2024-06-14": 10.0, "2024-06-15": 10.0, "2025-06-15": 9.0, "2026-06-15": 10.0}, "expected": 66.7},
+    {"name": "deeper than every prior value", "t0": "2026-06-15", "series": {"2024-06-15": 8.0, "2025-06-15": 9.0, "2026-06-15": 10.0}, "expected": 100.0},
+    {"name": "window includes day 15 and excludes day 16 on both sides", "t0": "2026-06-15", "series": {"2024-05-31": 5.0, "2024-06-30": 5.0, "2025-05-30": 20.0, "2025-06-15": 15.0, "2025-07-01": 20.0, "2026-06-15": 10.0}, "expected": 66.7},
+    {"name": "earlier days of the current year are not reference values", "t0": "2026-06-15", "series": {"2024-06-15": 12.0, "2025-06-15": 14.0, "2026-06-05": 1.0, "2026-06-15": 10.0}, "expected": 0.0},
+    {"name": "one prior year is not enough", "t0": "2026-06-15", "series": {"2025-06-14": 8.0, "2025-06-15": 9.0, "2026-06-15": 10.0}, "expected": null},
+    {"name": "no prior year", "t0": "2026-06-15", "series": {"2026-06-01": 9.0, "2026-06-15": 10.0}, "expected": null},
+    {"name": "29 February anchors on 28 February", "t0": "2024-02-29", "series": {"2022-03-15": 4.0, "2023-02-13": 6.0, "2023-03-16": 100.0, "2024-02-29": 5.0}, "expected": 50.0},
+    {"name": "late December window wraps into early January of prior years", "t0": "2026-12-28", "series": {"2024-12-28": 8.0, "2025-01-10": 8.0, "2025-12-20": 12.0, "2026-01-05": 100.0, "2026-12-28": 10.0}, "expected": 66.7},
+    {"name": "one season wrapping New Year counts as one year", "t0": "2026-12-28", "series": {"2024-12-28": 8.0, "2025-01-05": 8.0, "2026-12-28": 10.0}, "expected": null},
+    {"name": "early January includes late December of the previous year", "t0": "2026-01-05", "series": {"2024-01-05": 8.0, "2025-01-05": 8.0, "2025-12-25": 20.0, "2026-01-05": 10.0}, "expected": 66.7}
+  ]
+}

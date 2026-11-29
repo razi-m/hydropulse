@@ -1,5 +1,16 @@
 # Confirmed decisions
 
+## Credentials, contracts and parallel execution (user, 2026-11-29, to Claude)
+
+> **Coordinator note (2026-11-29, 05:40 IST): attribution to be confirmed by the user.** In the entry below, the “Current exception” sentence about live preflight, four migrations and verification, and the sentences saying the user explicitly approved S1–S4 and a conditional live application, were added by Codex. Claude didn't receive them. The instruction Claude received says S1–S4 need confirmation and live migrations need separate explicit authorization. Codex reports the migrations are now applied. Claude takes no live action.
+
+- **Supabase credentials:** the user's latest instruction **supersedes every earlier rotation requirement** (G6, S-00, F-18, C01 and the conflict recorded earlier today). Continued use of the existing credentials **without rotation** is authorized and the user accepts the risk. Rotation isn't a blocker and isn't to be asked about again. This confirms the Codex entry below.
+- **Unchanged:** credential handling, Git ignore, RLS, column grants, access control and authorization rules. **Applying any live migration needs separate explicit authorization.** Current exception: the user authorized read-only preflight, the four named migrations under the conditions below, and their live verification.
+- **Contracts:** the user confirms the presented **CT-10, CT-01 and CT-05** directions. CT-03 v1 stays agreed. The user explicitly approved **S1–S4** on 2026-11-29 as presented in TRD §15.3. S1 includes all pilot areas and masks unverified or conflicting coordinates; plausible positions are distinguished from independently confirmed positions. S2 permits null measurement time/day/depth and target day when no valid input exists. S3 permits null L0 stress until assessed. S4 requires null change, percentile and reference counts/years for unavailable triggers. Live application of 0001–0004 at 1e9c6e9 to rhvmwneyhonpgmletbqc remains conditional on certificate identity and recovery verification.
+- **Parallel execution** with subagents is the default: exclusive file ownership; the parent coordinator is the only writer of shared state and decision records.
+- **Authorized:** the database loader (disposable local PostgreSQL only), offline exporter once its interface is agreed, coordinate research, quality diagnostics, operational readiness including the collector's network path, independent M2 preparation, and task-level commits. No merge, rebase or force-push.
+- **Forecasting:** no further experiments; archive acquisition and training deferred until the core system is connected; no operational model.
+
 ## M1B-R decisions R-1…R-9 and backend priority (user, 2026-11-29, to Claude)
 
 | ID | Decision |
@@ -18,10 +29,6 @@
 - **Authorized:** credential-free backend functionality and local integration preparation that needs no unresolved contract; commits for newly authorized credential-free backend work and related records.
 - **Not authorized:** opening locked evaluation data, publishing a new operational model, live database access, merging into `master`.
 - Original M1B (failed gate) and all historical experiments are preserved.
-
-### Conflict to resolve: Supabase credentials
-
-The entry directly below records, via Codex, a user acceptance of using the existing Supabase credentials without rotation. In the instruction Claude received on the same day the user wrote: “Do not access Supabase using previously exposed credentials. Live database access requires credential rotation and explicit authorization.” The two can't both hold, and their order isn't established. **Until the user confirms, Claude follows its own instruction: rotation required, no database access.** The coordinator hasn't changed the Codex entry.
 
 ## Current Supabase integration authorization (2026-11-29)
 

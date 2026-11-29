@@ -46,6 +46,9 @@ I am working on a student project on groundwater monitoring around Hyderabad. It
 
 6. How accurate are the published coordinates, how were they surveyed, and in which datum are they?
 
+6a. The India-WRIS service lists station codes (`TSGWDNHP…`, `TSGWD_…`) with the same positions. Of the 22 Hyderabad-district stations with codes `TSGWDNHP0150`–`TSGWDNHP0173`, 21 fall outside the district boundary published on the National Water Data Portal (by up to about 8.8 km). Are their coordinates or their district labels wrong?
+6b. In the "manual monthly" groundwater file on the portal, several well IDs (for example 1047, 1049, 1060, 1641, 1649 and 3041) carry Hyderabad positions although they are listed under other districts in the quarterly register. Could you check these records?
+
 **C. Measurements and timestamps**
 
 7. What is the measurement unit's reference point (ground level or top of casing), and does a negative value always mean depth below it?

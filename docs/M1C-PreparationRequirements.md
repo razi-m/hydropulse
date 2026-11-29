@@ -5,17 +5,11 @@
 | **Status** | Requirements prepared under G6. **Download and snapshot parts authorized and implemented locally 2026-11-29** ([M1BR-ProgressReport §I](M1BR-ProgressReport.md)): shared folder `D:\Projects\HydroPulse-Data` outside both worktrees (P-1), network downloads from official sources (P-2), retention reported only (P-3). Not committed. **No database access** |
 | **Related** | ImplementationPlan M1C-00, M1C-01, M1C-02, S-00; TRD §4, §5.1; Schema §3.1 |
 
-## 1. Hard condition
+## 1. Database access condition
 
-**No live database access until the credentials have been rotated** (user, 2026-11-29). This replaces the 2026-11-28 rotation waiver.
+**Superseded 2026-11-29 (latest user decision):** the existing Supabase credentials may be used without rotation; the user accepts the risk. The earlier rotation condition no longer applies.
 
-| Step | Who | Done when |
-| --- | --- | --- |
-| Rotate the Supabase database password and secret key | User | New values saved by the user in the ignored `backend/.env`; never pasted in chat |
-| Rotate any other credential that was shared in chat (for example Twilio or map keys) before it is used | User | Same |
-| Update the pooler connection string, which reuses the database password | User | Same |
-| Confirm old values are rejected and the new login works | User confirms; first login under M1C-01 authorization | Recorded in the tracker without values |
-| Place credentials per worktree only when the task needs them | User | Agents never copy or print them |
+Still required: credentials stay in ignored `.env` files and are never printed or copied between worktrees by an agent; each task gets only what it needs; RLS and column grants are enforced; **applying a live migration needs explicit user authorization**.
 
 ## 2. Coordinate verification (D5)
 

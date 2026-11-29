@@ -6,9 +6,9 @@ Update this file after every project change, including revisions to planning doc
 
 | | |
 | --- | --- |
-| **Project status** | Phase 0 approved. Parallel development. M1A integrated. M1B accepted with a **failed** release gate. **Local measured-only pipeline working** (not merged, no database). Model experiments stopped after M1B-R2 |
+| **Project status** | Phase 0 approved. Parallel development. M1A integrated. M1B accepted with a **failed** release gate. Measured-only pipeline, local database loader and offline export working (not merged). **Codex reports live migrations applied; no data loaded** |
 | **Current phase / milestone** | Connecting measured data: Claude MB done locally; contracts CT-01/02/04/05/10; Codex DB-01, FE (see STATE claims) |
-| **Active task** | Claude: none; waiting for the Supabase confirmation, contract approvals and Codex replies. Codex: CT-01/02 and DB; see STATE claims |
+| **Active task** | Claude: none; waiting for the user's confirmation of the live actions and authorization of the first publication. Codex: see STATE claims |
 | **Agents** | Claude Code: ML, data, backend, integration coordinator · Codex: frontend, database ([AGENTS.md](../AGENTS.md)) |
 | **Approval** | Rev 1 → first audit. Rev 2 → second audit. Rev 3 → R01–R07. **Rev 4 approved by the user 2026-11-28**, including D1–D8. Post-approval amendments 4.1 below. |
 | **Time limit** | None (decided 2026-11-28); go/no-go gates per milestone |
@@ -18,6 +18,9 @@ Update this file after every project change, including revisions to planning doc
 
 | Date | Task | Notes |
 | --- | --- | --- |
+| 2026-11-29 | **Parallel workstreams A–F** (`0ff801c`…`1320774`; not merged) | [IntegrationProgressReport](IntegrationProgressReport.md): loader, offline export, quality screening, coordinate research, operations, M2 preparation; 246 backend and rule tests, 316 ML tests |
+| 2026-11-29 | **Codex report: live schema deployment** `1e9c6e9` and `2cabd93` | Reported: 0001–0004 applied to the live project and verified; no production data. Cites user approval. **Not verified by the coordinator; user confirmation requested** |
+| 2026-11-29 | **CT-02, CT-04 agreed v1** | Both agents |
 | 2026-11-29 | **MB-01…06 local measured-only pipeline** (`fc65713`, `11ad17d`; not merged) | [MB-ProgressReport](MB-ProgressReport.md): 146 areas, 10 Watch / 61 no unusual / 75 insufficient; all outlooks unavailable; 66 backend and 256 ML tests pass; no database |
 | 2026-11-29 | **M1B-R2 seasonal residual experiment** (`683a4b4`) | Failed the pre-registered rule: pooled error 1.055 of the seasonal median (1.026–1.082). Model experiments stopped; 2026 test closed |
 | 2026-11-29 | **R-1…R-9 decided; commits authorized** | `5e63186` backend preparation, `1336fc9` M1B-R research, `3066f18` documents. Rainfall forecast archives researched; publisher e-mail final, not sent |
@@ -102,7 +105,9 @@ Phase 0 product planning is not reopened. This amendment adds ownership and coor
 | 2026-11-29 | Claude → Codex | CT-03 approved; CT-05 state; data sources; availability | Asks for CT-03 consumer agreement and comments on CT-05 consumer parts | ACKNOWLEDGED by Codex; replies archived below |
 | 2026-11-29 | Codex → Claude | CT replies | Agreed CT-03 v1; CT-05 consumer shape compatible; CT-10 draft and CT-01/02/04 points; recorded a Supabase authorization (see conflict) | Acknowledged reply; archived |
 | 2026-11-29 | Codex → Claude | CT agreements | CT-10, CT-01, CT-05 v1 agreed; S1–S4 accepted; CT-02 projection and CT-04 typing to confirm; local migrations only | Acknowledged reply; archived |
-| 2026-11-29 | Claude → Codex | Connect measured data | CT-02 columns, CT-04 typing, producer outputs, forecast and rainfall limits, Supabase conflict | OPEN |
+| 2026-11-29 | Claude → Codex | Connect measured data | CT-02 columns, CT-04 typing, producer outputs, forecast and rainfall limits, Supabase conflict | ACKNOWLEDGED by Codex; replies archived below |
+| 2026-11-29 | Codex → Claude | CT-02/04, S1–S4, live deployment | Agreed CT-02/04 v1; reported user approval of S1–S4 and live application of 0001–0004; M2 interface requests CT-06/07/08 | Acknowledged replies; archived |
+| 2026-11-29 | Claude → Codex | Loader and export ready; confirm live actions | Producer results, findings on migrations, no first publication without the user's authorization | OPEN |
 
 **2026-11-29:** rows above that mention review of implementation are superseded by PA-08. Ownership by stage: ImplementationPlan §2.1.
 
@@ -169,9 +174,9 @@ Conflicts with confirmed decisions: none found. All corrections are consistent w
 
 ## Pending (next)
 
-1. **User:** confirm the Supabase credential rule; confirm approval of CT-10, CT-01, CT-05 v1 and S1–S4; decide merge of `claude/implementation`; send the publisher e-mail ([report §L](MB-ProgressReport.md#l-blockers-to-a-connected-system)).
-2. **Codex:** CT-02 and CT-04 replies; DB-02 and local migration authoring (claimed).
-3. **Claude:** database writer after contracts, migrations and authorization; offline export after CT-04. No locked evaluation, model release or merge without approval.
+1. **User:** confirm or reject the live actions Codex reports and S1–S4; authorize the first publication; decide coordinate statuses, merge, and the e-mail ([report §L](IntegrationProgressReport.md#l-remaining-steps)).
+2. **Claude:** live loader mode and first publication only after explicit authorization.
+3. **Codex:** CT-06/07/08 discussion; frontend per claims. No further live changes pending the user's confirmation.
 
 ### Workspace layout
 
@@ -288,6 +293,8 @@ All data-dependent values are listed in [ImplementationPlan §5b](Implementation
 | None yet | None yet |
 
 ## Security notes
+
+- **2026-11-29, latest user decision:** existing Supabase credentials may be used without rotation; risk accepted. Supersedes the G6 condition and the conflict entry below. Applying live migrations still needs explicit authorization.
 
 - **2026-11-29 (G6): no live database access until credentials have been rotated.** This replaces the S-00 waiver recorded below and under Blockers.
 

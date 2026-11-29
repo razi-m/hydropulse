@@ -204,7 +204,7 @@ Taken mainly from JalDrishti (`research.md`). Each needs its own data verificati
 
 | Area | Requirement |
 | --- | --- |
-| Security | Credentials shared in chat are rotated before any migration. Row-level security on every table, column-level grants that hide internal fields, and automated anonymous-access tests. The secret key and database URL live only in `backend/.env`. The browser gets only the publishable key. No secrets or phone numbers in logs or public tables. |
+| Security | Credentials shared in chat may be used without rotation (user decision 2026-11-29, risk accepted). Row-level security on every table, column-level grants that hide internal fields, and automated anonymous-access tests. The secret key and database URL live only in `backend/.env`. The browser gets only the publishable key. No secrets or phone numbers in logs or public tables. |
 | Privacy | Phone numbers stay in Supabase Auth. Saved areas are readable only by their owner. |
 | Performance | First map render under 3 s on a mid-range phone over 4G. Public status data is under 200 KB. |
 | Reliability | The pipeline is safe to rerun. Downloads retry and resume, because the portal drops connections. |
@@ -225,7 +225,7 @@ Taken mainly from JalDrishti (`research.md`). Each needs its own data verificati
 | Indian SMS OTP delivery fails | Medium | Medium | Test early. Public features don't depend on sign-in. Record it in the tracker. |
 | WhatsApp sandbox limits (joined numbers only, membership lapses) | High | Low | Demo with joined numbers; re-join before the demo |
 | Supabase database host is IPv6-only and this PC can't reach it | Resolved | — | Session pooler (IPv4, `ap-southeast-1`) reachable, 2026-11-28 |
-| Database password and secret key exposed in chat | Confirmed | High | Rotate before migrations (task S-00) |
+| Database password and secret key exposed in chat | Confirmed | High | Risk accepted by the user (2026-11-29); ignored env files, least privilege, RLS and column grants |
 | Forecast accuracy doesn't translate into useful warnings | Medium | High | Separate warning evaluation (hits, misses, false alarms, lead time) on the Report Card |
 | Exploitation geometry or licence can't be verified | Medium | Low | Explicit unavailable state |
 | Scope growth without a deadline | Medium | Medium | Go/no-go gates between milestones; priority order kept |

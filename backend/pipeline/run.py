@@ -188,7 +188,7 @@ def run(store: Store, dirs, settings: dict, trigger: str = "manual", force: bool
                     statuses = Counter(w["status"] for w in tables["issued_warnings"])
                     manifest = {
                         "payload_schema": payload.SCHEMA_VERSION,
-                        "contract_status": "draft: CT-01, CT-02, CT-10 not agreed",
+                        "contract_status": "CT-01, CT-02, CT-10 agreed v1",
                         "run_id": record["run_id"], "processing_fingerprint": mark,
                         "published_at": started.isoformat(),
                         "forecast_publication": "none: " + settings["no_model_reason"],

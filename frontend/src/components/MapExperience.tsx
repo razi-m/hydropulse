@@ -1,3 +1,5 @@
+import { demoWardRain, exploitation } from '../demo/data';
+import { useDemoMode } from '../demo/mode';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Maximize2, Minimize2, Search } from 'lucide-react';
 import { FEATURED_WARD_NAMES, findWardByName, getTierFromScore, HYDERABAD_WARDS } from '../data/hyderabadEngine';
@@ -20,7 +22,7 @@ interface MapExperienceProps {
 const layerOptions: [MapLayerMode, string][] = [['rainfall','Rainfall'],['availability','Availability'],
   ['wsi','Water stress'],['borewell','Borewell risk'],['recharge','Recharge']];
 const horizonOptions: [ForecastHorizon, string][] = [['current','Now'],['7d','7 days'],['15d','15 days'],['30d','30 days']];
-const metricLabels = { availability:'Water availability', wsi:'Supply adequacy', borewell:'Borewell resilience',
+const metricLabels = { exploitation:'Exploitation category', availability:'Water availability', wsi:'Supply adequacy', borewell:'Borewell resilience',
   recharge:'Recharge potential', rainfall:'Rainfall' };
 const noRainDays: RainDay[] = [];
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -36,11 +38,13 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
   // All view state below lives only while the map page is mounted, so a normal re-entry starts fresh.
   const [deepLinkWard, setDeepLinkWard] = useState(() => wardNamed(linkedWardName()));
   const ward = deepLinkWard ?? selectedWard;
-  const [layer, setLayer] = useState<MapLayerMode>('rainfall');
+  const demo = useDemoMode();
+  const [layer, setLayer] = useState<MapLayerMode>(() =>
+    demo && resolveHybridSearch(window.location).get('layer') === 'exploitation' ? 'exploitation' : 'rainfall');
   const [horizon, setHorizon] = useState<ForecastHorizon>('current');
   const [filter, setFilter] = useState<RiskTierFilter>('all');
-  const [showBorewells, setShowBorewells] = useState(false);
-  const [showStations, setShowStations] = useState(false);
+  const [showBorewells, setShowBorewells] = useState(demo);
+  const [showStations, setShowStations] = useState(demo);
   const [showZones, setShowZones] = useState(true);
   const [showPoint, setShowPoint] = useState(true);
   const [query, setQuery] = useState('');
@@ -58,7 +62,10 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
   const loading = weather.fetchedAt === 'Loading';
   const todayIndex = days.findIndex(day => day.forecast);
   const selectedIndex = days.findIndex(day => day.date === date);
-  const index = selectedIndex >= 0 ? selectedIndex : days.length ? Math.max(0, todayIndex < 0 ? days.length - 1 : todayIndex - 1) : -1;
+  // Demo Mode opens on the most recent wet day, so the map has something to show; dry days stay selectable.
+  let opening = todayIndex < 0 ? days.length - 1 : todayIndex - 1;
+  if (demo) for (let i = opening; i >= 0; i--) if ((days[i]?.value ?? 0) > 0) { opening = i; break; }
+  const index = selectedIndex >= 0 ? selectedIndex : days.length ? Math.max(0, opening) : -1;
   const sample = useMemo(() => rainfallForPeriod(days,index,metric), [days,index,metric]);
   const thresholds = useMemo(() => rainThresholds(days,metric), [days,metric]);
   const grid = weather.grid;
@@ -175,7 +182,7 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
         <div className="mapPanel">
           <div className="mapToolbar">
             <div className="mapControlGroup" role="group" aria-label="Map layer">
-              {layerOptions.map(([id,label]) => <button type="button" key={id} aria-pressed={id===layer}
+              {(demo ? [...layerOptions, ['exploitation','Exploitation'] as [MapLayerMode,string]] : layerOptions).map(([id,label]) => <button type="button" key={id} aria-pressed={id===layer}
                 className={id===layer ? 'selected' : ''} onClick={() => { setLayer(id); setPlay(false); }}>{label}</button>)}
             </div>
             <div className="mapUtilityControls"><div className="mapSearch">
@@ -199,7 +206,7 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
           <div className="largeMap">
             <button ref={expandRef} type="button" className="expandMapButton" aria-expanded={expanded} aria-label={expanded ? 'Exit fullscreen' : 'Fullscreen map'}
               onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</button>
-            <HyderabadMap expanded={expanded} selectedWard={ward} onSelectWard={selectWard} initialWard={deepLinkWard}
+            <HyderabadMap demo={demo} expanded={expanded} selectedWard={ward} onSelectWard={selectWard} initialWard={deepLinkWard}
               layer={layer} horizon={horizon} tierFilter={filter} showBorewells={showBorewells} showStations={showStations}
               showZones={showZones} showPoint={showPoint} grid={grid} supported={supported} sample={sample}
               thresholds={thresholds} period={metric}>
@@ -238,14 +245,15 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
         </div>
         <aside className="wardDetails" aria-label="Ward inspector">
           <div className="wardDetailHeading"><div><span className="statusLabel">{ward.zone} · Ward {ward.wardNo}</span><h3>{ward.name}</h3></div>
-            {!rainfall && tier && <span className={'riskLabel ' + tier}><i/>Illustrative {tier==='critical' ? 'Critical' : tier==='watch' ? 'Watch' : 'Stable'}</span>}</div>
+            {!rainfall && layer !== 'exploitation' && tier && <span className={'riskLabel ' + tier}><i/>Illustrative {tier==='critical' ? 'Critical' : tier==='watch' ? 'Watch' : 'Stable'}</span>}</div>
           {rainfall ? <>
             <div className="mapRainInspector">
               <div className="mapBadges"><span>Open-Meteo · model estimate</span>
                 {sample && <span className={sample.forecast ? 'forecast' : ''}>{rainKind(sample, metric)}</span>}</div>
-              <p>{wardSupported ? (metric==='week' ? '7-day total' : 'Daily total') + ' · grid estimate shared by ' + supported.size + ' wards' :
+              <p>{demo && !wardSupported && sample ? 'Demonstration estimate for this ward · synthetic' : wardSupported ? (metric==='week' ? '7-day total' : 'Daily total') + ' · grid estimate shared by ' + supported.size + ' wards' :
                 sample ? 'Grid point value · not a value for this ward' : 'No rainfall sample'}</p>
-              <strong className="mapRainValue">{sample?.value == null ? 'Unavailable' : <>{sample.value} <small>mm</small></>}</strong>
+              <strong className="mapRainValue">{sample?.value == null ? 'Unavailable' : <>{demo && !wardSupported ? demoWardRain(sample.value, ward) : sample.value} <small>mm</small></>}</strong>
+              {demo && sample && weather.syntheticDates?.includes(sample.date) && <p><span className="demoTag">Synthetic day</span></p>}
               {sample && metric==='week' && sample.value===null && <p>{sample.readings ?? 0} of 7 days have readings. A partial total is not shown.</p>}
               {sample && grid && <dl>
                 <div><dt>{metric==='week' ? 'Window ending' : 'Date'}</dt><dd>{formatRainDay(sample.date)} IST</dd></div>
@@ -253,7 +261,7 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
                 <div><dt>Distance from ward centre</dt><dd>{distance?.toFixed(1)} km</dd></div>
                 <div><dt>Fetched</dt><dd>{new Date(weather.fetchedAt).toLocaleString('en-GB',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})} IST</dd></div>
               </dl>}
-              {grid && <p>{wardSupported ? 'The ward centre is within ' + GRID_SUPPORT_KM + ' km of the point.' :
+              {grid && !demo && <p>{wardSupported ? 'The ward centre is within ' + GRID_SUPPORT_KM + ' km of the point.' :
                 'The point is more than ' + GRID_SUPPORT_KM + ' km away, so this ward is left uncoloured.'} The response gives no cell size; global weather models here are about 9 km or coarser. Not a rain-gauge observation.</p>}
               {days.length>0 && <RainSparkline days={days} index={index} todayIndex={todayIndex} metric={metric} select={jump}/>}
               <p className="sr-only" aria-live="polite">{play ? '' : ward.name + '. ' + describeRain(sample,metric)}</p>
@@ -261,7 +269,8 @@ export function MapExperience({weather, selectedWard, onSelectWard, onRetryWeath
             <details className="mapScenarioDetails"><summary>Illustrative ward scenarios</summary>{scenarios}</details>
           </> : <>
             <div className="primaryMetric"><span>{metricLabels[layer]} · illustrative</span>
-              <strong>{score === null ? 'Unavailable' : <><i aria-hidden="true" style={{background:wardScoreColor(score)}}/>{score}<small>/100</small></>}</strong></div>
+              <strong>{score === null ? 'Unavailable' : <><i aria-hidden="true" style={{background:wardScoreColor(score)}}/>{layer === 'exploitation' ? exploitation(ward).name : <>{score}<small>/100</small></>}</>}</strong></div>
+            {layer === 'exploitation' && <p>Stage of extraction {exploitation(ward).stage}% · demonstration category</p>}
             <small>Illustrative ward scenarios</small>
             {scenarios}
           </>}

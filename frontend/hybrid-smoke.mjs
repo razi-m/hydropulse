@@ -162,6 +162,8 @@ try {
   // A headless window is not focused, which would suppress focus events.
   await call('Emulation.setFocusEmulationEnabled', { enabled: true });
   await call('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  const liveSeed = await call('Page.addScriptToEvaluateOnNewDocument', { source:
+    "try{if(!localStorage.getItem('hydropulse:data-mode'))localStorage.setItem('hydropulse:data-mode','live')}catch{}" });
   const seed = async () => (await call('Page.addScriptToEvaluateOnNewDocument', { source:
     "try{sessionStorage.setItem('hydropulse:intro-seen','yes')}catch{}" })).identifier;
 
@@ -785,6 +787,121 @@ try {
     } finally { await call('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
     assert(!measurements['loaded-home-1440'].some(p => /MapExperience|ModulesSection|\.mp4/.test(p)), 'home loads only its own chunks');
     for (const [key_, value] of Object.entries(measurements)) if (/^layoutShift-/.test(key_)) assert(value < .1, key_ + ' = ' + value);
+  });
+  await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: liveSeed.identifier });
+
+  /* ---------- Demo Mode ---------- */
+  const demoOn = async (route, ready) => {
+    await visit('/about');
+    await dom('localStorage.setItem("hydropulse:data-mode","demo")');
+    await visit(route, ready);
+  };
+  const emptyText = /unavailable|insufficient data|no results|coming soon|not yet available|awaiting activation|not assessed|no .{0,30}(stored|issued|published|recorded)|no saved areas|will appear when/i;
+  await check('demo: default mode, every page populated, no empty states, no external reads or writes', async () => {
+    await viewport(1440);
+    await visit('/about');
+    await dom('localStorage.clear()');
+    requests = [];
+    const found = [];
+    for (const route of routes) {
+      await visit(route, route === '/map' ? mapReady : undefined);
+      assert.equal(await dom(q('.modeSwitch button[aria-pressed=true]') + '.textContent'), 'Demo mode', route);
+      if (['/forecast', '/history', '/report'].includes(route)) await until(q('.publishedHistory h2'));
+      await pause(900);
+      const shown = await dom(q('main') + '.innerText');
+      const hit = shown.match(emptyText);
+      if (hit) found.push(route + ': ' + shown.slice(Math.max(0, hit.index - 60), hit.index + 80).replace(/\s+/g, ' '));
+      assert((await dom('document.documentElement.scrollWidth-document.documentElement.clientWidth')) <= 1, route);
+      await shot('demo' + (route === '/' ? '-home' : route.replace('/', '-')) + '-1440');
+    }
+    assert.deepEqual(found, []);
+    assert.deepEqual(requests.filter(u => u.includes(publicHost)), [], 'no database request in Demo Mode');
+  });
+  await check('demo: forecast, rainfall scenarios, history, report and station comparison', async () => {
+    await viewport(1440);
+    await demoOn('/forecast');
+    await until(q('[data-testid=demo-outlook] .demoAhead'));
+    const typical = await text('.demoHeadline');
+    await dom('document.querySelector(".demoOutlook").scrollIntoView()');
+    await shot('demo-forecast-chart');
+    await clickText('.demoControls button', '12 months');
+    await clickText('.demoControls button', 'Dry season');
+    await until(q('.demoHeadline') + '.innerText !== ' + JSON.stringify(typical));
+    await visit('/history');
+    await until('document.querySelectorAll(".depthHistory .chartMarker").length > 300');
+    await visit('/report');
+    await until(q('.demoBars meter'));
+    assert((await text('.publishedHistory')).includes('not validated research results'));
+    await dom('document.querySelector(".stationDiscovery details").open = true');
+    await dom('[...document.querySelectorAll(".stationRanked input")].slice(0,2).forEach(box=>box.click())');
+    await until('document.querySelectorAll(".stationComparison article").length === 2');
+    assert(!(await text('.stationComparison')).match(/unavailable/i));
+    await dom('document.querySelector(".actualRecords").open = true');
+    await until(q('.actualRecords') + '.innerText.includes("Forecast release gate failed")');
+  });
+  await check('demo: map layers, exploitation, markers and ward rainfall are populated', async () => {
+    for (const width of [1440, 390]) {
+      await viewport(width);
+      await demoOn('/map', mapReady);
+      await until('document.querySelectorAll(".illustrativeStation").length >= 11 && document.querySelectorAll(".illustrativeWell").length >= 5');
+      assert(!(await text('.wardDetails')).match(emptyText));
+      await clickText('.mapControlGroup button', 'Exploitation');
+      await until(q('.wardDetails') + '.innerText.includes("Stage of extraction")');
+      await shot('demo-exploitation-' + width);
+    }
+  });
+  await check('demo: simulated sign-in, saved areas, notifications, borewell samples, planner and assistant', async () => {
+    await viewport(1440);
+    await demoOn('/account');
+    await until(q('.demoHistoryList li'));
+    await clickText('.record button', 'Sign out');
+    await until(q('input[type=tel]'));
+    const type = async (selector, value) => { await dom(q(selector) + '.focus()'); await call('Input.insertText', { text: value }); };
+    await type('input[type=tel]', '9876543210');
+    await clickText('.record button', 'Send code');
+    await until(q('input[autocomplete=one-time-code]'));
+    await type('input[autocomplete=one-time-code]', '123456');
+    await clickText('.record button', 'Verify code');
+    await until(q('.demoHistoryList li'));
+    await shot('demo-account-signed-in');
+    await visit('/?tool=borewell#features');
+    await until(q('.demoRisk') + '?.textContent === "High"');
+    await clickText('.demoSamples button', 'Normal · Rajendra Nagar home');
+    await until(q('.demoRisk') + '.textContent === "Low"');
+    await visit('/?tool=planner#features');
+    await until('document.querySelectorAll(".actionPlanner ol li").length >= 3');
+    await click('#assistant-toggle');
+    await type('.chatInput input', 'How is Kapra');
+    await key('Enter', 13);
+    await until(q('.chatMessages') + '.textContent.includes("Demo answer for Kapra")');
+  });
+  await check('demo: switching to Live restores genuine behaviour and the choice persists', async () => {
+    await viewport(1440);
+    await demoOn('/forecast');
+    await click('.modeSwitch button:last-child');
+    await until('!' + q('[data-testid=demo-outlook]') + ' && ' + q('[data-testid=publication-badge]'));
+    await until(q('main') + '.innerText.includes("Outlook unavailable")', 150);
+    await visit('/account');
+    assert((await text('main')).includes('awaiting activation'));
+    await call('Page.reload'); await pause(500);
+    await until(q('.modeSwitch button[aria-pressed=true]') + '?.textContent === "Live mode"');
+    await click('.modeSwitch button:first-child');
+    await until(q('.demoHistoryList'));
+  });
+  await check('demo: tabs and mode switch fit the bar at every width', async () => {
+    for (const width of [1920, 1440, 1280, 1241, 1024, 768, 390, 360]) {
+      await viewport(width);
+      for (const mode of ['demo', 'live']) {
+        await visit('/about');
+        await dom('localStorage.setItem("hydropulse:data-mode","' + mode + '")');
+        await visit('/about');
+        const outside = await dom(`(()=>{const bar=document.querySelector('.hybrid-header-inner').getBoundingClientRect();
+          return [...document.querySelectorAll('.hybrid-header-inner :is(a,button)')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.left<bar.left-1||r.right>bar.right+1||r.bottom>bar.bottom+1||r.right>innerWidth}).map(e=>e.textContent)})()`);
+        assert.deepEqual(outside, [], width + ' ' + mode);
+        if (mode === 'demo' && width <= 390) await shot('demo-nav-' + width);
+      }
+    }
+    await dom('localStorage.setItem("hydropulse:data-mode","live")');
   });
   assert(!blockedExternal.size || [...blockedExternal].every(host => host === publicHost || /fonts\.(googleapis|gstatic)\.com/.test(host)),
     'unexpected external hosts: ' + [...blockedExternal]);

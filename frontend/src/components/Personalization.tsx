@@ -1,3 +1,4 @@
+import { demoCode, demoNotifications } from '../demo/account';
 import { useState } from 'react';
 
 export interface PrivateAccount {
@@ -23,7 +24,8 @@ export function indiaPhone(value: string) {
   return /^[6-9]\d{9}$/.test(national) ? '+91' + national : null;
 }
 
-export function Personalization({service, session = null}: {
+export function Personalization({service, session = null, simulated = false}: {
+  simulated?: boolean;
   service?: PersonalizationService;
   session?: PrivateAccount | null;
 }) {
@@ -47,6 +49,7 @@ export function Personalization({service, session = null}: {
   return <section className="atlasStory"><p className="kicker">Personalization</p><h1>Your HydroPulse account</h1>
     {!account ? <article className="record"><h2>Sign in with your phone</h2>
       {!service && <p>Phone verification and private account storage are awaiting activation. The atlas and published data are available without an account.</p>}
+      {simulated && <p><span className="demoTag">Simulated sign-in</span> Enter any Indian mobile number, then the code {demoCode}. No message is sent.</p>}
       <form onSubmit={event=>{
         event.preventDefault();
         if (sentTo) {
@@ -81,6 +84,12 @@ export function Personalization({service, session = null}: {
           </select></label><button type="submit" disabled={!service || !area || pending}>Save area</button>
         </form>
       </article>
+      {simulated && <article className="record demoHistoryList"><h2>Notification history</h2>
+        <p><span className="demoTag">Simulated WhatsApp</span> Nothing was sent.</p>
+        <ul>{demoNotifications(account.areas,account.alertsEnabled).map(note=><li key={note.id}>
+          <b>{note.kind} · {note.area}</b> <time dateTime={note.date}>{note.date}</time><span>{note.text}</span></li>)}</ul>
+        {!account.alertsEnabled && <p>Alerts are paused. Earlier simulated messages remain.</p>}
+      </article>}
       <article className="record"><h2>Privacy and alerts</h2>
         <p>WhatsApp alerts are optional. You can withdraw consent here. A Watch that needs verification sends no automatic alert.</p>
         <label><input type="checkbox" disabled={!service || pending} checked={account.alertsEnabled} onChange={event=>{

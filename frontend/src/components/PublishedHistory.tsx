@@ -1,7 +1,10 @@
+import { demoActions, demoPublication, demoStations } from '../demo/data';
+import { DemoOutlook } from '../demo/DemoOutlook';
+import { useDemoMode } from '../demo/mode';
 import { refreshPublicationState, reportPublicationState } from '../data/publicationState';
 import { ActionPlanner } from './ActionPlanner';
 import {parsePublication,type OfflinePublication} from '../data/offlinePublication';
-import { createContext,useCallback,useContext,useEffect,useState } from 'react';
+import { createContext,useCallback,useContext,useEffect,useMemo,useState } from 'react';
 import { ChartState, DepthHistory } from './DepthHistory';
 import { StationDiscovery,type DiscoveryStation } from './StationDiscovery';
 import { BorewellCheck } from './BorewellCheck';
@@ -42,7 +45,7 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const onlineConfigured = Boolean(host && key);
 const hasSnapshot = import.meta.env.VITE_HAS_OFFLINE_PUBLICATION === 'true';
 export const publicReadsConfigured = onlineConfigured || hasSnapshot;
-const Source = createContext<{snapshot:OfflinePublication|null; fallback?:()=>void}>({snapshot:null});
+const Source = createContext<{snapshot:OfflinePublication|null; fallback?:()=>void; demo?:boolean}>({snapshot:null});
 
 function useRows<T>(resource: keyof OfflinePublication['collections'], params: string, validate: (value: unknown) => value is T) {
   const {snapshot,fallback} = useContext(Source);
@@ -109,6 +112,7 @@ const rangeOptions = [['all','All available records'],['30','Last 30 calendar da
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
 function Days({id}: {id:string}) {
+  const {demo} = useContext(Source);
   const [range,setRange] = useState('all');
   const {result,retry} = useRows('daily_levels',new URLSearchParams({
     station_id:'eq.'+id,select:'day,median_depth_m,n_readings,n_flagged',order:'day.desc',limit:'400'
@@ -126,11 +130,11 @@ function Days({id}: {id:string}) {
       {rangeOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
     </select></label>
     {missingDays>0 ? <ChartState state="partial">{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</ChartState> :
-      <p>{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</p>}
-    <DepthHistory rows={visible.map(day=>({day:day.day,depth:day.median_depth_m}))}/>
+      <p>{demo ? visible.length+' simulated daily readings, with no gaps.' : visible.length+' measured days · '+missingDays+' days without a published daily value between the first and last displayed dates.'}</p>}
+    <DepthHistory simulated={demo} rows={visible.map(day=>({day:day.day,depth:day.median_depth_m}))}/>
     <details><summary>Daily measurement table ({visible.length})</summary>
       <div className="tableScroll" tabIndex={0} role="region" aria-label="Daily measurement table"><table>
-      <caption>Published daily medians, newest first</caption>
+      <caption>{demo ? 'Simulated daily depths, newest first' : 'Published daily medians, newest first'}</caption>
       <thead><tr>{['IST date','Depth (m below ground)','Valid readings','Flagged readings'].map(heading=><th key={heading} scope="col">{heading}</th>)}</tr></thead>
       <tbody>{visible.map(day=><tr key={day.day}><td><time dateTime={day.day}>{day.day}</time></td>
         <td>{day.median_depth_m.toFixed(3)}</td><td>{day.n_readings}</td><td>{day.n_flagged}</td></tr>)}</tbody>
@@ -154,13 +158,18 @@ function card(value:unknown): value is Card {
       n=>n===null || (typeof n==='number' && Number.isFinite(n)));
 }
 function Cards({id}: {id:string}) {
+  const {demo} = useContext(Source);
   const {result,retry} = useRows('v_report_card','select=outcome,outcome_reason,mae_xgb_m,mae_persistence_m,n_cutoffs_eval&station_id=eq.'+id+'&order=id',card);
   if(result.loading) return <ChartState state="loading">Loading evaluations…</ChartState>;
   if('error' in result) return <ChartState state="unavailable" onRetry={retry}>Model evaluations unavailable.</ChartState>;
   if(!result.data.length) return <ChartState state="unavailable">No evaluation published for this station.</ChartState>;
   return <>{result.data.map((e,i)=><section key={i} className="evaluationCard"><h3>Evaluation · {e.outcome.replace('_',' ')}</h3>
     <p>{e.outcome_reason}</p><p>Scored cutoffs · {e.n_cutoffs_eval ?? 'Unavailable'}. Model MAE · {e.mae_xgb_m===null?'Unavailable':e.mae_xgb_m+' m'}.
-    Persistence MAE · {e.mae_persistence_m===null?'Unavailable':e.mae_persistence_m+' m'}.</p></section>)}</>;
+    Persistence MAE · {e.mae_persistence_m===null?'Unavailable':e.mae_persistence_m+' m'}.</p>
+    {demo && e.mae_xgb_m!==null && e.mae_persistence_m!==null && <div className="demoBars">
+      {([['Persistence baseline',e.mae_persistence_m],['Forecast model',e.mae_xgb_m]] as const).map(([label,value])=><div key={label}>
+        <span>{label}</span><meter min={0} max={e.mae_persistence_m! * 1.2} value={value}/><b>{value} m</b></div>)}
+      <p><span className="demoTag">Simulated metrics</span> Lower error is better.</p></div>}</section>)}</>;
 }
 interface SnapshotRef {
   resource_id: string;
@@ -223,7 +232,7 @@ function ObservedAssessment({station}: {station: Station}) {
 
 function StationBrowser({path}: {path:string}) {
   const {result,retry} = useRows('v_current_status','select='+columns+'&order=display_name,station_id',station);
-  const {snapshot} = useContext(Source);
+  const {snapshot,demo} = useContext(Source);
   const [selected,setSelected] = useState('');
   const [showSources,setShowSources] = useState(false);
   if (result.loading) return <ChartState state="loading">Loading published stations…</ChartState>;
@@ -237,11 +246,13 @@ function StationBrowser({path}: {path:string}) {
   // Open on a usable record with the fewest missing days. Every station stays selectable.
   const usable = publishedStations.filter(s=>s.latest_depth_m != null && s.status != null && s.status !== 'insufficient_data')
     .sort((a,b)=>(a.missing_days_28 ?? 99)-(b.missing_days_28 ?? 99));
-  const row = publishedStations.find(s=>s.station_id===selected) ?? usable[0] ?? publishedStations[0];
-  return <article className="record publishedHistory"><h2>{path==='/report'?'Published model evaluations':path==='/forecast'?'Published station assessment':'Published measurements'}</h2>
-    {snapshot && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}.</p>}
-    <StationDiscovery stations={publishedStations} selectedId={row.station_id} onSelect={setSelected}/>
-    <p className="stationStatusLine" data-testid="station-status">{snapshot ? "Status using historical inputs today" : "Current status"} · {statusLabel(row.effective_status)}.</p>
+  const row = publishedStations.find(s=>s.station_id===selected) ?? (demo ? undefined : usable[0]) ?? publishedStations[0];
+  const demoStation = demo ? demoStations().find(s=>s.id===row.station_id) : undefined;
+  return <article className="record publishedHistory"><h2>{demo ? (path==='/report'?'Model evaluation':path==='/forecast'?'Station assessment':'Daily groundwater depth') : path==='/report'?'Published model evaluations':path==='/forecast'?'Published station assessment':'Published measurements'}</h2>
+    {demo && <p><span className="demoTag">Demonstration data</span> Synthetic stations, readings and results.</p>}
+    {snapshot && !demo && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}.</p>}
+    <StationDiscovery demo={demo} stations={publishedStations} selectedId={row.station_id} onSelect={setSelected}/>
+    <p className="stationStatusLine" data-testid="station-status">{snapshot && !demo ? "Status using historical inputs today" : "Current status"} · {statusLabel(row.effective_status)}.</p>
     {(row.status==='watch' || row.effective_status==='watch') &&
       <p className="verificationNote" data-testid="watch-verification">{watchVerificationNote}</p>}
     <p className="stationDates">Issued status · {statusLabel(row.status)}. Published {timestamp(row.published_at)}.</p>
@@ -249,6 +260,7 @@ function StationBrowser({path}: {path:string}) {
       Warning input · {timestamp(row.measured_at)}{row.input_stale && ' · stale or missing'}.</p>
     {row.is_rolled_back && <p role="status">This publication was restored to an earlier version.</p>}
     {row.has_newer_readings && <p>Newer station readings are available than those used for this warning.</p>}
+    {demo && path==='/forecast' && <DemoOutlook key={row.station_id} stationId={row.station_id}/>}
     {path==='/history' ? <Days key={row.station_id} id={row.station_id}/> : path==='/report' ?
       <Cards key={row.station_id} id={row.station_id}/> : <ObservedAssessment station={row}/>}
     <div className="stationPosition" data-testid="station-position">
@@ -258,14 +270,23 @@ function StationBrowser({path}: {path:string}) {
       <p>Readings describe this monitoring station. They are not ward-wide conditions or a borewell level.</p>
     </div>
     <details onToggle={event=>setShowSources(event.currentTarget.open)}><summary>Data sources and refresh activity</summary>
-      {showSources && <>{snapshot && <p>Source IDs in this snapshot · {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}</p>}<Provenance/></>}</details>
-    {path==='/forecast' && <details><summary>Action Planner</summary><ActionPlanner areaName={row.display_name}/></details>}
+      {showSources && demo && <p>Generated in your browser from the illustrative ward metrics with a fixed seed. Nothing is read from or written to a database.</p>}
+      {showSources && !demo && <>{snapshot && <p>Source IDs in this snapshot · {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}</p>}<Provenance/></>}</details>
+    {path==='/forecast' && <details><summary>Action Planner</summary><ActionPlanner areaName={demoStation ? demoStation.ward.name : row.display_name} actions={demoStation ? demoActions(demoStation.ward) : undefined}/></details>}
     {path==='/forecast' && <details><summary>Borewell Check</summary>
       <BorewellCheck stationName={row.display_name}/></details>}
   </article>;
 }
 
-export function PublishedHistory({path}: {path:string}) {
+export function PublishedHistory({path,live=false}: {path:string; live?:boolean}) {
+  const demo = useDemoMode();
+  return demo && !live ? <DemoHistory path={path}/> : <LiveHistory path={path}/>;
+}
+function DemoHistory({path}: {path:string}) {
+  const publication = useMemo(demoPublication,[]);
+  return <Source.Provider value={{snapshot:publication,demo:true}}><StationBrowser path={path}/></Source.Provider>;
+}
+function LiveHistory({path}: {path:string}) {
   const [offline,setOffline] = useState(!onlineConfigured);
   const [snapshot,setSnapshot] = useState<OfflinePublication|null>(null);
   const [failed,setFailed] = useState(false);

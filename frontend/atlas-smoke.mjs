@@ -109,7 +109,7 @@ try {
   const nav = route => call('Page.navigate',{url:origin+route});
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   // The startup film plays once per session on the home view. These checks cover the page itself.
-  await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{sessionStorage.setItem('hydropulse:intro-seen','yes')}catch{}"});
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{sessionStorage.setItem('hydropulse:intro-seen','yes');localStorage.setItem('hydropulse:data-mode','live')}catch{}"});
   await call('Fetch.enable',{patterns:[{urlPattern:'https://*'},{urlPattern:'*/assets/retrospective-*.json'}]});
   if (databasePort) {
     simulateEmptyPublication=true;

@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { demoActions } from '../demo/data';
+import { useDemoMode } from '../demo/mode';
+import { FEATURED_WARD_NAMES, findWardByName } from '../data/hyderabadEngine';
 export interface ActionSource {
   title: string;
   publisher: string;
@@ -56,15 +60,22 @@ function ActionCard({action}:{action:IssuedActionCard}) {
   </li>;
 }
 
-export function ActionPlanner({areaName,actions=[]}:{
+export function ActionPlanner({areaName:givenArea,actions:issued}:{
   areaName?:string;
   actions?:readonly IssuedActionCard[];
 }) {
+  const demo = useDemoMode();
+  const [chosen,setChosen] = useState(givenArea ?? 'Gachibowli');
+  const areaName = demo && !issued ? chosen : givenArea;
+  const actions = issued ?? (demo ? demoActions(findWardByName(chosen)) : []);
   const community = actions.filter(action=>action.audience === 'community').sort((a,b)=>a.rank-b.rank);
   const waterBoard = actions.filter(action=>action.audience === 'water_board').sort((a,b)=>a.rank-b.rank);
   return <section aria-label="Action Planner" className="record actionPlanner">
     <h3>What to do</h3>
-    {community.length || waterBoard.length ? <p>Issued area plan{areaName ? ' · '+areaName : ''}. Consult a qualified professional for site-specific engineering advice.</p> :
+    {demo && !issued && <label>Area <select value={chosen} onChange={event=>setChosen(event.target.value)}>
+      {FEATURED_WARD_NAMES.map(name=><option key={name}>{name}</option>)}</select></label>}
+    {demo ? <p role="status"><span className="demoTag">Demonstration plan</span> {areaName} · not an issued recommendation.</p> :
+    community.length || waterBoard.length ? <p>Issued area plan{areaName ? ' · '+areaName : ''}. Consult a qualified professional for site-specific engineering advice.</p> :
       <p role="status">No area action plan has been issued{areaName ? ' for '+areaName : ''}.</p>}
     {community.length > 0 && <><h4>Community actions</h4>
       <ol>{community.slice(0,3).map(action=><ActionCard key={action.id} action={action}/>)}</ol>

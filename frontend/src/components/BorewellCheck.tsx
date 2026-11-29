@@ -1,3 +1,5 @@
+import { demoAssessment, demoBorewellKey, demoDraft, demoSamples } from '../demo/borewell';
+import { useDemoMode } from '../demo/mode';
 import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -37,17 +39,18 @@ function todayInHyderabad() {
   return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)?.value).join('-');
 }
 
-function initialDraft() {
+// Demo Mode keeps its own copy, so a visitor's real measurements are never read or replaced.
+function initialDraft(demo: boolean) {
   try {
-    const raw = localStorage.getItem(borewellStorageKey);
+    const raw = localStorage.getItem(demo ? demoBorewellKey : borewellStorageKey);
     const draft = readBorewellDraft(raw);
     return {
-      draft: draft ?? { ...borewellFields },
+      draft: draft ?? (demo ? demoDraft('critical') : { ...borewellFields }),
       hasSaved: raw !== null,
       notice: raw !== null && !draft ? 'This browser’s saved measurements could not be read.' : '',
     };
   } catch {
-    return { draft: { ...borewellFields }, hasSaved: false, notice: 'Saved measurements could not be loaded.' };
+    return { draft: demo ? demoDraft('critical') : { ...borewellFields }, hasSaved: false, notice: 'Saved measurements could not be loaded.' };
   }
 }
 
@@ -55,12 +58,14 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
   const id = useId();
   const form = useRef<HTMLFormElement>(null);
   const optional = useRef<HTMLDetailsElement>(null);
-  const [initial] = useState(initialDraft);
+  const demo = useDemoMode();
+  const storageKey = demo ? demoBorewellKey : borewellStorageKey;
+  const [initial] = useState(() => initialDraft(demo));
   const [draft, setDraft] = useState(initial.draft);
   const [hasSaved, setHasSaved] = useState(initial.hasSaved);
   const [notice, setNotice] = useState(initial.notice);
   const [submitted, setSubmitted] = useState(false);
-  const [reviewed, setReviewed] = useState(false);
+  const [reviewed, setReviewed] = useState(demo);
   const today = todayInHyderabad();
   const errors = submitted ? validateBorewell(draft, today) : {};
 
@@ -79,7 +84,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
     setReviewed(true);
     try {
-      localStorage.setItem(borewellStorageKey, JSON.stringify(draft));
+      localStorage.setItem(storageKey, JSON.stringify(draft));
       setHasSaved(true);
       setNotice('Measurements saved in this browser.');
     } catch {
@@ -95,7 +100,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
   function deleteSaved() {
     try {
-      localStorage.removeItem(borewellStorageKey);
+      localStorage.removeItem(storageKey);
       setHasSaved(false);
       clearForm();
       setNotice('Borewell measurements deleted from this browser.');
@@ -131,6 +136,11 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
     <h3 id={id + '-heading'}>Check my borewell</h3>
     <p>Enter depths below ground level. Use your borewell records or measured levels. Select metres or feet for all depths.</p>
     <p>Saved only in this browser on this device. HydroPulse sends none of these measurements to its servers. Anyone using this browser profile can reopen the saved measurements.</p>
+
+    {demo && <div className="demoSamples"><span className="demoTag">Sample wells</span>
+      {demoSamples.map(sample => <button key={sample.id} type="button" onClick={() => {
+        setDraft(demoDraft(sample.id)); setSubmitted(false); setReviewed(true); setNotice(sample.label + ' loaded.');
+      }}>{sample.label}</button>)}</div>}
 
     <form ref={form} onSubmit={save} noValidate autoComplete="off" aria-label="Borewell measurements">
       <label htmlFor={id + '-unit'}>Depth units</label>{' '}
@@ -173,7 +183,8 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
 
     <p role="status" aria-live="polite">{notice}</p>
     {reviewed && <section aria-labelledby={id + '-result'}>
-      <h4 id={id + '-result'}>Borewell assessment unavailable · Limited data</h4>
+      <h4 id={id + '-result'}>{demo ? 'Borewell assessment · ' + demoAssessment(draft).level + ' 14-day risk' : 'Borewell assessment unavailable · Limited data'}</h4>
+      {demo && <p><span className="demoTag">Demonstration calculation</span> Simplified for presentation; not an approved engineering method.</p>}
       <h5>Your well records</h5>
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
         {measurementFields.filter(([field]) => depthInputs.has(field) && field !== 'waterStruckDepths' && draft[field].trim()).map(([field, label]) =>
@@ -187,7 +198,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
           <dt>Resting measurement date</dt><dd><time dateTime={draft.restingDate}>{draft.restingDate}</time></dd>
         </div>}
       </dl>
-      <p>{stationName ? 'Station context · ' + stationName + '. Its distance from your well has not been checked. ' : 'Station context unavailable. '}
+      {!demo && <><p>{stationName ? 'Station context · ' + stationName + '. Its distance from your well has not been checked. ' : 'Station context unavailable. '}
         Station readings describe the surrounding groundwater. Private-well levels come from your own measurements.</p>
       {!draft.restingLevel.trim() && <p>Add a dated resting depth to water to prepare for an assessment.</p>}
       {!draft.pumpingLevel.trim() && <p>Pumping drawdown is unknown, so the real risk is higher than a resting level alone suggests.</p>}
@@ -197,6 +208,18 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
         <dt>Society action recommendations</dt><dd>Unavailable</dd>
       </dl>
       <p>A well assessment needs a matched station reading and an approved calculation. The 14-day result also needs a released station forecast.</p>
+      </>}
+      {demo && (() => { const result = demoAssessment(draft); return <>
+        <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
+          <dt>Water column above the pump setting</dt><dd>{result.column}</dd>
+          <dt>Drawdown while pumping</dt><dd>{result.drawdown}</dd>
+          <dt>Pump margin now</dt><dd>{result.margin}</dd>
+          <dt>Pump margin in 14 days</dt><dd>{result.after14}</dd>
+          <dt>14-day risk</dt><dd><strong className={'demoRisk ' + result.level.toLowerCase()}>{result.level}</strong></dd>
+        </dl>
+        <h5>Recommended next steps</h5>
+        <ul>{result.actions.map(step => <li key={step}>{step}</li>)}</ul>
+      </>; })()}
       <p>In hard rock, water moves through fractures, so nearby wells can behave differently. Measurement timing and pumping conditions affect water levels. Mechanical faults are outside this assessment.</p>
       <p>General guidance, not an engineering survey.</p>
     </section>}

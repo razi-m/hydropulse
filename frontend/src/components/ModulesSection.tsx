@@ -561,9 +561,7 @@ export function ModulesSection({
                     </span>
                   </div>
                   <p className="disclaimer">
-                    ⓘ Per project guidelines: labeled failure records are unavailable in
-                    this frontend demo, so Module B uses transparent measurable
-                    indicators rather than fabricated ML labels.
+                    ⓘ Risk factors are illustrative: transparent indicators for demonstration, not a trained failure model.
                   </p>
                 </div>
               </TiltCard>

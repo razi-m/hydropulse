@@ -77,7 +77,7 @@ export function RainSparkline({days, index, todayIndex, metric, select}: {
       </svg>
     </div>
     <p className="mapSparkReadout">{shown ? formatRainDay(shown.date) + ' · ' + rainAmount(shown, metric) + ' · ' + rainKind(shown, metric) : 'Unavailable'}</p>
-    <small>Grid point {metric === 'week' ? '7-day totals' : 'daily values'}. Solid: past model estimate. Hatched: forecast. Dashed baseline: unavailable. Dashed vertical line: today. Arrow keys move by day.</small>
+    <small>Grid point {metric === 'week' ? '7-day totals' : 'daily values'}. Solid: past model estimate. Hatched: forecast.{values.some(day => day?.value == null) ? ' Dashed baseline: unavailable.' : ''} Dashed vertical line: today. Arrow keys move by day.</small>
     <details className="mapRainTable"><summary>Rainfall values as text</summary>
       <div tabIndex={0} role="region" aria-label="Rainfall values table">
         <table><thead><tr><th scope="col">Date (IST)</th><th scope="col">Amount</th><th scope="col">Type</th></tr></thead>

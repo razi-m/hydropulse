@@ -23,6 +23,7 @@ export const watchVerificationNote =
 // D-08: a plausible position is the source's report, not a confirmed one.
 export function coordinateLabel(status: string) {
   switch (status) {
+    case 'demo': return 'Demonstration station · simulated position';
     case 'confirmed': return 'Independently confirmed';
     case 'plausible': return 'Position as reported by the source · not independently verified';
     case 'conflict': return 'Coordinates conflict · not mapped';

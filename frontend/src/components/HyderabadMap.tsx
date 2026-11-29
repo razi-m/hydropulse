@@ -1,3 +1,4 @@
+import { demoMapStations, demoWardRain, exploitationClasses } from '../demo/data';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronUp } from 'lucide-react';
 import L from 'leaflet';
@@ -25,10 +26,12 @@ interface HyderabadMapProps {
   thresholds: number[];
   period: RainPeriod;
   initialWard?: WardMetric;
+  demo?: boolean;
   children?: ReactNode;
 }
 
 const scoreLabels = {
+  exploitation: 'Groundwater exploitation',
   availability: 'Water availability', wsi: 'Supply adequacy',
   borewell: 'Borewell resilience', recharge: 'Recharge potential', rainfall: 'Rainfall',
 };
@@ -41,6 +44,9 @@ function wardStyle(ward: WardMetric | undefined, props: HyderabadMapProps): L.Pa
   const outline = { color: '#14282c', weight: selected ? 3 : .6, opacity: selected ? 1 : .5 };
   if (!ward) return { ...outline, fillColor: unsupportedWardColor, fillOpacity: .18 };
   if (layer === 'rainfall') {
+    if (props.demo && sample && sample.value !== null && !supported.has(ward.id)) {
+      return { ...outline, fillColor: rainfallColor(demoWardRain(sample.value, ward), thresholds), fillOpacity: selected ? .92 : .6 };
+    }
     if (!sample || !supported.has(ward.id)) return { ...outline, fillColor: unsupportedWardColor, fillOpacity: selected ? .4 : .18 };
     return { ...outline, fillColor: rainfallColor(sample.value, thresholds), fillOpacity: selected ? .92 : .68 };
   }
@@ -73,6 +79,10 @@ function wardTip(ward: WardMetric, props: HyderabadMapProps) {
   const { sample, grid, supported, period } = props;
   if (!sample || !grid) return popup([ward.name, place, 'Rainfall unavailable']);
   const layerName = period === 'week' ? 'Rainfall, 7-day total' : 'Rainfall, daily';
+  if (props.demo && !supported.has(ward.id) && sample.value !== null) {
+    return popup([ward.name, place, layerName + ' · ' + demoWardRain(sample.value, ward) + ' mm',
+      formatRainDay(sample.date) + ' IST', 'Demonstration estimate · synthetic spread from the grid point']);
+  }
   if (!supported.has(ward.id)) {
     return popup([ward.name, place, layerName + ' · No supported ward estimate', formatRainDay(sample.date) + ' IST',
       'No returned grid point within ' + GRID_SUPPORT_KM + ' km of the ward centre']);
@@ -83,7 +93,8 @@ function wardTip(ward: WardMetric, props: HyderabadMapProps) {
     'Shared by ' + supported.size + ' wards · point ' + distanceKm([ward.lat, ward.lng], grid).toFixed(1) + ' km from ward centre']);
 }
 
-function Legend({ layer, thresholds, period, sharedCount, hasSample, showStations, showBorewells, showPoint }: {
+function Legend({ layer, thresholds, period, sharedCount, hasSample, showStations, showBorewells, showPoint, demo }: {
+  demo?: boolean;
   layer: MapLayerMode; thresholds: number[]; period: RainPeriod; sharedCount: number; hasSample: boolean;
   showStations: boolean; showBorewells: boolean; showPoint: boolean;
 }) {
@@ -97,11 +108,15 @@ function Legend({ layer, thresholds, period, sharedCount, hasSample, showStation
         {rainClassLabels(thresholds).map((label, i) => <li key={i}><i style={{background:rainColors[i]}}/>{label}</li>)}
         {!thresholds.length && <li>No positive classes: the past model days hold no wet value to set thresholds.</li>}
         <li><i style={{background:missingRainColor}}/>Reading unavailable or unclassified</li>
-        <li><i style={{background:unsupportedWardColor}}/>No supported ward estimate</li>
+        {demo ? <li>Wards away from the grid point show a synthetic demonstration spread</li> :
+          <li><i style={{background:unsupportedWardColor}}/>No supported ward estimate</li>}
         {showPoint && hasSample && <li><i className="legendPoint"/>Returned grid point</li>}
       </ul>
       <small>{sharedCount} ward centres within {GRID_SUPPORT_KM} km share one estimate; they are not separate observations.
         Wet thresholds are the 12.5, 25, 50, 75 and 87.5 percentiles of wet past model values in this series. They are not warning levels.</small>
+    </> : layer === 'exploitation' ? <>
+      <p>Stage of extraction · demonstration categories by ward</p>
+      <ul>{exploitationClasses.map(item => <li key={item.name}><i style={{background:wardScoreColor(item.score)}}/>{item.name} · {item.range}</li>)}</ul>
     </> : <>
       <p>{scoreLabels[layer]} · illustrative score</p>
       <span aria-hidden="true" className="mapLegendRamp mapLegendFull" style={{ background: wardScoreGradient }}/>
@@ -117,7 +132,7 @@ function Legend({ layer, thresholds, period, sharedCount, hasSample, showStation
 
 export function HyderabadMap(props: HyderabadMapProps) {
   const { expanded, selectedWard, layer, horizon, tierFilter, showBorewells, showStations, showZones, showPoint,
-    grid, supported, sample, thresholds, period, initialWard, children } = props;
+    grid, supported, sample, thresholds, period, initialWard, children, demo } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileRef = useRef<L.TileLayer | null>(null);
@@ -253,7 +268,7 @@ export function HyderabadMap(props: HyderabadMapProps) {
     const map = mapRef.current;
     if (!map || !ready) return;
     const groups = L.layerGroup().addTo(map);
-    if (showStations) for (const station of MONITORING_STATIONS) {
+    if (showStations) for (const station of demo ? demoMapStations() : MONITORING_STATIONS) {
       L.circleMarker([station.lat, station.lng], { radius:6, color:'#14282c', weight:1.5, dashArray:'3 3',
         fillColor:'#f4ead3', fillOpacity:.95, className:'illustrativeStation' })
         .bindTooltip(popup([station.name, 'Illustrative station marker · position not real',
@@ -267,7 +282,7 @@ export function HyderabadMap(props: HyderabadMapProps) {
           'Example risk score ' + well.riskScore + '%', 'Not an observation']), { className:'jd-leaflet-tooltip' }).addTo(groups);
     }
     return () => { groups.remove(); };
-  }, [ready, showStations, showBorewells]);
+  }, [ready, showStations, showBorewells, demo]);
 
   const sampleColor = rainfallColor(sample?.value ?? null, thresholds);
   useEffect(() => {
@@ -309,6 +324,6 @@ export function HyderabadMap(props: HyderabadMapProps) {
         <button type="button" onClick={() => { setTilesFailed(false); tileRef.current?.redraw(); }}>Retry basemap</button></div>}
     </div>
     <Legend layer={layer} thresholds={thresholds} period={period} sharedCount={supported.size} hasSample={!!grid && !!sample}
-      showStations={showStations} showBorewells={showBorewells} showPoint={showPoint}/>
+      showStations={showStations} showBorewells={showBorewells} showPoint={showPoint} demo={demo}/>
   </div>;
 }

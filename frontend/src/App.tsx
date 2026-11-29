@@ -1,4 +1,8 @@
-import { lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { demoWeather, demoReply } from './demo/data';
+import { demoService, demoSession } from './demo/account';
+import { useDemoMode } from './demo/mode';
+import './demo/demo.css';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Send, X } from 'lucide-react';
 import { Personalization } from './components/Personalization';
 import { Analytics } from './components/AtlasPages';
@@ -38,7 +42,9 @@ export default function App() {
   const [toast,setToast] = useState('');
   const [path,setPath] = useState(()=>resolveHybridPath(window.location));
   const activePath = useRef(path);
-  const [weather,setWeather] = useState(waitingWeather);
+  const [liveWeather,setWeather] = useState(waitingWeather);
+  const demo = useDemoMode();
+  const weather = useMemo(()=>demo ? demoWeather(liveWeather) : liveWeather,[demo,liveWeather]);
   const weatherRequest = useRef(0);
   const shell=useRef<HTMLDivElement>(null);
   const [intro,setIntro] = useState(shouldPlayIntro);
@@ -113,7 +119,7 @@ export default function App() {
   },[toast]);
 
   const exportWard = () => {
-    const payload = { exportedAt: new Date().toISOString(), city: 'Hyderabad, Telangana, India', selectedWard: selectedWard.fullName, weatherSource: weather.source, note: 'GHMC boundaries and illustrative ward metrics. Weather availability is recorded separately.', wardSummary: selectedWard };
+    const payload = { exportedAt: new Date().toISOString(), city: 'Hyderabad, Telangana, India', selectedWard: selectedWard.fullName, weatherSource: weather.source, note: demo ? 'Demo Mode export: illustrative ward metrics and weather that may include synthetic values.' : 'GHMC boundaries and illustrative ward metrics. Weather availability is recorded separately.', wardSummary: selectedWard };
     try {
       const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       const link = document.createElement('a');
@@ -127,7 +133,7 @@ export default function App() {
   const sendChat = () => {
     const message = chatDraft.trim();
     if (!message) return;
-    setChatMessages((items) => [...items, `You: ${message}`, 'Demo reply: connect an AI service to answer with live platform data.']);
+    setChatMessages((items) => [...items, `You: ${message}`, demo ? demoReply(message, selectedWard) : 'Demo reply: connect an AI service to answer with live platform data.']);
     setChatDraft('');
   };
 
@@ -137,7 +143,7 @@ export default function App() {
       <HybridNavigation path={path} navigate={go}
         assistant={{open:chatOpen, toggle:()=>setChatOpen(open=>!open)}}/>
       <main id="main-content" className="atlasMain" tabIndex={-1}>
-        <div key={path} className="hybridRoute" data-path={path}>
+        <div key={path+(demo?':demo':':live')} className="hybridRoute" data-path={path}>
           {path==='/' && <HybridHome navigate={go} weather={weather} onRetryWeather={retryWeather}/>}
           {path==='/about' && <HybridProblem navigate={go}/>}
           {path==='/solution' && <HybridSolution navigate={go}/>}
@@ -158,7 +164,7 @@ export default function App() {
               </RouteBoundary>}</div>
             </details>}
           </section>}
-          {path==='/account' && <Personalization/>}
+          {path==='/account' && (demo ? <Personalization simulated service={demoService} session={demoSession()}/> : <Personalization/>)}
           {!['/','/about','/solution','/features','/workflow','/map','/impact','/forecast','/history','/report','/account'].includes(path) &&
             <section className="atlasStory"><h1>Page unavailable</h1><a href="/">Return to the atlas</a></section>}
         </div>
@@ -168,7 +174,7 @@ export default function App() {
         <div className="chatHead"><div><small>Ward information · Demo</small><strong>Hydro-Pulse AI</strong></div><button type="button" onClick={closeChat} aria-label="Close assistant"><X size={17} /></button></div>
         <div className="chatMessages">{chatMessages.map((message, index) => <p key={`${index}-${message}`}>{message}</p>)}</div>
         <form className="chatInput" onSubmit={(event) => { event.preventDefault(); sendChat(); }}><input ref={chatInput} aria-label="Ask about a ward" value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} placeholder="Ask about a ward" /><button type="submit" aria-label="Send message"><Send size={16} /></button></form>
-        <small className="chatDemoNote">Demo only · no AI service connected</small>
+        <small className="chatDemoNote">{demo ? 'Demo answers from illustrative ward data · no AI service connected' : 'Demo only · no AI service connected'}</small>
       </aside>
       <div role="status" aria-live="polite">{toast && <div className="hybridToast">{!toast.startsWith('Export failed') && <Check size={15} aria-hidden="true"/>}<span>{toast}</span></div>}</div>
     </div>

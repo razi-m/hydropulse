@@ -1,3 +1,4 @@
+import { exploitation } from '../demo/data';
 import { getWardScoreForLayer, HYDERABAD_WARDS } from './hyderabadEngine';
 import type { ForecastHorizon, MapLayerMode, WardMetric } from '../types/water';
 
@@ -71,6 +72,7 @@ export function supportedWardIds(grid: [number, number] | undefined): ReadonlySe
 
 /** Illustrative score, or null when the ward lacks the fields it is derived from. */
 export function wardLayerScore(ward: WardMetric, layer: MapLayerMode, horizon: ForecastHorizon): number | null {
+  if (layer === 'exploitation') return exploitation(ward).score;
   const needed = layer === 'availability' ? [ward.waterHealth] : layer === 'wsi' ? [ward.wsi, ward.wsi30d] :
     layer === 'borewell' ? [ward.borewellRisk, ward.waterHealth] : layer === 'recharge' ? [ward.rechargeScore] : [];
   return needed.length && needed.every(value => Number.isFinite(value)) ? getWardScoreForLayer(ward, layer, horizon) : null;

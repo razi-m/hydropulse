@@ -1,3 +1,5 @@
+import { exploitationCounts } from '../demo/data';
+import { useDemoMode } from '../demo/mode';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowRight, ArrowUp, Download, Droplet, MapPin } from 'lucide-react';
 import { FEATURED_WARD_NAMES, findWardByName, getWardScoreForLayer } from '../data/hyderabadEngine';
@@ -171,9 +173,10 @@ function HeroRain({weather,onRetry}: {weather:WeatherSnapshot;onRetry?:()=>void}
     {latest ? <>
       <p className="edHeroRainValue"><strong>{latest.value?.toFixed(1)} mm</strong>
         <span>Daily rainfall · <time dateTime={latest.date}>{latest.date}</time> IST</span></p>
+      {weather.syntheticDates?.includes(latest.date) ? <p><span className="demoTag">Synthetic</span> Demonstration rainfall for one Hyderabad grid point.</p> :
       <p>Open-Meteo weather-model estimate for one grid point
         {weather.grid?' near '+weather.grid[0].toFixed(3)+'°N, '+weather.grid[1].toFixed(3)+'°E':' in Hyderabad'}.
-        Not a citywide average or a rain-gauge reading.</p>
+        Not a citywide average or a rain-gauge reading.</p>}
     </> : <p role="status">{loading?'Loading the Hyderabad grid-point rainfall estimate…':'Hyderabad grid-point rainfall estimate unavailable (Open-Meteo).'}
       {!loading&&onRetry&&<> <button type="button" onClick={onRetry}>Retry rainfall</button></>}</p>}
   </div>;
@@ -294,15 +297,18 @@ const capabilities = [
   ['Forecast and scenarios','Experimental','No groundwater forecast is released. Ward stress and depth scenarios are illustrative.'],
 ];
 export function HybridSolution({navigate}: EditorialProps) {
+  const demo = useDemoMode();
+  const shown = demo ? [...capabilities.slice(0,3),
+    ['Forecast and scenarios','Simulated','14-day, 30-day and 12-month demonstration forecasts with rainfall scenarios.']] : capabilities;
   return <section className="edPage hybridEditorial edDark edSolution"><div className="edOuter">
     <SectionRule label="The solution" detail="Ward context · station evidence"/>
     <div className="edSplit">
       <div className="edIntro">
         <h1 {...enter('heading')}>Water evidence on one ward map</h1>
         <p>Find a place by its ward boundary. Read geography, station measurements and weather estimates side by side, each with its source and limits.</p>
-        <dl className="edFacts">{capabilities.map(([title,status,copy],i)=><div key={title} {...enter('card',i)}>
+        <dl className="edFacts">{shown.map(([title,status,copy],i)=><div key={title} {...enter('card',i)}>
           <dt>{title}<span className="edStatus" data-status={status.toLowerCase()}>{status}</span></dt><dd>{copy}</dd></div>)}</dl>
-        <p className="edNote">Planned, not yet available: issued area action plans and matched groundwater exploitation categories.</p>
+        <p className="edNote">{demo ? 'Demo Mode shows action plans and exploitation categories with synthetic examples.' : 'Planned, not yet available: issued area action plans and matched groundwater exploitation categories.'}</p>
         <div className="edActions"><EditorialLink to="/map" navigate={navigate} tone="edPrimary">Open the map <ArrowRight size={16} aria-hidden="true"/></EditorialLink>
           <EditorialLink to="/workflow" navigate={navigate} tone="edSecondary">Follow the data</EditorialLink></div>
       </div>
@@ -389,7 +395,7 @@ function RainfallGraphic({weather,onRetry}: {weather:WeatherSnapshot;onRetry?:()
           {firstForecast>=0 && <line x1={firstForecast*13-2} x2={firstForecast*13-2} y1={0} y2={138} stroke="currentColor" opacity=".7" strokeDasharray="3 4"/>}
         </svg>
         <p className="edChartCaption"><span>{rows[0].date}</span>{firstForecast>=0&&<span>Forecast from {rows[firstForecast].date}</span>}<span>{rows[rows.length-1].date}</span></p>
-        <ul className="edRainKey"><li data-key="past">Past model estimate</li><li data-key="forecast">Weather forecast</li><li data-key="missing">Unavailable day</li></ul>
+        <ul className="edRainKey"><li data-key="past">Past model estimate</li><li data-key="forecast">Weather forecast</li>{missing>0&&<li data-key="missing">Unavailable day</li>}</ul>
         {missing>0 && <p role="status">Partial data · {missing} {missing===1?'day':'days'} unavailable. Missing days are not zero rainfall.</p>}
         <details><summary>Daily values and dates</summary><table><caption>Open-Meteo, one Hyderabad grid point</caption>
           <thead><tr><th scope="col">Date (IST)</th><th scope="col">Type</th><th scope="col">Rainfall</th></tr></thead>
@@ -399,6 +405,7 @@ function RainfallGraphic({weather,onRetry}: {weather:WeatherSnapshot;onRetry?:()
       </>}
     {(missing>0 || !known.length) && !loading && onRetry &&
       <button type="button" className="edButton edSecondary" onClick={onRetry}>Retry rainfall</button>}
+    {Boolean(weather.syntheticDates?.length) && <p><span className="demoTag">Demo</span> Synthetic days: {weather.syntheticDates!.length} of {rows.length}.</p>}
     <p className="edAttribution">Rainfall: <a href="https://open-meteo.com/">Open-Meteo</a> weather model, one grid point. Not a rain-gauge or ward reading.</p>
   </div>;
 }
@@ -407,6 +414,7 @@ export function HybridFeatures({navigate,weather,ward,onSelectWard,onExport,onRe
   weather: WeatherSnapshot; ward: WardMetric; onSelectWard:(ward:WardMetric)=>void;
   onExport:()=>void; onRetryWeather?:()=>void;
 }) {
+  const demo=useDemoMode();
   const {atlas,failed,retry}=useEditorialAtlas();
   const supply=[['Municipal',ward.municipalMld],['Borewell',ward.borewellMld],['Tanker',ward.tankerMld],['Recycled',ward.recycledMld]] as const;
   const supplyScale=Math.max(ward.demandMld,supply.reduce((sum,[,value])=>sum+value,0),.01);
@@ -458,7 +466,11 @@ export function HybridFeatures({navigate,weather,ward,onSelectWard,onExport,onRe
         <details><summary>Borewell Check</summary><BorewellCheck/></details>
         <details><summary>Action Planner</summary><ActionPlanner/></details>
         <details><summary>Groundwater exploitation assessments</summary>
-          <p>The official categories apply to assessment units, such as mandals. Categories and assessment years will appear when matching boundaries and reuse terms are verified.</p>
+          {demo ? <div className="demoExploitation"><p><span className="demoTag">Demonstration categories</span> Wards by simulated stage of extraction.</p>
+            <ul>{exploitationCounts().map(item=><li key={item.name}><span>{item.name} · {item.range}</span>
+              <meter min={0} max={145} value={item.wards}/><b>{item.wards} wards</b></li>)}</ul>
+            <EditorialLink to="/map?layer=exploitation" navigate={navigate}>Open the exploitation map <ArrowRight size={15} aria-hidden="true"/></EditorialLink></div> :
+          <p>The official categories apply to assessment units, such as mandals. Categories and assessment years will appear when matching boundaries and reuse terms are verified.</p>}
           <p><a href="https://cgwb.gov.in/cgwbpnm/public/publication-detail/2123">CGWB Telangana assessment, 2025</a> · <a href="https://ingres.iith.ac.in/home">IN-GRES reports and maps</a></p>
         </details>
       </div>
@@ -510,6 +522,9 @@ const impactStats: [number,string][] = [
   [44,'Scored weekly cutoffs behind the Bachupally model error figures'],
 ];
 export function HybridImpact({navigate}: EditorialProps) {
+  const demo=useDemoMode();
+  const rows=demo ? [...provenance.slice(0,4),
+    ['Simulated','Demo Mode forecasts, warnings, model metrics and notifications.','HydroPulse Demo Mode']] : provenance;
   return <section className="edPage hybridEditorial edImpact"><div className="edOuter">
     <SectionRule label="Impact" detail="Evidence in view"/>
     <h1 {...enter('heading')}>Every signal on one geography, each one sourced and kept separate</h1>
@@ -533,7 +548,7 @@ export function HybridImpact({navigate}: EditorialProps) {
     </div>
     <dl className="edStats">{impactStats.map(([value,label],i)=><div key={label} {...enter('stat',i)}><dt><Count value={value}/></dt><dd>{label}</dd></div>)}</dl>
     <h2 className="edSubhead">Data and provenance</h2>
-    <dl className="edProvenance">{provenance.map(([name,copy,source])=><div key={name}><dt>{name}</dt><dd>{copy}</dd><dd className="edProvenanceSource">{source}</dd></div>)}</dl>
+    <dl className="edProvenance">{rows.map(([name,copy,source])=><div key={name}><dt>{name}</dt><dd>{copy}</dd><dd className="edProvenanceSource">{source}</dd></div>)}</dl>
   </div></section>;
 }
 

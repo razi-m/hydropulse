@@ -42,8 +42,8 @@ const measurementDay = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',
 function dateLabel(date?: string | null) {
   return date && Number.isFinite(Date.parse(date)) ? measurementDay.format(new Date(date)) : 'Unavailable';
 }
-export function StationDiscovery({stations,selectedId,onSelect}: {
-  stations: DiscoveryStation[]; selectedId: string; onSelect: (id: string) => void;
+export function StationDiscovery({stations,selectedId,onSelect,demo=false}: {
+  demo?: boolean; stations: DiscoveryStation[]; selectedId: string; onSelect: (id: string) => void;
 }) {
   const [query,setQuery] = useState('');
   const [status,setStatus] = useState('');
@@ -67,7 +67,7 @@ export function StationDiscovery({stations,selectedId,onSelect}: {
           <option value="">All statuses</option>
           {Object.entries(statusLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select></label>
-        <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Confirmed coordinates only</label>
+        {!demo && <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Confirmed coordinates only</label>}
       </div>
       <p role="status">{results.length} of {stations.length} stations</p>
       {confirmed && !stations.some(s=>s.coord_status==='confirmed') &&

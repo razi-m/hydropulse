@@ -1,3 +1,4 @@
+import { useDemoMode } from '../demo/mode';
 import { ActionPlanner } from './ActionPlanner';
 import { PublishedHistory, publicReadsConfigured } from './PublishedHistory';
 import { BorewellCheck } from './BorewellCheck';
@@ -83,8 +84,14 @@ export function Home({navigate}: {navigate: Navigate}) {
 }
 
 export function Analytics({path,navigate}: {path:string;navigate:Navigate}) {
+  const demo = useDemoMode();
+  const [actual,setActual] = useState(false);
   return <><p className="kicker">Station analytics</p><h1>{path === '/report' ? 'Model report card' : path === '/history' ? 'Station history' : 'Groundwater outlook'}</h1>
     <nav className="analyticsTabs" aria-label="Analytics pages">{[['/forecast','Outlook'],['/history','History'],['/report','Report card']].map(([url,label])=><Link key={url} path={url} navigate={navigate} className={url===path?'current':''}>{label}</Link>)}</nav>
-    {publicReadsConfigured && <PublishedHistory path={path}/>}
-    <StationRecords path={path}/></>;
+    {demo ? <>
+      <PublishedHistory path={path}/>
+      <details className="actualRecords" onToggle={event=>setActual(event.currentTarget.open)}><summary>Actual research records (Live data)</summary>
+        {actual && <>{publicReadsConfigured && <PublishedHistory path={path} live/>}<StationRecords path={path}/></>}</details>
+    </> : <>{publicReadsConfigured && <PublishedHistory path={path}/>}
+    <StationRecords path={path}/></>}</>;
 }

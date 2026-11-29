@@ -1,3 +1,4 @@
+import { setDataMode, useDemoMode } from '../demo/mode';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { ArrowUpRight, Waves } from 'lucide-react';
@@ -63,8 +64,18 @@ function PublicationBadge() {
 
 type Assistant = { open: boolean; toggle: () => void };
 
+function ModeSwitch({ demo }: { demo: boolean }) {
+  return <div className="modeSwitch" role="group" aria-label="Data mode">
+    <button type="button" aria-pressed={demo} title="Actual data where available, synthetic demonstration data elsewhere"
+      onClick={() => setDataMode('demo')}>Demo<span className="sr-only"> mode</span></button>
+    <button type="button" aria-pressed={!demo} title="Actual published data and its limits"
+      onClick={() => setDataMode('live')}>Live<span className="sr-only"> mode</span></button>
+  </div>;
+}
+
 export function HybridNavigation({ path, navigate, assistant }: { path: string; navigate: Navigate; assistant: Assistant }) {
   const [tucked, setTucked] = useState(false);
+  const demo = useDemoMode();
   const header = useRef<HTMLElement>(null);
   const pointerInside = useRef(false);
 
@@ -157,7 +168,8 @@ export function HybridNavigation({ path, navigate, assistant }: { path: string; 
       onPointerLeave={() => { pointerInside.current = false; }}>
       <NavLink path="/" navigate={go} className="atlasLogo" label="HydroPulse home"><HydroWordmark/></NavLink>
       <nav aria-label="Main navigation" id="atlas-nav" className="hybrid-primary">{tabs}</nav>
-      <PublicationBadge/>
+      {!demo && <PublicationBadge/>}
+      <ModeSwitch demo={demo}/>
       {mapLink}
       {/* The assistant sits in the bar, so it never floats over page content. */}
       <button type="button" id="assistant-toggle" className="hybrid-assistant" aria-expanded={assistant.open}

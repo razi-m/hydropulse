@@ -18,7 +18,7 @@ const height = 260;
 const margin = {top:14, right:14, bottom:44, left:62};
 const axisDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 
-export function DepthHistory({rows}: {rows: DailyDepth[]}) {
+export function DepthHistory({rows,simulated=false}: {rows: DailyDepth[]; simulated?: boolean}) {
   const points = rows.filter((row): row is {day:string;depth:number} => row.depth !== null)
     .sort((a,b) => a.day.localeCompare(b.day));
   const frame = useRef<HTMLDivElement>(null);
@@ -82,12 +82,12 @@ export function DepthHistory({rows}: {rows: DailyDepth[]}) {
   return <figure className="depthHistory" data-testid="depth-history"><figcaption>{caption}</figcaption>
     {withoutValue > 0 && <ChartState state="partial">{withoutValue} listed dates have no measured depth and are not plotted.</ChartState>}
     <ul className="chartKey" aria-label="Chart legend">
-      <li><i className="chartKeyDot" aria-hidden="true"/>Measured daily value</li>
+      <li><i className="chartKeyDot" aria-hidden="true"/>{simulated ? 'Simulated daily value' : 'Measured daily value'}</li>
       <li><i className="chartKeyLine" aria-hidden="true"/>Joins consecutive days only</li>
-      <li><i className="chartKeyGap" aria-hidden="true"/>Break: no published value</li>
+      {!simulated && <li><i className="chartKeyGap" aria-hidden="true"/>Break: no published value</li>}
     </ul>
     <div className="depthChartFrame" ref={frame} tabIndex={0} role="group"
-      aria-label="Measured depth chart. Use the left and right arrow keys to read each measurement."
+      aria-label={(simulated ? 'Simulated' : 'Measured')+' depth chart. Use the left and right arrow keys to read each day.'}
       onKeyDown={keys} onBlur={()=>setActive(null)} onPointerLeave={()=>setActive(null)}>
       <svg viewBox={'0 0 '+width+' '+height} width={width} height={height} role="img"
         aria-label="Dated measurements in metres below ground. Greater depth appears lower. Exact readings follow in the table."

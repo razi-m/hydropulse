@@ -1,0 +1,318 @@
+{
+  "format": "action-catalog-1",
+  "version": "v1-draft.1",
+  "status": "draft_not_approved",
+  "disclaimer": "General guidance, not an engineering survey.",
+  "policy": {
+    "low_evidence_allowed": ["A01", "A06", "A09", "B04"],
+    "medium_or_high_required": ["A04", "A05", "B02"],
+    "unknown_evidence": "as_low",
+    "insufficient_data": "as_low",
+    "pending_verification": "no_extra_restriction",
+    "tier_order": ["verify", "no_regret", "operational", "supply_change"],
+    "visible_per_audience": 3
+  },
+  "sources": [
+    {
+      "source_id": "S1-siasat",
+      "verification": "reported",
+      "title": "HMWSSB launches Green Water Tankers for construction, gardening",
+      "publisher": "Siasat",
+      "year": 2026,
+      "reported_on": "2026-11-01",
+      "url": "https://www.siasat.com/hmwssb-launches-green-water-tankers-for-construction-gardening-3568173/",
+      "statement": "HMWSSB launched a Green Water Tanker programme supplying treated sewage water for non-drinking uses. Check availability with HMWSSB.",
+      "limitation": "Government departments, parks and greenery needs are reported to have priority. Supply to residential societies is not confirmed.",
+      "link_check": {"date": "2026-11-29", "result": "read"}
+    },
+    {
+      "source_id": "S1-telanganatoday",
+      "verification": "reported",
+      "title": "Green Water service: HMWSSB to supply treated sewage water for non-drinking purposes",
+      "publisher": "Telangana Today",
+      "year": 2026,
+      "reported_on": "2026-10-31",
+      "url": "https://telanganatoday.com/green-water-service-hmwssb-to-supply-treated-sewage-water-for-non-drinking-purposes",
+      "statement": "HMWSSB announced a Green Water tanker service supplying treated sewage water for non-drinking uses. Check availability with HMWSSB.",
+      "limitation": "Published the day before the launch. Reports disagree on the number of first-phase tankers, so none is shown.",
+      "link_check": {"date": "2026-11-29", "result": "read"}
+    },
+    {
+      "source_id": "S2-telanganatoday",
+      "verification": "reported",
+      "title": "RWH pits mandatory for property in 300 square yards, says HMWS&SB",
+      "publisher": "Telangana Today",
+      "year": 2025,
+      "reported_on": "2025-07-16",
+      "url": "https://telanganatoday.com/rwh-pits-mandatory-for-property-in-300-square-yards-says-hmwssb",
+      "statement": "HMWSSB has made rainwater-harvesting pits mandatory for larger premises (reported: over 300 sq yd, July 2025).",
+      "limitation": "Reports disagree on which premises are covered. This is not a statement of the legal threshold, and it does not support any harvesting design.",
+      "link_check": {"date": "2026-11-29", "result": "read"}
+    },
+    {
+      "source_id": "S3-telanganatoday",
+      "verification": "reported",
+      "title": "Hyderabad: Permission from MRO mandatory for borewells near public drinking water sources",
+      "publisher": "Telangana Today",
+      "year": 2026,
+      "reported_on": "2026-10-31",
+      "url": "https://telanganatoday.com/hyderabad-permission-from-mro-mandatory-for-borewells-near-public-drinking-water-sources",
+      "statement": null,
+      "limitation": "The article ties the permission requirement to borewells near a public drinking-water source. The Act text has not been read.",
+      "link_check": {"date": "2026-11-29", "result": "read"}
+    },
+    {
+      "source_id": "S4-cgwb-manual",
+      "verification": "unverified",
+      "title": "Manual on Artificial Recharge of Ground Water",
+      "publisher": "Central Ground Water Board",
+      "year": 2007,
+      "reported_on": null,
+      "url": "https://cgwb.gov.in/cgwbpnm/publication-detail/362",
+      "statement": null,
+      "limitation": "The manual text has not been read; it supports no step or number here.",
+      "link_check": {"date": "2026-11-29", "result": "listing page read; manual not read"}
+    }
+  ],
+  "actions": [
+    {
+      "action_id": "A01", "audience": "community", "tier": "no_regret",
+      "title": "Log borewell output weekly",
+      "steps": ["Once a week, record the time to fill the sump, or the litres per hour."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "A higher-severity Watch was issued for this station.", "condition": {"fact": "severity_band", "op": "gte", "value": 2}},
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "A Watch was issued for this station.", "condition": {"fact": "status", "op": "eq", "value": "watch"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "A higher-severity Watch was issued for this station.", "condition": {"fact": "severity_band", "op": "gte", "value": 2}},
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "A Watch was issued for this station.", "condition": {"fact": "status", "op": "eq", "value": "watch"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}},
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Your Borewell check result is Elevated, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "elevated"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A02", "audience": "community", "tier": "operational",
+      "title": "Stagger pumping",
+      "steps": ["Pump in shorter sessions with rest periods.", "Let neighbouring borewells take turns."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}},
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Your Borewell check result is Elevated, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "elevated"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A03", "audience": "community", "tier": "operational",
+      "title": "Cut non-essential use, fix leaks and stagger supply timings",
+      "steps": ["Cut non-essential water use.", "Fix leaks.", "Stagger supply timings."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "A higher-severity Watch was issued for this station.", "condition": {"fact": "severity_band", "op": "gte", "value": 2}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "A higher-severity Watch was issued for this station.", "condition": {"fact": "severity_band", "op": "gte", "value": 2}},
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A04", "audience": "community", "tier": "supply_change",
+      "title": "Shift non-drinking uses to supplied or recycled water",
+      "steps": [
+        "Check availability of water-board treated-water tankers with HMWSSB.",
+        "Use treated water only for non-drinking purposes.",
+        "If the premises has its own sewage treatment plant, use its water for flushing and gardens."
+      ],
+      "timing": null, "effort_band": null, "source_ids": ["S1-siasat", "S1-telanganatoday"],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "A Watch was issued and the assessment unit's official extraction category is Critical or Over-Exploited.", "condition": {"all": [
+            {"fact": "status", "op": "eq", "value": "watch"},
+            {"fact": "exploitation_category", "op": "in", "value": ["critical", "over_exploited"]}
+          ]}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "A Watch was issued and the assessment unit's official extraction category is Critical or Over-Exploited.", "condition": {"all": [
+            {"fact": "status", "op": "eq", "value": "watch"},
+            {"fact": "exploitation_category", "op": "in", "value": ["critical", "over_exploited"]}
+          ]}},
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A05", "audience": "community", "tier": "supply_change",
+      "title": "Plan tanker supply early for the coming weeks",
+      "steps": ["Plan tanker supply early for the coming weeks."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A06", "audience": "community", "tier": "no_regret",
+      "title": "Harvest rooftop rainwater (store or recharge)",
+      "steps": [
+        "Plan rooftop rainwater harvesting, to store the water or to recharge it.",
+        "Volume estimate: roof area × normal annual rainfall × runoff coefficient × collection efficiency. No figure is shown until the rainfall normal and coefficients are verified for this area."
+      ],
+      "timing": "Prepare February to May; collect June to October.",
+      "effort_band": null, "source_ids": ["S2-telanganatoday", "S4-cgwb-manual"],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}},
+          {"level": 0, "reason": "A no-regret step offered at any status.", "condition": {"always": true}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}},
+          {"level": 0, "reason": "A no-regret step offered at any status.", "condition": {"always": true}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A07", "audience": "community", "tier": "operational",
+      "title": "Consider a recharge pit or recharge well",
+      "steps": ["Consider a recharge pit or recharge well.", "A station reading does not describe conditions at your site."],
+      "timing": null, "effort_band": null, "source_ids": ["S4-cgwb-manual"],
+      "scopes": {
+        "area": {
+          "exclude": {"fact": "station_depth_m", "op": "lt", "value": 3},
+          "when": [
+            {"level": 0, "reason": "The water level at the nearby station is not shallow. This does not assess your site.", "condition": {"fact": "station_depth_m", "op": "gte", "value": 5}}
+          ]
+        },
+        "society": {
+          "exclude": {"fact": "station_depth_m", "op": "lt", "value": 3},
+          "when": [
+            {"level": 0, "reason": "The water level at the nearby station is not shallow. This does not assess your site.", "condition": {"all": [
+              {"fact": "station_depth_m", "op": "gte", "value": 5},
+              {"fact": "open_land", "op": "eq", "value": true}
+            ]}}
+          ]
+        }
+      }
+    },
+    {
+      "action_id": "A08", "audience": "community", "tier": "no_regret",
+      "title": "Desilt and repair existing harvesting and recharge structures",
+      "steps": ["Desilt and repair existing harvesting and recharge structures."],
+      "timing": "March to May, before the monsoon.",
+      "effort_band": null, "source_ids": ["S4-cgwb-manual"],
+      "scopes": {
+        "society": {"exclude": null, "when": [
+          {"level": 1, "reason": "You recorded a harvesting or recharge structure and the monsoon is approaching.", "condition": {"all": [
+            {"fact": "has_harvesting_structure", "op": "eq", "value": true},
+            {"fact": "month", "op": "in", "value": [3, 4, 5]}
+          ]}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A09", "audience": "community", "tier": "verify",
+      "title": "Verify the signal with your own borewell readings",
+      "steps": ["Compare the signal with your own borewell readings before acting."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Evidence quality at issue is Low.", "condition": {"fact": "evidence_band", "op": "eq", "value": "low"}},
+          {"level": 3, "reason": "This Watch is preliminary and needs verification.", "condition": {"fact": "needs_verification", "op": "eq", "value": true}}
+        ]},
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Evidence quality at issue is Low.", "condition": {"fact": "evidence_band", "op": "eq", "value": "low"}},
+          {"level": 3, "reason": "This Watch is preliminary and needs verification.", "condition": {"fact": "needs_verification", "op": "eq", "value": true}}
+        ]}
+      }
+    },
+    {
+      "action_id": "A10", "audience": "community", "tier": "operational",
+      "title": "Before deepening or drilling a new borewell, get a hydrogeological survey and check permission rules",
+      "steps": ["Get a hydrogeological survey.", "Check the current permission rules with the responsible office."],
+      "timing": "Before deepening or drilling.",
+      "effort_band": null, "source_ids": ["S3-telanganatoday"],
+      "scopes": {
+        "society": {"exclude": null, "when": [
+          {"level": 3, "reason": "Your Borewell check result is High, based on what you entered.", "condition": {"fact": "l1_band", "op": "eq", "value": "high"}}
+        ]}
+      }
+    },
+    {
+      "action_id": "B01", "audience": "water_board", "tier": "operational",
+      "title": "Prioritise field inspection of borewell yields in this area",
+      "steps": ["Prioritise field inspection of borewell yields in this area."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "A higher-severity Watch was issued for this station.", "condition": {"all": [
+            {"fact": "status", "op": "eq", "value": "watch"},
+            {"fact": "severity_band", "op": "gte", "value": 2},
+            {"fact": "evidence_band", "op": "in", "value": ["medium", "high"]}
+          ]}},
+          {"level": 2, "reason": "A Watch was issued for this station.", "condition": {"all": [
+            {"fact": "status", "op": "eq", "value": "watch"},
+            {"fact": "evidence_band", "op": "in", "value": ["medium", "high"]}
+          ]}}
+        ]}
+      }
+    },
+    {
+      "action_id": "B02", "audience": "water_board", "tier": "supply_change",
+      "title": "Prioritise tanker allocation planning",
+      "steps": ["Prioritise tanker allocation planning."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"all": [
+            {"fact": "l0_stress", "op": "eq", "value": "high"},
+            {"fact": "evidence_band", "op": "in", "value": ["medium", "high"]}
+          ]}}
+        ]}
+      }
+    },
+    {
+      "action_id": "B03", "audience": "water_board", "tier": "operational",
+      "title": "Run a rainwater-harvesting compliance and recharge-structure drive",
+      "steps": ["Plan a rainwater-harvesting compliance and recharge-structure drive."],
+      "timing": null, "effort_band": null, "source_ids": ["S2-telanganatoday"],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Borewell stress near this station is High.", "condition": {"fact": "l0_stress", "op": "eq", "value": "high"}},
+          {"level": 2, "reason": "Borewell stress near this station is Elevated.", "condition": {"fact": "l0_stress", "op": "eq", "value": "elevated"}},
+          {"level": 2, "reason": "The official extraction category of the assessment unit is Critical or Over-Exploited.", "condition": {"fact": "exploitation_category", "op": "in", "value": ["critical", "over_exploited"]}}
+        ]}
+      }
+    },
+    {
+      "action_id": "B04", "audience": "water_board", "tier": "verify",
+      "title": "Check the station sensor and its maintenance",
+      "steps": ["Check the station sensor and its maintenance record."],
+      "timing": null, "effort_band": null, "source_ids": [],
+      "scopes": {
+        "area": {"exclude": null, "when": [
+          {"level": 3, "reason": "Evidence quality at issue is Low.", "condition": {"fact": "evidence_band", "op": "eq", "value": "low"}},
+          {"level": 1, "reason": "The station is flagged for review: its level barely changed over the test period.", "condition": {"fact": "near_zero_persistence", "op": "eq", "value": true}}
+        ]}
+      }
+    }
+  ]
+}

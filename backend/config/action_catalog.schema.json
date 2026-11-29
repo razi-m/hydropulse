@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hydropulse:action-catalog-1",
+  "title": "HydroPulse action catalog, format action-catalog-1 (CT-07 proposal)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "status", "disclaimer", "policy", "sources", "actions"],
+  "properties": {
+    "format": {"const": "action-catalog-1"},
+    "version": {"type": "string", "pattern": "^v[0-9]+(-draft\\.[0-9]+)?$"},
+    "status": {"enum": ["draft_not_approved", "approved"]},
+    "disclaimer": {"type": "string", "minLength": 1},
+    "policy": {"$ref": "#/$defs/policy"},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "actions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/action"}}
+  },
+  "$defs": {
+    "action_id": {"type": "string", "pattern": "^[AB][0-9]{2}$"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low_evidence_allowed", "medium_or_high_required", "unknown_evidence", "insufficient_data", "pending_verification", "tier_order", "visible_per_audience"],
+      "properties": {
+        "low_evidence_allowed": {"type": "array", "items": {"$ref": "#/$defs/action_id"}},
+        "medium_or_high_required": {"type": "array", "items": {"$ref": "#/$defs/action_id"}},
+        "unknown_evidence": {"const": "as_low"},
+        "insufficient_data": {"const": "as_low"},
+        "pending_verification": {"enum": ["no_extra_restriction", "as_low"]},
+        "tier_order": {"const": ["verify", "no_regret", "operational", "supply_change"]},
+        "visible_per_audience": {"const": 3}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "verification", "title", "publisher", "year", "reported_on", "url", "statement", "limitation", "link_check"],
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^S[0-9]+-[a-z0-9-]+$"},
+        "verification": {"enum": ["primary", "reported", "unverified"]},
+        "title": {"type": "string", "minLength": 1},
+        "publisher": {"type": "string", "minLength": 1},
+        "year": {"type": ["integer", "null"], "minimum": 1900, "maximum": 2100},
+        "reported_on": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "url": {"type": "string", "pattern": "^https://[^\\s@]+$"},
+        "statement": {"type": ["string", "null"], "minLength": 1},
+        "limitation": {"type": ["string", "null"], "minLength": 1},
+        "link_check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["date", "result"],
+          "properties": {
+            "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+            "result": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "audience", "tier", "title", "steps", "timing", "effort_band", "source_ids", "scopes"],
+      "properties": {
+        "action_id": {"$ref": "#/$defs/action_id"},
+        "audience": {"enum": ["community", "water_board"]},
+        "tier": {"enum": ["verify", "no_regret", "operational", "supply_change"]},
+        "title": {"type": "string", "minLength": 1},
+        "steps": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "timing": {"type": ["string", "null"], "minLength": 1},
+        "effort_band": {"type": ["string", "null"], "enum": ["low", "medium", "high", null]},
+        "source_ids": {"type": "array", "items": {"type": "string"}},
+        "scopes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "area": {"$ref": "#/$defs/scope"},
+            "society": {"$ref": "#/$defs/scope"}
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "exclude"],
+      "properties": {
+        "when": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/clause"}},
+        "exclude": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/condition"}]}
+      }
+    },
+    "clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "reason", "condition"],
+      "properties": {
+        "level": {"type": "integer", "minimum": 0, "maximum": 3},
+        "reason": {"type": "string", "minLength": 1},
+        "condition": {"$ref": "#/$defs/condition"}
+      }
+    },
+    "condition": {
+      "anyOf": [
+        {"type": "object", "additionalProperties": false, "required": ["all"],
+         "properties": {"all": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["any"],
+         "properties": {"any": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}}}},
+        {"type": "object", "additionalProperties": false, "required": ["always"],
+         "properties": {"always": {"const": true}}},
+        {"type": "object", "additionalProperties": false, "required": ["fact", "op", "value"],
+         "properties": {
+           "fact": {"type": "string", "minLength": 1},
+           "op": {"enum": ["eq", "in", "gte", "lt"]},
+           "value": {"type": ["string", "number", "integer", "boolean", "array"]}
+         }}
+      ]
+    }
+  }
+}

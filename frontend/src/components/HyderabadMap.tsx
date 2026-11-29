@@ -1,26 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ChevronUp } from 'lucide-react';
 import L from 'leaflet';
-import {
-  BOREWELL_SAMPLES,
-  getColorForScore,
-  getTierFromScore,
-  getWardScoreForLayer,
-  MONITORING_STATIONS,
-} from '../data/hyderabadEngine';
-import {
-  ForecastHorizon,
-  MapLayerMode,
-  RiskTierFilter,
-  WardMetric, WeatherSnapshot,
-} from '../types/water';
+import { BOREWELL_SAMPLES, getTierFromScore, MONITORING_STATIONS } from '../data/hyderabadEngine';
+import { distanceKm, formatRainDay, GRID_SUPPORT_KM, missingRainColor, rainAmount, rainClassLabels, rainClassPreview,
+  rainColors, rainfallColor, rainKind, unsupportedWardColor, wardLayerScore, wardScoreColor, wardScoreGradient,
+  type RainPeriod, type RainSample } from '../data/rainfallPresentation';
+import type { ForecastHorizon, MapLayerMode, RiskTierFilter, WardMetric } from '../types/water';
 
-const rainColors = ['#ad5148','#cc894e','#ddc067','#9ebb78','#35745e'];
-const missingColor = '#89908c';
-
+type WardFeature = GeoJSON.Feature<GeoJSON.Geometry, WardMetric>;
 interface HyderabadMapProps {
-  weather: WeatherSnapshot;
   expanded: boolean;
-  active: boolean;
   selectedWard: WardMetric;
   onSelectWard: (ward: WardMetric) => void;
   layer: MapLayerMode;
@@ -29,286 +18,297 @@ interface HyderabadMapProps {
   showBorewells: boolean;
   showStations: boolean;
   showZones: boolean;
+  showPoint: boolean;
+  grid?: [number, number];
+  supported: ReadonlySet<string>;
+  sample: RainSample | null;
+  thresholds: number[];
+  period: RainPeriod;
+  initialWard?: WardMetric;
+  children?: ReactNode;
 }
 
-export function HyderabadMap({
-  weather, expanded, active,
-  selectedWard,
-  onSelectWard,
-  layer,
-  horizon,
-  tierFilter,
-  showBorewells,
-  showStations,
-  showZones,
-}: HyderabadMapProps) {
+const scoreLabels = {
+  availability: 'Water availability', wsi: 'Supply adequacy',
+  borewell: 'Borewell resilience', recharge: 'Recharge potential', rainfall: 'Rainfall',
+};
+const horizonLabels = { current: 'Now', '7d': '7 days', '15d': '15 days', '30d': '30 days' };
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function wardStyle(ward: WardMetric | undefined, props: HyderabadMapProps): L.PathOptions {
+  const { layer, horizon, selectedWard, tierFilter, supported, sample, thresholds } = props;
+  const selected = ward?.id === selectedWard.id;
+  const outline = { color: '#14282c', weight: selected ? 3 : .6, opacity: selected ? 1 : .5 };
+  if (!ward) return { ...outline, fillColor: unsupportedWardColor, fillOpacity: .18 };
+  if (layer === 'rainfall') {
+    if (!sample || !supported.has(ward.id)) return { ...outline, fillColor: unsupportedWardColor, fillOpacity: selected ? .4 : .18 };
+    return { ...outline, fillColor: rainfallColor(sample.value, thresholds), fillOpacity: selected ? .92 : .68 };
+  }
+  const score = wardLayerScore(ward, layer, horizon);
+  const matches = tierFilter === 'all' || (score !== null && tierFilter === getTierFromScore(score));
+  return {
+    ...outline, opacity: selected ? 1 : matches ? .55 : .2,
+    fillColor: wardScoreColor(score), fillOpacity: selected ? .95 : matches ? .8 : .08,
+  };
+}
+function popup(lines: string[]) {
+  const element = document.createElement('div');
+  element.className = 'mapTip';
+  for (const [index, text] of lines.entries()) {
+    const line = document.createElement(index === 0 ? 'strong' : 'span');
+    line.textContent = text;
+    element.append(line);
+  }
+  return element;
+}
+function wardTip(ward: WardMetric, props: HyderabadMapProps) {
+  const place = ward.zone + ' · Ward ' + ward.wardNo;
+  if (props.layer !== 'rainfall') {
+    const score = wardLayerScore(ward, props.layer, props.horizon);
+    return popup([ward.name, place,
+      scoreLabels[props.layer] + ' · ' + (score === null ? 'Unavailable' : score + '/100'),
+      'Horizon: ' + horizonLabels[props.horizon] + ' · no measurement date',
+      'Illustrative ward scenario, not an observation']);
+  }
+  const { sample, grid, supported, period } = props;
+  if (!sample || !grid) return popup([ward.name, place, 'Rainfall unavailable']);
+  const layerName = period === 'week' ? 'Rainfall, 7-day total' : 'Rainfall, daily';
+  if (!supported.has(ward.id)) {
+    return popup([ward.name, place, layerName + ' · No supported ward estimate', formatRainDay(sample.date) + ' IST',
+      'No returned grid point within ' + GRID_SUPPORT_KM + ' km of the ward centre']);
+  }
+  return popup([ward.name, place, layerName + ' · ' + rainAmount(sample, period),
+    formatRainDay(sample.date) + ' IST · ' + rainKind(sample, period),
+    'Open-Meteo grid-model estimate, not a gauge reading',
+    'Shared by ' + supported.size + ' wards · point ' + distanceKm([ward.lat, ward.lng], grid).toFixed(1) + ' km from ward centre']);
+}
+
+function Legend({ layer, thresholds, period, sharedCount, hasSample, showStations, showBorewells, showPoint }: {
+  layer: MapLayerMode; thresholds: number[]; period: RainPeriod; sharedCount: number; hasSample: boolean;
+  showStations: boolean; showBorewells: boolean; showPoint: boolean;
+}) {
+  const rainfall = layer === 'rainfall';
+  return <details className="atlasLegend">
+    <summary><ChevronUp size={14} aria-hidden="true"/>Legend
+      <span aria-hidden="true" className="mapLegendRamp" style={{ background: rainfall ? rainClassPreview : wardScoreGradient }}/></summary>
+    {rainfall ? <>
+      <p>{period === 'week' ? 'Rainfall, mm over 7 days' : 'Rainfall, mm per day'} · Open-Meteo grid-model estimate</p>
+      <ul>
+        {rainClassLabels(thresholds).map((label, i) => <li key={i}><i style={{background:rainColors[i]}}/>{label}</li>)}
+        {!thresholds.length && <li>No positive classes: the past model days hold no wet value to set thresholds.</li>}
+        <li><i style={{background:missingRainColor}}/>Reading unavailable or unclassified</li>
+        <li><i style={{background:unsupportedWardColor}}/>No supported ward estimate</li>
+        {showPoint && hasSample && <li><i className="legendPoint"/>Returned grid point</li>}
+      </ul>
+      <small>{sharedCount} ward centres within {GRID_SUPPORT_KM} km share one estimate; they are not separate observations.
+        Wet thresholds are the 12.5, 25, 50, 75 and 87.5 percentiles of wet past model values in this series. They are not warning levels.</small>
+    </> : <>
+      <p>{scoreLabels[layer]} · illustrative score</p>
+      <span aria-hidden="true" className="mapLegendRamp mapLegendFull" style={{ background: wardScoreGradient }}/>
+      <div className="mapScaleLabels"><span>0 · Lower</span><span>50</span><span>100 · Higher</span></div>
+      <ul><li><i style={{background:missingRainColor}}/>Unavailable</li></ul>
+    </>}
+    {(showStations || showBorewells) && <ul>
+      {showStations && <li><i className="legendStation"/>Illustrative station marker</li>}
+      {showBorewells && <li><i className="legendWell"/>Illustrative borewell marker</li>}
+    </ul>}
+  </details>;
+}
+
+export function HyderabadMap(props: HyderabadMapProps) {
+  const { expanded, selectedWard, layer, horizon, tierFilter, showBorewells, showStations, showZones, showPoint,
+    grid, supported, sample, thresholds, period, initialWard, children } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const wardsLayerRef = useRef<L.GeoJSON | null>(null);
-  const zonesLayerRef = useRef<L.GeoJSON | null>(null);
-  const markersGroupRef = useRef<L.LayerGroup | null>(null);
-
-  const [wardsGeo, setWardsGeo] = useState<GeoJSON.FeatureCollection | null>(null);
-  const [zonesGeo, setZonesGeo] = useState<GeoJSON.FeatureCollection | null>(null);
-  const [mapReady, setMapReady] = useState(false);
-
+  const tileRef = useRef<L.TileLayer | null>(null);
+  const wardLayer = useRef<L.GeoJSON | null>(null);
+  const zoneLayer = useRef<L.GeoJSON | null>(null);
+  const directSelection = useRef<string | null>(null);
+  const initialCenter = useRef(initialWard);
+  const current = useRef(props);
+  current.current = props;
+  const [geometry, setGeometry] = useState<{ wards?: GeoJSON.FeatureCollection; zones?: GeoJSON.FeatureCollection }>({});
+  const [geometryAttempt, setGeometryAttempt] = useState(0);
   const [boundaryError, setBoundaryError] = useState(false);
-  const [tileError, setTileError] = useState(false);
-  const [date, setDate] = useState('');
-  const days = weather.rainDays ?? [];
-  const day = days.find(entry => entry.date === date) ?? days.filter(entry => !entry.forecast).slice(-1)[0];
-  const wet = useMemo(() => (weather.rainDays ?? []).filter(entry => !entry.forecast && entry.value !== null && entry.value > 0)
-    .map(entry => entry.value as number).sort((a, b) => a - b), [weather.rainDays]);
-  const cuts = [0.25,0.5,0.75].map(q => wet[Math.max(0, Math.ceil(wet.length*q)-1)]);
-  const value = day?.value ?? null;
-  const rainColor = value === null ? missingColor : value === 0 ? rainColors[0] :
-    !wet.length ? missingColor : rainColors[1 + cuts.filter(limit => value > limit).length];
-  useEffect(() => {
-    if (!active) return;
-    const handle = requestAnimationFrame(() => mapRef.current?.invalidateSize({animate:false,pan:false}));
-    return () => cancelAnimationFrame(handle);
-  }, [expanded, active]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady || layer !== 'rainfall' || !weather.grid || !day) return;
-    const marker = L.circleMarker(weather.grid, {radius:10,color:'#253a32',weight:2,fillColor:rainColor,fillOpacity:1})
-      .bindTooltip('Hyderabad model grid · ' + day.date + ' · ' + (value === null ? 'No data' : value + ' mm')).addTo(map);
-    return () => { marker.remove(); };
-  }, [mapReady,layer,weather.grid,day,value,rainColor]);
-
-  // Load processed GHMC GeoJSON files once
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetch('/data/hyderabad-wards.geojson').then((r) => r.json()),
-      fetch('/data/hyderabad-zones.geojson').then((r) => r.json()),
-    ])
-      .then(([w, z]) => {
-        if (!active) return;
-        setWardsGeo(w);
-        setZonesGeo(z);
-      })
-      .catch(() => { if (active) setBoundaryError(true); });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const [tilesFailed, setTilesFailed] = useState(false);
+  const [wheelEnabled, setWheelEnabled] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const map = mapRef.current;
+    const controller = new AbortController();
+    setBoundaryError(false);
+    for (const kind of ['wards', 'zones'] as const) {
+      fetch('/data/hyderabad-' + kind + '.geojson', { signal:controller.signal }).then(response => {
+        if (!response.ok) throw new Error('Map geometry unavailable');
+        return response.json();
+      }).then(data => {
+        if (!controller.signal.aborted) setGeometry(existing => existing[kind] ? existing : { ...existing, [kind]:data });
+      }).catch(() => { if (!controller.signal.aborted) setBoundaryError(true); });
+    }
+    return () => controller.abort();
+  }, [geometryAttempt]);
+
+  useEffect(() => {
     const element = containerRef.current;
-    if (!map || !element || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => map.invalidateSize({ animate: true }));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [mapReady]);
-
-  // Initialize Leaflet map once
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = L.map(containerRef.current, {
-      center: [17.405, 78.462],
-      zoom: 11.3,
-      minZoom: 10,
-      maxZoom: 16,
-      zoomControl: false,
-      attributionControl: true,
-    });
-
-    L.control.zoom({ position: 'topright' }).addTo(map);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors | GHMC Boundaries (DataMeet)',
-      maxZoom: 19,
-      className: 'jd-dark-osm-tiles',
-    }).on('tileerror', () => setTileError(true)).addTo(map);
-
-    markersGroupRef.current = L.layerGroup().addTo(map);
+    if (!element) return;
+    const ward = initialCenter.current;
+    const still = reducedMotion();
+    const map = L.map(element, { center: ward ? [ward.lat, ward.lng] : [17.405,78.462],
+      zoom: ward ? 12.25 : 11.25, zoomSnap:.25, minZoom:9, maxZoom:16, zoomControl:false, scrollWheelZoom:false,
+      zoomAnimation:!still, fadeAnimation:!still, markerZoomAnimation:!still });
     mapRef.current = map;
-    setMapReady(true);
-
+    L.control.zoom({ position:'bottomright' }).addTo(map);
+    const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | GHMC Boundaries (DataMeet)',
+      maxZoom:19, className:'paperTiles',
+    }).on('tileerror', () => setTilesFailed(true)).on('tileload', () => setTilesFailed(false)).addTo(map);
+    tileRef.current = tileLayer;
+    const engage = () => { map.scrollWheelZoom.enable(); setWheelEnabled(true); };
+    const release = () => { map.scrollWheelZoom.disable(); setWheelEnabled(false); };
+    map.on('click', engage);
+    element.addEventListener('pointerleave', release);
+    let frame = 0;
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ animate:false, pan:true }));
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    window.addEventListener('orientationchange', resize);
+    resize();
+    setReady(true);
     return () => {
+      observer.disconnect();
+      window.removeEventListener('orientationchange', resize);
+      cancelAnimationFrame(frame);
+      element.removeEventListener('pointerleave', release);
+      tileLayer.off();
       map.remove();
       mapRef.current = null;
+      tileRef.current = null;
     };
   }, []);
 
-  // Style & bind all 145 GHMC wards whenever layer/horizon/filter/selectedWard changes
+  // Entering or leaving fullscreen: measure after the new layout has settled, keeping the centre.
+  useEffect(() => {
+    if (!ready) return;
+    let frame = 0;
+    const settle = () => mapRef.current?.invalidateSize({ animate:false, pan:true });
+    const start = requestAnimationFrame(() => { frame = requestAnimationFrame(settle); });
+    const late = window.setTimeout(settle, 240);
+    return () => { cancelAnimationFrame(start); cancelAnimationFrame(frame); window.clearTimeout(late); };
+  }, [expanded, ready]);
+
+  // The polygons are created once per geometry load; state changes only restyle them.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !wardsGeo) return;
-
-    if (wardsLayerRef.current) {
-      map.removeLayer(wardsLayerRef.current);
-    }
-
-    const geoLayer = L.geoJSON(wardsGeo, {
-      style: (feature) => {
-        const props = feature?.properties as WardMetric | undefined;
-        if (!props) {
-          return { fillColor: '#b8a85d', fillOpacity: 0.3, color: '#1c393f', weight: 1 };
-        }
-        const score = getWardScoreForLayer(props, layer, horizon);
-        const tier = getTierFromScore(score);
-        if (layer === 'rainfall') return { fillColor: '#c4c8be', fillOpacity:0.22, color:'#74877a', weight:0.8 };
-        const isSelected = props.id === selectedWard.id;
-        const matchesFilter = tierFilter === 'all' || tierFilter === tier;
-
-        return {
-          fillColor: getColorForScore(score, layer),
-          fillOpacity: isSelected ? 0.78 : matchesFilter ? 0.56 : 0.1,
-          color: isSelected ? '#f7e5c1' : matchesFilter ? '#1c393f' : '#52686a',
-          weight: isSelected ? 3 : matchesFilter ? 0.9 : 0.4,
-          opacity: isSelected ? 1 : matchesFilter ? 0.65 : 0.25,
-        };
-      },
-      onEachFeature: (feature, layerObj) => {
-        const props = feature.properties as WardMetric;
-        const score = getWardScoreForLayer(props, layer, horizon);
-        const tier = getTierFromScore(score);
-        const tierLabel = 'Illustrative ' + tier + ' tier';
-        layerObj.bindTooltip(
-          layer === 'rainfall' ? props.name + ' · No ward rainfall measurement' : `<div class="jd-tooltip">
-            <div class="jd-tt-zone">${props.zone} · Ward ${props.wardNo}</div>
-            <div class="jd-tt-name">${props.name}</div>
-            <div class="jd-tt-badge ${tier}">${tierLabel}</div>
-            <div class="jd-tt-grid">
-              <span>Health: <b>${props.waterHealth}/100</b></span>
-              <span>Depth: <b>${
-                horizon === '30d'
-                  ? props.proj30d
-                  : horizon === '15d'
-                  ? props.proj15d
-                  : horizon === '7d'
-                  ? props.proj7d
-                  : props.depthM
-              } m</b></span>
-              <span>WSI: <b>${horizon === '30d' ? props.wsi30d : props.wsi}%</b></span>
-              <span>BW Risk: <b>${props.borewellRisk}%</b></span>
-            </div>
-          </div>`,
-          { sticky: true, direction: 'top', className: 'jd-leaflet-tooltip' }
-        );
-
-        layerObj.on({
-          click: () => {
-            onSelectWard(props);
-          },
-          mouseover: (e) => {
-            const target = e.target as L.Path;
-            target.setStyle({ weight: 2.4, color: '#f7e5c1', fillOpacity: 0.78 });
-          },
-          mouseout: () => {
-            geoLayer.resetStyle(layerObj);
-          },
+    if (!map || !ready || !geometry.wards) return;
+    const wards = L.geoJSON(geometry.wards, {
+      style: feature => wardStyle(feature?.properties, current.current),
+      onEachFeature: (feature, vector) => {
+        const ward = feature.properties as WardMetric;
+        vector.bindTooltip(() => wardTip(ward, current.current), { sticky:true, direction:'top', className:'jd-leaflet-tooltip' });
+        // Near the top edge the label opens below the pointer, so the map frame does not clip it.
+        vector.on('mouseover mousemove click', event => {
+          const tip = vector.getTooltip();
+          const direction = (event as L.LeafletMouseEvent).containerPoint.y < 150 ? 'bottom' : 'top';
+          if (tip && tip.options.direction !== direction) { tip.options.direction = direction; tip.update(); }
         });
+        vector.on('click', () => {
+          if (ward.id !== current.current.selectedWard.id) directSelection.current = ward.id;
+          current.current.onSelectWard(ward);
+        });
+        (vector as L.Path).on('mouseover', () => (vector as L.Path).setStyle({ weight:2.6, opacity:1 }));
+        (vector as L.Path).on('mouseout', () => (vector as L.Path).setStyle(wardStyle(ward, current.current)));
       },
     }).addTo(map);
+    wardLayer.current = wards;
+    zoneLayer.current?.bringToFront();
+    return () => { wards.remove(); wardLayer.current = null; };
+  }, [geometry.wards, ready]);
 
-    wardsLayerRef.current = geoLayer;
+  useEffect(() => {
+    let selected: L.Path | undefined;
+    wardLayer.current?.eachLayer(vector => {
+      const shape = vector as L.Path & { feature: WardFeature };
+      shape.setStyle(wardStyle(shape.feature.properties, current.current));
+      if (shape.feature.properties.id === current.current.selectedWard.id) selected = shape;
+      if (shape.isTooltipOpen()) shape.setTooltipContent(wardTip(shape.feature.properties, current.current));
+    });
+    selected?.bringToFront();
+    zoneLayer.current?.bringToFront();
+  }, [geometry.wards, ready, layer, horizon, tierFilter, selectedWard.id, supported, sample, thresholds, period, showZones]);
 
-    // Keep zones overlay on top if enabled
-    if (zonesLayerRef.current) {
-      zonesLayerRef.current.bringToFront();
-    }
-  }, [wardsGeo, mapReady, layer, horizon, tierFilter, selectedWard.id, onSelectWard]);
-
-  // GHMC Zone outlines
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !zonesGeo) return;
+    if (!map || !ready || !geometry.zones || !showZones) return;
+    const zones = L.geoJSON(geometry.zones, { interactive:false, style:{
+      fill:false, color:'#14282c', weight:1.8, dashArray:'7 5', opacity:.85,
+    }}).addTo(map);
+    zoneLayer.current = zones;
+    return () => { zones.remove(); zoneLayer.current = null; };
+  }, [geometry.zones, ready, showZones]);
 
-    if (zonesLayerRef.current) {
-      map.removeLayer(zonesLayerRef.current);
-      zonesLayerRef.current = null;
-    }
-
-    if (!showZones) return;
-
-    const zLayer = L.geoJSON(zonesGeo, {
-      interactive: false,
-      style: {
-        fillOpacity: 0,
-        color: '#1c393f',
-        weight: 2,
-        dashArray: '6 5',
-        opacity: 0.7,
-      },
-    }).addTo(map);
-
-    zonesLayerRef.current = zLayer;
-  }, [zonesGeo, mapReady, showZones]);
-
-  // Borewells & Reference Monitoring Station markers
-  useEffect(() => {
-    const group = markersGroupRef.current;
-    if (!group || !mapReady) return;
-    group.clearLayers();
-
-    if (showStations) {
-      MONITORING_STATIONS.forEach((st) => {
-        const marker = L.circleMarker([st.lat, st.lng], {
-          radius: 6,
-          color: '#f7e5c1',
-          weight: 2,
-          fillColor: '#b8a85d',
-          fillOpacity: 0.95,
-        });
-        marker.bindTooltip(
-          `<div class="jd-tooltip"><div class="jd-tt-zone">Demo station · ${st.agency}</div><div class="jd-tt-name">${st.name}</div><div class="jd-tt-grid"><span>Depth: <b>${st.latestDepthM} m</b></span><span>Trend: <b>${st.trend}</b></span></div></div>`,
-          { className: 'jd-leaflet-tooltip' }
-        );
-        marker.addTo(group);
-      });
-    }
-
-    if (showBorewells) {
-      BOREWELL_SAMPLES.forEach((bw) => {
-        const col =
-          bw.tier === 'High' ? '#1c393f' : bw.tier === 'Medium' ? '#b8a85d' : '#687c72';
-        const marker = L.circleMarker([bw.lat, bw.lng], {
-          radius: 7,
-          color: '#f7e5c1',
-          weight: 2,
-          fillColor: col,
-          fillOpacity: 0.95,
-        });
-        marker.bindTooltip(
-          `<div class="jd-tooltip"><div class="jd-tt-zone">Demo borewell ${bw.code} · ${bw.wardName}</div><div class="jd-tt-name">${bw.tier} Failure Risk (${bw.riskScore}%)</div><div class="jd-tt-grid"><span>Yield: <b>${bw.yieldLpm}/${bw.expectedYieldLpm} LPM</b></span><span>Pump: <b>${bw.pumpingHoursPerDay} h/d</b></span></div></div>`,
-          { className: 'jd-leaflet-tooltip' }
-        );
-        marker.addTo(group);
-      });
-    }
-  }, [mapReady, showBorewells, showStations]);
-
-  // Gently pan to selected ward when changed via search or quick chips
-  const prevIdRef = useRef<string>(selectedWard.id);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
-    if (prevIdRef.current !== selectedWard.id) {
-      prevIdRef.current = selectedWard.id;
-      map.flyTo([selectedWard.lat, selectedWard.lng], Math.max(map.getZoom(), 12.2), {
-        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches, duration: 0.55,
-      });
+    if (!map || !ready) return;
+    const groups = L.layerGroup().addTo(map);
+    if (showStations) for (const station of MONITORING_STATIONS) {
+      L.circleMarker([station.lat, station.lng], { radius:6, color:'#14282c', weight:1.5, dashArray:'3 3',
+        fillColor:'#f4ead3', fillOpacity:.95, className:'illustrativeStation' })
+        .bindTooltip(popup([station.name, 'Illustrative station marker · position not real',
+          'Example depth ' + station.latestDepthM + ' m below ground', 'No measurement date · not an observation']),
+        { className:'jd-leaflet-tooltip' }).addTo(groups);
     }
-  }, [selectedWard, mapReady]);
+    if (showBorewells) for (const well of BOREWELL_SAMPLES) {
+      L.circleMarker([well.lat, well.lng], { radius:6, color:'#14282c', weight:1.5, dashArray:'3 3',
+        fillColor:'#375166', fillOpacity:.9, className:'illustrativeWell' })
+        .bindTooltip(popup([well.wardName, 'Illustrative borewell ' + well.code + ' · position not real',
+          'Example risk score ' + well.riskScore + '%', 'Not an observation']), { className:'jd-leaflet-tooltip' }).addTo(groups);
+    }
+    return () => { groups.remove(); };
+  }, [ready, showStations, showBorewells]);
 
-  const stops = layer === 'recharge' ? [0,50,70] : [0,32,42,53,65,76];
-  const colors = layer === 'rainfall' ? rainColors : stops.map(score => getColorForScore(score,layer));
+  const sampleColor = rainfallColor(sample?.value ?? null, thresholds);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || layer !== 'rainfall' || !showPoint || !grid || !sample) return;
+    const point = L.circleMarker(grid, { radius:9, color:'#14282c', weight:2.5, fillColor:sampleColor, fillOpacity:1,
+      className:'hybridRainPoint' }).bindTooltip(popup([
+        'Open-Meteo grid point',
+        (period === 'week' ? 'Rainfall, 7-day total · ' : 'Rainfall, daily · ') + rainAmount(sample, period),
+        formatRainDay(sample.date) + ' IST · ' + rainKind(sample, period),
+        'Grid-model estimate, not a gauge reading',
+        'Grid-cell centre ' + grid[0].toFixed(3) + '°, ' + grid[1].toFixed(3) + '°',
+      ]), {className:'jd-leaflet-tooltip', direction:'top'}).addTo(map);
+    return () => { point.remove(); };
+  }, [ready, layer, showPoint, grid, sample, sampleColor, period]);
+
+  const previous = useRef(selectedWard.id);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || selectedWard.id === previous.current) return;
+    previous.current = selectedWard.id;
+    const direct = directSelection.current === selectedWard.id;
+    directSelection.current = null;
+    if (direct) return;
+    const center: L.LatLngExpression = [selectedWard.lat, selectedWard.lng];
+    const zoom = Math.max(map.getZoom(), 12.5);
+    if (reducedMotion()) map.setView(center, zoom, { animate:false });
+    else map.flyTo(center, zoom, { animate:true, duration:.8 });
+  }, [selectedWard, ready]);
+
   return <div className="leafletWrap">
-    <div ref={containerRef} className="leafletCanvas" aria-label="Hyderabad ward map"/>
-    {layer === 'rainfall' && <div className="rainPeriod">{days.length ? <label>Daily rainfall <select aria-label="Rainfall date" value={day?.date} onChange={e => setDate(e.target.value)}>
-      {days.map(row => <option key={row.date} value={row.date}>{row.date} · {row.forecast ? 'forecast' : 'model estimate'}</option>)}</select><span>{value === null ? 'No reading' : value + ' mm'} · One model grid point</span></label> :
-      <span>{weather.fetchedAt === 'Loading' ? 'Loading Hyderabad rainfall…' : 'Rainfall unavailable · No verified grid sample'}</span>}</div>}
-    <details className="atlasLegend"><summary>Legend <span aria-hidden="true" className="swatches">{colors.map(c=><i key={c} style={{background:c}}/>)}</span></summary>
-      {layer === 'rainfall' ? <><p>Open-Meteo · daily model grid estimate, mm (IST). Best Match uses global weather models for Hyderabad. Cell spacing varies by model and is unavailable for this sample. {weather.grid && <>Returned point {weather.grid[0].toFixed(3)}° N, {weather.grid[1].toFixed(3)}° E. </>}Ward rainfall is unavailable.</p>
-        <p>Red = 0 mm. Positive totals use wet-day quartiles of the previous 30 model days.</p>
-        {wet.length > 0 && <p>Orange ≤ {cuts[0]} · Yellow ≤ {cuts[1]} · Light green ≤ {cuts[2]} · Deep green above {cuts[2]} mm.</p>}
-        <p>Gray = missing or insufficient reference.</p></> : <p>Illustrative {layer} score, 0–100. Swatches begin at {stops.join(', ')} respectively.</p>}
-    </details>
-    {(boundaryError || tileError) && <span role="status" className="atlasMapStatus">{boundaryError ? 'Boundary files unavailable' : 'Some basemap tiles unavailable'}</span>}
+    <div ref={containerRef} className="leafletCanvas" role="region" aria-label="Hyderabad ward map" aria-describedby="map-wheel-instructions"/>
+    <span className="mapWheelHint" id="map-wheel-instructions">{wheelEnabled ? 'Scroll zoom enabled' : 'Click map to enable scroll zoom'}</span>
+    <div className="mapNotices">
+      {children}
+      {boundaryError && <div className="mapNotice" role="status"><strong>Boundary files unavailable</strong>
+        <button type="button" onClick={() => setGeometryAttempt(attempt => attempt + 1)}>Retry boundaries</button></div>}
+      {tilesFailed && <div className="mapNotice atlasMapStatus" role="status"><span>Some basemap tiles unavailable</span>
+        <button type="button" onClick={() => { setTilesFailed(false); tileRef.current?.redraw(); }}>Retry basemap</button></div>}
+    </div>
+    <Legend layer={layer} thresholds={thresholds} period={period} sharedCount={supported.size} hasSample={!!grid && !!sample}
+      showStations={showStations} showBorewells={showBorewells} showPoint={showPoint}/>
   </div>;
 }

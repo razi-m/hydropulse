@@ -1,0 +1,413 @@
+/* The dark treatments are scoped to approved editorial sections. */
+.edPage {
+  --ed-ink: #18372d;
+  --ed-muted: #465c52;
+  --ed-line: #bac7bb;
+  --ed-paper: #f7f6ef;
+  --ed-chrome: #22483b;
+  --ed-highlight: #5fd0b0;
+  --ed-motion: cubic-bezier(.2,.7,.25,1);
+  color: var(--ed-ink);
+  background: var(--ed-paper);
+  min-height: calc(100svh - 152px);
+}
+.edDark {
+  --ed-ink: #f4ead3;
+  --ed-muted: #c4cbc1;
+  --ed-line: #45605d;
+  --ed-paper: #12262a;
+  --ed-chrome: #5fd0b0;
+}
+.edOuter {
+  width: min(1240px,calc(100% - 48px));
+  margin-inline: auto;
+  padding-block: clamp(44px,8svh,96px);
+}
+.edWide { width: min(1480px,calc(100% - 48px)); }
+.edRule {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-start: 1px solid var(--ed-line);
+  padding-top: 12px;
+  margin-bottom: clamp(24px,4vw,58px);
+}
+.edRule,.edMeta,.edMapMeasure,.edHeroFoot,.edAtlas figcaption,.edChartCaption {
+  font: 12px/1.5 'DM Mono',monospace;
+  color: var(--ed-muted);
+  letter-spacing: .01em;
+}
+.edMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+body .atlasMain .edPage h1 {
+  color: var(--ed-ink);
+  margin: 0 0 22px;
+  font-size: clamp(42px,6.1vw,88px);
+  font-weight: 800;
+  line-height: .98;
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+body .atlasMain .edPage.edHome h1 { font-size: clamp(44px,6.4vw,100px); }
+body .atlasMain .edPage.edSolution h1 { font-size: clamp(44px,6.4vw,100px); font-weight: 700; }
+body .atlasMain .edPage.edProblem h1 { font-size: clamp(38px,4.4vw,64px); }
+.edHome .edIntro p { max-width: 46ch; }
+.edPage .edIntro .edNote, .edPage .edNote { font-size: 13px; max-width: 54ch; color: var(--ed-muted); }
+.edPage h2, .edPage h3 { color: var(--ed-ink); line-height: 1.06; }
+.edPage h2 { font-weight: 750; letter-spacing: -.035em; }
+.edIntro p, .edLead, .edProblemBeats p, .edTile p, .edFooter p {
+  color: var(--ed-muted);
+  font-size: clamp(15px,1.4vw,20px);
+  line-height: 1.58;
+  max-width: 48ch;
+}
+.edSplit {
+  display: grid;
+  grid-template-columns: minmax(0,1.03fr) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(30px,5vw,74px);
+}
+.edHome .edOuter { padding-block-start: clamp(32px,7svh,100px); }
+.edSolution .edSplit { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); }
+.edActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.edButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--ed-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .16s var(--ed-motion), color .16s var(--ed-motion), transform .16s var(--ed-motion);
+}
+.edButton { max-width: 100%; padding-inline: 20px; text-align: center; }
+.edButton.edPrimary { color: var(--ed-paper); background: var(--ed-ink); border-color: var(--ed-ink); }
+.edButton.edSecondary { background: transparent; }
+.edButton:hover:not(:disabled) { transform: translateY(-2px); }
+.edButton.edSecondary:hover:not(:disabled) { background: color-mix(in srgb,var(--ed-ink) 12%,transparent); }
+.edButton:active:not(:disabled) { transform: scale(.97); }
+.edButton:disabled { opacity: .49; cursor: not-allowed; }
+.edButton:focus-visible,.edPage summary:focus-visible,.edPage a:focus-visible,.edPage button:focus-visible {
+  outline: 3px solid #4a8bbb;
+  outline-offset: 3px;
+}
+.edTextLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.edTextLinks a,.edTile a,.edFooter a { text-underline-offset: .22em; text-decoration: underline; }
+.edHeroVisual { min-width: 0; }
+.edHeroRain { border: 1px solid var(--ed-line); border-top: 0; padding: 12px 14px; }
+.edHeroRain p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ed-muted); }
+.edHeroRain .edHeroRainValue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 4px; }
+.edHeroRain strong { font-size: 28px; color: var(--ed-ink); font-variant-numeric: tabular-nums; }
+.edHeroRain button,.edAtlasFallback button { min-height: 40px; padding: 4px 12px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; }
+.edHeroFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 36px;
+  border-top: 1px solid var(--ed-line);
+  padding-top: 15px;
+}
+.edHeroFoot a,.edTile a { color: var(--ed-ink); }
+.edHeroFoot a { display: inline-flex; gap: 6px; align-items: center; }
+
+.edAtlas {
+  --atlas-fg: #d5decc;
+  --atlas-line: #3c5f5d;
+  --atlas-zone: #b49d69;
+  margin: 0;
+  color: var(--atlas-fg);
+  border: 1px solid var(--atlas-line);
+  background: #12262a;
+  min-width: 0;
+}
+.edAtlasStage { display: grid; place-items: center; min-width: 0; aspect-ratio: 1.12; padding: 14px; }
+.edAtlasStage svg,.edAtlasStage img { display: block; max-width: 100%; width: 100%; max-height: 100%; }
+.edAtlasStage svg { overflow: visible; }
+/* The home plate follows the window height, so the hero and its rainfall reading fit a desktop screen. */
+@media (min-width: 861px) {
+  .edHome .edAtlasStage { aspect-ratio: auto; height: clamp(340px,calc(100svh - 470px),640px); }
+  .edHome .edAtlasStage svg { height: 100%; }
+}
+.edAtlas figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  font-size: 11px;
+  border-top: 1px solid var(--atlas-line);
+  color: inherit;
+  padding: 10px 14px;
+}
+.edAtlasFallback { width: 100%; text-align: center; }
+.edAtlasFrame { fill: none; stroke: var(--atlas-line); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+.edAtlasKey,.edRampKey { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.edAtlasKey i { width: 18px; border-top: 1px solid currentColor; }
+.edAtlasKey i[data-key=zone] { margin-left: 8px; border-top: 2px solid var(--atlas-zone); }
+.edWardPick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.edWardPick select { min-height: 40px; max-width: 100%; border: 1px solid var(--atlas-line); border-radius: 4px; background: #f7f6ef; color: #18372d; font: 13px Manrope,sans-serif; padding: 4px 8px; }
+.edAtlas output { flex-basis: 100%; }
+.edAtlasGrid { fill: #a1b5a8; font: 17px 'DM Mono',monospace; }
+.edAtlasGrid line { stroke: #749289; stroke-width: 1; opacity: .46; stroke-dasharray: 5 8; }
+.edWardLines { fill: #1d3738; fill-rule: evenodd; fill-opacity: .6; stroke: #80988b; stroke-width: 1.5; }
+.edZoneLines { fill: none; stroke: var(--atlas-zone); stroke-width: 2.4; stroke-linejoin: round; pointer-events:none; }
+.edMapMeasure { color: var(--atlas-fg); fill: currentColor; font-size: 16px; }
+.edZoneFill { fill-rule: evenodd; fill-opacity: .95; }
+.edAtlasSkeleton {
+  display: grid;
+  place-items: center;
+  color: var(--atlas-fg);
+  min-height: 58%;
+  width: 82%;
+  border: 1px dashed #9eae9f;
+  font: 13px 'DM Mono',monospace;
+}
+.edAtlas--availability { --atlas-fg: #263e33; --atlas-line: #b2bba7; --atlas-zone: #2a4839; background: #e9ebdf; }
+.edAtlas--availability .edWardLines { stroke: #f5f4e6; stroke-width: 1.75; fill-opacity: .82; }
+.edAtlas--availability .edWardLines path:hover,.edAtlas--availability .edWardLines path.isFocused { fill-opacity: 1; stroke: #14282c; stroke-width: 5px; }
+.edAtlas--availability .edAtlasGrid { fill: #4b695b; }
+.edAtlas--availability[data-beat='0'] .edWardLines { fill-opacity: .28; }
+.edAtlas--availability[data-beat='1'] .edWardLines { fill-opacity: .66; }
+.edAtlas--availability[data-beat='0'] .edZoneLines,.edAtlas--availability[data-beat='1'] .edZoneLines { opacity: .45; }
+.edAtlas--availability[data-beat='2'] .edWardLines { fill-opacity: .94; }
+.edAvailabilityRamp {
+  display: inline-block;
+  width: 75px;
+  height: 6px;
+}
+.edAtlas--contour { --atlas-fg: #263e33; --atlas-line: #9fb0a2; --atlas-zone: #2a4839; background: #f1f2e8; padding: 8px; }
+.edAtlas--contour .edWardLines { fill: transparent; stroke: #6f877a; }
+.edAtlas--contour .edAtlasGrid { fill: #4b695b; }
+
+.edProblemTrack { position: relative; }
+.edProblemBeats { list-style: none; margin: 0 0 24px; padding: 0; }
+.edProblemBeats li { border-top: 2px solid var(--ed-line); padding-block: 12px; }
+.edProblemBeats h2 { margin: 0; font-size: clamp(19px,1.9vw,27px); }
+.edProblemBeats p { margin: 5px 0 0; font-size: 15px; }
+.edProblemProgress { display: flex; gap: 5px; margin-top: 18px; }
+.edProblemProgress span { flex: 1; height: 3px; background: var(--ed-line); }
+.edProblemProgress span[data-seen=true] { background: var(--ed-chrome); }
+@media (min-width: 980px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .edProblem .edAtlasStage { aspect-ratio: auto; height: min(48svh,520px); }
+  .edProblem .edAtlasStage svg { height: 100%; }
+  /* A real spacer: sticky elements cannot travel into their parent's padding. */
+  .edProblemTrack[data-pinned=true]::after { content: ''; display: block; height: 120svh; }
+  .edProblemTrack[data-pinned=true] .edProblemPin { position: sticky; top: 100px; }
+  .edProblemTrack[data-pinned=true] li[aria-current='step'] { border-top-color: var(--ed-chrome); }
+  .edProblemTrack[data-pinned=true] li[aria-current='step'] h2 { color: var(--ed-chrome); }
+}
+.edDepth { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); gap: clamp(24px,5vw,74px); align-items: center; border-top: 1px solid var(--ed-line); margin-top: 56px; padding-top: 36px; }
+.edDepth h2 { font-size: clamp(26px,3vw,44px); margin: 0 0 14px; }
+.edDepth p { color: var(--ed-muted); line-height: 1.6; max-width: 54ch; }
+.edDepth figure { display: grid; grid-template-columns: minmax(90px,.8fr) minmax(0,1fr); gap: 16px; align-items: center; margin: 0; color: #506b5d; }
+.edDepth svg { width: 100%; height: auto; max-height: 300px; }
+.edDepth text { fill: var(--ed-ink); font: 12px 'DM Mono',monospace; }
+.edDepth figcaption { font: 13px/1.6 'DM Mono',monospace; color: var(--ed-muted); }
+
+.edFacts,.edStats,.edProvenance { margin: 24px 0; }
+.edFacts {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  border-top: 1px solid var(--ed-line);
+}
+.edFacts > div { border-bottom: 1px solid var(--ed-line); padding: 14px 16px 14px 0; }
+.edFacts dt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.edStatus { font: 10px/1.4 'DM Mono',monospace; border: 1px solid var(--ed-line); border-radius: 3px; padding: 2px 6px; color: var(--ed-muted); }
+.edStatus[data-status=available] { color: var(--ed-highlight); border-color: currentColor; }
+.edStatus[data-status=experimental] { border-style: dashed; }
+.edPage dl dt { font-weight: 750; }
+.edPage dl dd { margin: 4px 0 0; color: var(--ed-muted); }
+.edFacts dd { font-size: 14px; line-height: 1.5; }
+
+.edWorkflowDesktop { display: grid; grid-template-columns: minmax(190px,1fr) minmax(0,3fr); gap: clamp(24px,5vw,76px); margin: 30px 0; }
+.edWorkflowMobile { display: none; }
+.edWorkflow .edWorkflowRail { display: grid; border: 0; align-content: start; align-self: start; position: relative; }
+.edWorkflow .edWorkflowRail:before,.edWorkflow .edWorkflowRail:after {
+  content: ''; left: 21px; top: 25px; bottom: 25px; width: 1px; background: var(--ed-line); position: absolute;
+}
+.edWorkflow .edWorkflowRail:after { transform: scaleY(var(--ed-progress)); transform-origin: top; background: var(--ed-chrome); }
+.edWorkflow .edWorkflowRail button { min-height: 50px; padding: 6px 5px; gap: 12px; z-index: 1; color: var(--ed-ink); }
+.edWorkflow .edWorkflowRail button:before { content: none; }
+.edWorkflow .edWorkflowRail button span {
+  display: grid; place-items: center; width: 33px; height: 33px; background: var(--ed-paper); border: 1px solid var(--ed-line); border-radius: 50%;
+}
+.edWorkflow .edWorkflowRail button[data-done=true] span { border-color: var(--ed-chrome); color: var(--ed-chrome); }
+.edWorkflow .edWorkflowRail button[aria-pressed='true'] {
+  background: transparent;
+  font-weight: 800;
+}
+.edWorkflow .edWorkflowRail button[aria-pressed='true'] span {
+  background: var(--ed-chrome);
+  color: white;
+  border-color: var(--ed-chrome);
+}
+.edWorkflow .edWorkCard h2 { margin-block: 12px; }
+.edWorkCard dd,.edWorkCard dt { border-bottom: 1px solid var(--ed-line); padding: 7px 1px; }
+.edWorkflow .edWorkCard dd { margin: 0; overflow-wrap: anywhere; }
+.edWorkflowPanel { min-width: 0; }
+.edSubhead { margin: 40px 0 0; font-size: clamp(22px,2.4vw,32px); }
+.edSources { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 20px; margin: 18px 0; }
+.edSources > div { border-top: 1px solid var(--ed-line); padding-top: 10px; }
+
+.edFeatures .edLead { max-width: 64ch; }
+.edFeatures > .edOuter > .edMeta { margin: 22px 0 0; }
+.edWardChips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 22px; }
+.edWardChips button {
+  min-height: 40px; background: transparent; border: 1px solid var(--ed-line); color: var(--ed-ink); border-radius: 999px; padding: 3px 14px; font-size: 13px;
+}
+.edWardChips button[aria-pressed=true] { background: var(--ed-ink); color: var(--ed-paper); font-weight: 750; }
+.edBento { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 12px; }
+.edTile { border: 1px solid var(--ed-line); background: #24403f77; padding: clamp(14px,3vw,30px); min-width: 0; }
+.edTile h2 { font-size: clamp(22px,2.25vw,38px); margin: 0 0 12px; }
+.edTile p { font-size: 14px; margin-block: 9px; }
+.edTile .edMeta { margin-block: 0 10px; }
+.edTileRain,.edTileProjection,.edTileTools { grid-column: span 8; }
+.edTileStress,.edTileRecords { grid-column: span 4; }
+.edTileGeo,.edTileExport { grid-column: span 2; }
+.edTile a svg { display: inline-block; vertical-align: middle; }
+.edRainGraphic { min-height: 145px; margin-bottom: 14px; }
+.edRainGraphic > svg { width: 100%; height: clamp(120px,14vw,200px); display: block; margin-top: 8px; }
+.edRainBar { fill: #78cdb5; }
+.edRainBar.isForecast { fill-opacity: .28; stroke: #b9e5d8; stroke-width: 1; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.edRainMissing { fill: #a8aea9; }
+.edRainKey { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 8px 0; font-size: 12px; color: var(--ed-muted); }
+.edRainKey li:before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #78cdb5; }
+.edRainKey li[data-key=forecast]:before { background: #78cdb547; border: 1px dashed #b9e5d8; }
+.edRainKey li[data-key=missing]:before { background: #a8aea9; height: 5px; }
+.edRainGraphic details { max-height: 340px; overflow: auto; margin-block: 8px; }
+.edRainGraphic summary,.edTileTools summary { cursor: pointer; padding-block: 8px; }
+.edRainGraphic table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.edRainGraphic caption { text-align: left; margin: 10px 0; }
+.edRainGraphic td,.edRainGraphic th { padding: 6px; text-align: left; border-bottom: 1px solid var(--ed-line); }
+.edTile .edChartCaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; }
+.edTile .edScale,.edTile .edAttribution { font-size: 12px; }
+.edValue { display: block; width: fit-content; max-width: 100%; font-size: clamp(38px,5vw,72px); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+.edValue small { font-size: .45em; vertical-align: 12%; margin-left: .14em; }
+.edSupply { height: 14px; display: flex; gap: 2px; background: #4a5350; margin-top: 12px; overflow: hidden; border-radius: 2px; }
+.edSupply span { height: 100%; background: var(--ed-source); }
+[data-source=Municipal] { --ed-source: #7fb3c8; }
+[data-source=Borewell] { --ed-source: #d4af67; }
+[data-source=Tanker] { --ed-source: #e5d3a8; }
+[data-source=Recycled] { --ed-source: #8fae9b; }
+.edSupplyKeys,.edTileRecords ul { list-style: none; margin: 12px 0; padding: 0; }
+.edSupplyKeys li,.edTileRecords li { border-bottom: 1px solid var(--ed-line); padding: 5px 0; line-height: 1.4; font-size: 13px; }
+.edSupplyKeys li { display: flex; justify-content: space-between; gap: 10px; }
+.edSupplyKeys li[data-source] span:before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; background: var(--ed-source); }
+.edTileRecords li a { display: flex; align-items: center; min-height: 40px; }
+.edProjection {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block: 16px;
+}
+.edProjection > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; text-align: center; }
+.edPage .edProjection dt,.edPage .edProjection dd { font-size: 12px; margin: 0; }
+.edDepthBar { height: clamp(56px,8vw,110px); border-top: 2px solid var(--ed-ink); display: flex; justify-content: center; align-items: flex-start; margin-bottom: 8px; }
+.edDepthBar i { width: 43%; background: #d4af67; }
+.edTileGeo,.edTileExport { overflow-wrap: anywhere; }
+.edTileTools.borewellFoundation { margin: 0; }
+.edTileTools details { padding: 8px 0; border-top: 1px solid var(--ed-line); }
+/* Existing light forms keep their own readable tokens inside the dark bento. */
+.edTileTools details > .record { --hybrid-surface: #18372d0a; --hybrid-surface-strong: #18372d14; --hybrid-divider: #18372d2e; --hybrid-control-border: #18372d9e; --ed-ink: #18372d; --ed-muted: #42564d; --ed-line: #bac7bb; background: #f7f6ef; padding: 16px; color: #18372d; min-width: 0; }
+.edTileTools details > .record :is(h3,h4,a,summary) { color: #18372d; }
+
+body .atlasMain .edPage.edImpact h1 { max-width: 18ch; font-size: clamp(38px,5.4vw,84px); }
+.edImpact .edIntro h2,.edDemonstrated h2 { font-size: clamp(24px,2.6vw,36px); margin: 0 0 12px; }
+.edIntended > div { display: grid; grid-template-columns: minmax(0,.7fr) minmax(0,1.3fr); gap: 4px 16px; border-top: 1px solid var(--ed-line); padding-block: 10px; }
+.edPage .edIntended dd { margin: 0; font-size: 14px; }
+.edDemonstrated { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(24px,5vw,74px); border-top: 1px solid var(--ed-line); margin-top: 48px; padding-top: 28px; align-items: start; }
+.edDemonstrated > * { min-width: 0; }
+.edDemonstrated p { color: var(--ed-muted); line-height: 1.6; max-width: 54ch; }
+.edStats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; }
+.edStats > div,.edProvenance > div { border-block-start: 1px solid var(--ed-line); padding-top: 12px; }
+.edStats dt { font-size: clamp(40px,6vw,80px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.edStats dd { font-size: 14px; line-height: 1.5; }
+.edProvenance > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1.3fr); gap: 6px 24px; padding-bottom: 12px; }
+.edPage .edProvenance dd { margin: 0; font-size: 14px; }
+.edPage .edProvenance .edProvenanceSource { font-family: 'DM Mono',monospace; font-size: 12px; }
+.edFooter { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 32px; }
+.edClosing { background: #0b1a1d; }
+.edClosing h2 { font-size: clamp(45px,7vw,98px); line-height: .99; margin: 15px 0; font-weight: 800; letter-spacing: -.06em; }
+.edClosing .edActions .edButton { min-height: 56px; }
+.edFooter { border-top: 1px solid var(--ed-line); margin-top: 45px; padding-top: 25px; }
+.edFooter p { font-size: 15px; }
+.edFooter > div,.edFooter nav { min-width: 0; }
+.edFooterLinks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 16px; }
+.edFooter nav a { display: flex; align-items: center; min-height: 36px; font-size: 14px; }
+.edClosing { min-height: 0; }
+.edFooter h3 { margin: 0 0 8px; }
+.edFooterBrand { display: inline-flex; align-items: center; gap: 5px; font-size: 21px; font-weight: 800; }
+.edFooterBrand b { color: #5fd0b0; }
+
+@keyframes edReveal { from { opacity: .18; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes edWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .edAtlasGrid { animation: edReveal .7s var(--ed-motion) backwards; }
+  .edWardLines { animation: edReveal .65s .12s var(--ed-motion) backwards; }
+  .edZoneFill path { animation: edReveal .6s calc(.15s + var(--ed-step) * 90ms) var(--ed-motion) backwards; }
+  .edZoneLines path { animation: edReveal .6s calc(.3s + var(--ed-step) * 100ms) var(--ed-motion) backwards; }
+  .edAtlas .edMapMeasure,.edAtlasFrame { animation: edReveal .65s .8s var(--ed-motion) backwards; }
+  .edAtlas--zones .edAtlasStage { animation: edWipe .9s var(--ed-motion) backwards; }
+  .edAtlas--availability .edWardLines,.edAtlas--availability .edZoneLines { transition: fill-opacity .35s var(--ed-motion), opacity .35s var(--ed-motion); }
+}
+@media (max-width: 1100px) {
+  .edTileRain { grid-column: span 12; }
+  .edTileStress,.edTileProjection { grid-column: span 6; }
+  .edTileGeo,.edTileExport { grid-column: span 3; }
+  .edTileRecords { grid-column: span 6; }
+  .edTileTools { grid-column: span 12; }
+  .edStats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 860px) {
+  .edOuter,.edWide { width: calc(100% - 40px); padding-block: 36px 45px; }
+  .edSplit,.edSolution .edSplit,.edDepth,.edDemonstrated,.edSources,.edFacts { grid-template-columns: minmax(0,1fr); }
+  .edSplit,.edSolution .edSplit { gap: 26px; }
+  .edAtlasStage { aspect-ratio: 1.28; }
+  .edAtlasGrid,.edMapMeasure { font-size: 20px; }
+  .edWorkflowDesktop { display: none; }
+  .edWorkflowMobile { display: grid; grid-template-columns: minmax(0,1fr); list-style: none; margin: 22px 0; padding: 0; }
+  .edWorkflowMobile li { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 14px; position: relative; }
+  .edWorkflowMobile li > span { display: grid; place-items: center; width: 34px; height: 34px; margin-top: 12px; border: 1px solid var(--ed-chrome); border-radius: 50%; background: var(--ed-paper); font: 12px 'DM Mono',monospace; z-index: 1; }
+  .edWorkflowMobile li:not(:last-child):before { content: ''; position: absolute; left: 17px; top: 46px; bottom: -12px; width: 1px; background: var(--ed-line); }
+  .edWorkflowMobile .edWorkCard { padding-block: 12px 18px; border-top: 1px solid var(--ed-line); border-bottom: 0; min-width: 0; }
+  .edBento,.edFooter { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .edTileRain,.edTileStress,.edTileProjection,.edTileTools,.edTileRecords { grid-column: 1 / -1; }
+  .edTileGeo,.edTileExport { grid-column: auto; }
+  .edProvenance > div { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 540px) {
+  .edOuter,.edWide { width: calc(100% - 32px); }
+  .edAtlasGrid,.edMapMeasure { font-size: 34px; }
+  .edRule { font-size: 11px; }
+  .edRule span:last-child { text-align: right; }
+  .edBento,.edStats,.edFooter,.edIntended > div { grid-template-columns: minmax(0,1fr); }
+  .edTileGeo,.edTileExport { grid-column: 1 / -1; }
+  .edDepth figure { grid-template-columns: minmax(80px,1fr) minmax(0,1.4fr); gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edPage .edButton { transform: none !important; transition: none; }
+}
+/* Phones: chips, selects, disclosures and standalone links are at least 44px high. */
+@media (max-width: 600px) {
+  body .atlasMain .edPage .edWardChips button, body .atlasMain .edPage .edWardPick select, body .atlasMain .edPage summary { min-height: 44px; }
+  body .atlasMain .edPage :is(.edTextLinks,.edHeroFoot,.edTileRecords li) a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Home atlas: brighter ward and zone outlines so the map leads the first screen. */
+.edHome .edAtlas .edWardLines { stroke: #b9d0c2; stroke-width: 1.7; fill-opacity: .8; }
+.edHome .edAtlas .edZoneLines { stroke: #f0d489; stroke-width: 3.4; }
+/* The stage owns one row, so the map scales inside it and never runs under its legend. */
+.edHome .edAtlas .edAtlasStage { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.edHome .edAtlas .edAtlasStage svg { height: 100%; min-height: 0; }

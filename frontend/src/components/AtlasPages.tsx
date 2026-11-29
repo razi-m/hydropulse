@@ -4,6 +4,7 @@ import { BorewellCheck } from './BorewellCheck';
 import { StationRecords } from './StationRecords';
 import { useState } from 'react';
 import { ArrowUpRight, Droplets, Menu, X } from 'lucide-react';
+import '../hybrid-analytics.css';
 
 export const pages = [
   ['/', 'Overview'], ['/about', 'About'], ['/workflow', 'Workflow'], ['/features', 'Features'],

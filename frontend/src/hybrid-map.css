@@ -1,0 +1,234 @@
+.atlasMain .mapExperience {
+  --map-paper:#f0e8d4;
+  --map-surface:#f7efdc;
+  --map-ground:#e8e2d2;
+  --map-border:#a9a591;
+  --map-ink:#14282c;
+  --map-muted:#47574f;
+  --map-data:#5c7994;
+  color:var(--map-ink);
+}
+body .atlasMain .mapSection.mapExperience > .wrap { width:min(1480px,calc(100% - clamp(24px,5vw,80px))); max-width:none; }
+.atlasMain .mapExperience .sectionHeader { align-items:end; gap:24px; margin-block:20px 26px; }
+.atlasMain .mapExperience .sectionHeader h1 { font-size:clamp(34px,4.8vw,76px); max-width:19ch; text-wrap:balance; margin:0; }
+.atlasMain .mapExperience .sectionHeader p { max-width:52ch; color:var(--map-muted); }
+.atlasMain .mapExperience .sectionHeader a, .atlasMain .mapExperience .forecastLink { text-decoration:underline; text-underline-offset:4px; }
+.atlasMain .mapExperience .mapWorkspace {
+  display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:0; padding:0; border:1px solid var(--map-border);
+  background:var(--map-paper); min-width:0;
+}
+.atlasMain .mapExperience .mapPanel { min-width:0; min-height:0; background:var(--map-paper); border:0; }
+.atlasMain .mapExperience .mapToolbar { margin:0; gap:12px; padding:12px 14px; }
+
+/* segmented controls */
+.atlasMain .mapExperience :is(.mapControlGroup,.horizonControls,.tierControls) {
+  max-width:100%; min-width:0; display:flex; flex-wrap:wrap; width:auto; gap:0; padding:0; overflow:hidden;
+  background:var(--map-surface); border:1px solid var(--map-border); border-radius:4px;
+}
+.atlasMain .mapExperience :is(.mapControlGroup,.horizonControls,.tierControls) button {
+  color:var(--map-ink); background:transparent; min-height:40px; padding:0 13px; border:0; border-radius:0; font-size:13px; font-weight:500;
+  box-shadow:1px 0 0 var(--map-border); transform:none; transition:background-color .2s,color .2s;
+}
+.atlasMain .mapExperience :is(.mapControlGroup,.horizonControls,.tierControls) button:hover { background:#ebe0c4; }
+.atlasMain .mapExperience :is(.mapControlGroup,.horizonControls,.tierControls) button[aria-pressed=true] { background:var(--map-ink); color:var(--map-surface); }
+.atlasMain .mapExperience button:focus-visible { outline:3px solid #2c6b57; outline-offset:-3px; }
+.atlasMain .mapExperience button[aria-pressed=true]:focus-visible { outline-color:#8fd3bb; }
+
+/* ward search */
+.atlasMain .mapExperience .mapUtilityControls { min-width:200px; flex:1 1 200px; max-width:300px; margin-inline-start:auto; }
+.atlasMain .mapExperience .mapSearch {
+  width:100%; height:40px; min-width:0; display:flex; align-items:center; gap:8px; border:1px solid var(--map-border); border-radius:4px;
+  position:relative; background:var(--map-surface); color:var(--map-ink); padding:0 12px;
+}
+.atlasMain .mapExperience .mapSearch:focus-within { border-color:var(--map-ink); box-shadow:0 0 0 2px #2c6b57; }
+.atlasMain .mapExperience .mapSearch input { flex:1; width:0; min-width:0; border:0; outline:0; background:transparent; color:var(--map-ink); font-size:14px; }
+.atlasMain .mapExperience .mapSearch input::placeholder { color:var(--map-muted); }
+.atlasMain .mapExperience .searchResults {
+  position:absolute; inset:calc(100% + 4px) -1px auto; z-index:760; padding:0; overflow:hidden;
+  border:1px solid var(--map-ink); border-radius:4px; background:var(--map-surface);
+}
+.atlasMain .mapExperience .searchResults button { display:flex; justify-content:space-between; gap:10px; width:100%; min-height:40px; padding:9px 12px; background:transparent; color:var(--map-ink); border:0; border-bottom:1px solid var(--map-border); border-radius:0; text-align:left; font-size:13px; }
+.atlasMain .mapExperience .searchResults button:last-child { border-bottom:0; }
+.atlasMain .mapExperience .searchResults button:hover { background:#ebe0c4; }
+.atlasMain .mapExperience .searchResults small { color:var(--map-muted); }
+.atlasMain .mapExperience .searchResults p { margin:0; padding:10px 12px; font-size:13px; }
+.atlasMain .mapExperience .wardShortcuts { display:flex; padding:0 14px 10px; margin:0; gap:.4rem; flex-wrap:wrap; overflow:visible; }
+.atlasMain .mapExperience .wardShortcuts button { min-height:32px; color:var(--map-ink); background:transparent; border:1px solid var(--map-border); border-radius:4px; }
+.atlasMain .mapExperience .wardShortcuts button[aria-pressed=true] { background:var(--map-ink); color:var(--map-surface); }
+
+/* map frame */
+.atlasMain .mapExperience .largeMap {
+  position:relative; flex:0 0 auto; height:clamp(520px,74svh,760px); min-height:0;
+  background:var(--map-ground); border:solid var(--map-border); border-width:1px 0; isolation:isolate;
+}
+.atlasMain .mapExperience .leafletWrap,
+.atlasMain .mapExperience .leafletCanvas { position:absolute; inset:0; width:100%; height:100%; background:var(--map-ground); min-height:0; border:0; }
+.mapExperience .paperTiles { filter:grayscale(1) contrast(.9) brightness(1.08); opacity:.58; }
+.atlasMain .mapExperience .leaflet-overlay-pane path.leaflet-interactive { transition:fill .35s ease,fill-opacity .35s ease,stroke-opacity .35s ease,stroke-width .2s ease; }
+.atlasMain .mapExperience .leaflet-control-zoom { border:1px solid var(--map-ink); border-radius:4px; box-shadow:none; overflow:hidden; }
+.atlasMain .mapExperience .leaflet-control-zoom a { background:#f4ead3; color:var(--map-ink); border-radius:0; border-color:var(--map-ink); width:38px; height:38px; line-height:38px; }
+.atlasMain .mapExperience .leaflet-control-zoom a:hover { background:#fff; }
+.atlasMain .mapExperience .leaflet-control-zoom a.leaflet-disabled { color:#7b837c; }
+.atlasMain .mapExperience .leaflet-control-attribution { background:#f8f0dcdf; color:#283435; }
+.atlasMain .mapExperience .leaflet-control-attribution a { color:#304d65; }
+.atlasMain .mapExperience .largeMap > .expandMapButton { position:absolute; z-index:710; inset:12px 12px auto auto; display:grid; place-items:center; width:40px; height:40px; padding:0; color:var(--map-ink); background:#f4ead3; border:1px solid var(--map-ink); border-radius:4px; }
+/* The hint stays under the tooltip pane (650). */
+.mapExperience .mapWheelHint { position:absolute; top:12px; left:12px; z-index:640; padding:5px 7px; background:#f8f0dcdf; color:#283435; font-size:12px; max-width:calc(100% - 80px); pointer-events:none; }
+.mapExperience .mapNotices { position:absolute; z-index:690; top:48px; left:12px; right:62px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; pointer-events:none; }
+.mapExperience .mapNotice { display:grid; justify-items:start; gap:5px; max-width:min(380px,100%); padding:10px 12px; background:var(--map-surface); color:var(--map-ink); border:1px solid #9c3a2b; border-radius:4px; font-size:13px; line-height:1.4; pointer-events:auto; }
+.atlasMain .mapExperience .atlasMapStatus { position:static; font-family:inherit; font-size:13px; }
+.mapExperience .mapNotice button { min-height:40px; padding:0 16px; background:var(--map-ink); color:var(--map-surface); border:1px solid var(--map-ink); border-radius:4px; font-weight:600; }
+
+/* inset legend */
+.atlasMain .mapExperience .atlasLegend { position:absolute; z-index:700; inset:auto auto 22px 12px; overflow:auto; padding:0 10px; border:1px solid var(--map-ink); border-radius:4px; background:#f4ead3; color:var(--map-ink); max-height:calc(100% - 84px); width:max-content; max-width:min(300px,calc(100% - 76px)); overscroll-behavior:contain; font-size:12px; }
+.atlasMain .mapExperience .atlasLegend[open] { width:min(300px,calc(100% - 76px)); padding-bottom:10px; }
+.atlasMain .mapExperience .atlasLegend summary { display:flex; align-items:center; gap:8px; cursor:pointer; min-height:38px; font-weight:600; list-style:none; }
+.atlasMain .mapExperience .atlasLegend summary::-webkit-details-marker { display:none; }
+.mapExperience .atlasLegend summary svg { flex:none; transition:transform .25s; }
+.mapExperience .atlasLegend[open] summary svg { transform:rotate(180deg); }
+.mapExperience .mapLegendRamp { display:block; width:64px; height:9px; border:1px solid #14282c70; }
+.mapExperience .atlasLegend[open] summary .mapLegendRamp { display:none; }
+.mapExperience .mapLegendFull { width:100%; height:11px; }
+.mapExperience .mapScaleLabels { display:flex; justify-content:space-between; gap:8px; margin-top:4px; }
+.mapExperience .atlasLegend ul { list-style:none; display:grid; gap:3px; padding:0; margin:8px 0; }
+.mapExperience .atlasLegend li { display:flex; align-items:center; gap:8px; }
+.mapExperience .atlasLegend li i { flex:none; width:16px; height:11px; border:1px solid #14282c90; }
+.mapExperience .atlasLegend li i:is(.legendPoint,.legendStation,.legendWell) { width:11px; border-radius:50%; margin-inline:2px 3px; }
+.mapExperience .atlasLegend li i.legendPoint { border:2px solid var(--map-ink); background:#fff; }
+.mapExperience .atlasLegend li i.legendStation { border-style:dashed; background:#f4ead3; }
+.mapExperience .atlasLegend li i.legendWell { border-style:dashed; background:#375166; }
+.mapExperience .atlasLegend small { display:block; color:var(--map-muted); line-height:1.4; }
+
+/* tooltips */
+.mapExperience .jd-leaflet-tooltip.leaflet-tooltip { background:#f4ead3; color:#14282c; padding:9px 11px; box-shadow:0 6px 20px #14282c33; border:1px solid #14282c; border-radius:4px; white-space:normal; width:max-content; max-width:240px; }
+.mapExperience .jd-leaflet-tooltip::before { display:none; }
+.mapExperience .mapTip { display:grid; gap:2px; line-height:1.35; }
+.mapExperience .mapTip strong { font-size:15px; color:#14282c; }
+.mapExperience .mapTip span { font-size:11.5px; color:#344840; }
+.mapExperience .mapTip span:nth-child(3) { font-size:13px; font-weight:700; color:#14282c; }
+
+/* overlays, timeline, caption */
+.atlasMain .mapExperience .atlasOverlays { display:flex; flex-wrap:wrap; padding:2px 14px 8px; gap:4px 18px; border:0; border-bottom:1px solid var(--map-border); margin:0; }
+.mapExperience .atlasOverlays legend { float:left; padding:0; margin-right:4px; line-height:36px; font-size:12px; color:var(--map-muted); }
+.mapExperience .atlasOverlays label { display:inline-flex; align-items:center; gap:7px; min-height:36px; font-size:13px; cursor:pointer; }
+.mapExperience .atlasOverlays label:has(:disabled) { opacity:.5; cursor:default; }
+.mapExperience input:where([type=checkbox]) { accent-color:var(--map-data); width:16px; height:16px; }
+.atlasMain .mapExperience .rainPeriod { position:static; max-width:none; z-index:auto; border:0; background:transparent; color:var(--map-ink); padding:12px 14px; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.mapExperience .mapRainToolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.mapExperience .mapRainToolbar > button, .mapExperience .mapRainUnavailable button { display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:40px; padding:0 12px; border:1px solid var(--map-border); border-radius:4px; background:var(--map-surface); color:var(--map-ink); }
+.mapExperience .mapRainToolbar > button:hover:not(:disabled) { border-color:var(--map-ink); }
+.mapExperience .mapRainToolbar > button:disabled { opacity:.43; cursor:not-allowed; }
+.mapExperience .mapTimelineCurrent { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-left:auto; font-weight:600; }
+.mapExperience :is(.mapTimelineCurrent,.mapBadges) span { padding:2px 7px; border:1px solid var(--map-ink); border-radius:3px; font-size:11px; font-weight:500; }
+.mapExperience :is(.mapTimelineCurrent,.mapBadges) span.forecast { background:repeating-linear-gradient(45deg,transparent 0 3px,#5c799455 3px 5px); }
+.mapExperience .mapScrub { position:relative; padding-top:18px; }
+.mapExperience .mapTodayMarker { position:absolute; top:0; bottom:0; left:calc(8px + (100% - 16px) * var(--split)); border-left:2px solid var(--map-ink); pointer-events:none; }
+.mapExperience .mapTodayMarker b { position:absolute; top:0; right:4px; font-size:11px; line-height:14px; }
+.atlasMain .mapExperience .mapScrub input { display:block; appearance:none; -webkit-appearance:none; width:100%; height:28px; margin:0; background:transparent; cursor:pointer; }
+.mapExperience .mapScrub input::-webkit-slider-runnable-track { height:3px; background:linear-gradient(90deg,var(--map-ink) 0 calc(var(--split) * 100%),transparent 0),repeating-linear-gradient(90deg,var(--map-data) 0 5px,transparent 5px 9px); }
+.mapExperience .mapScrub input::-moz-range-track { height:3px; background:linear-gradient(90deg,var(--map-ink) 0 calc(var(--split) * 100%),transparent 0),repeating-linear-gradient(90deg,var(--map-data) 0 5px,transparent 5px 9px); }
+.mapExperience .mapScrub input::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:-6.5px; border-radius:50%; background:var(--map-data); border:2px solid var(--map-surface); box-shadow:0 0 0 1.5px var(--map-ink); }
+.mapExperience .mapScrub input::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--map-data); border:2px solid var(--map-surface); box-shadow:0 0 0 1.5px var(--map-ink); }
+.mapExperience .mapScrub input:focus-visible { outline:3px solid #2c6b57; outline-offset:0; }
+.mapExperience .mapTimelineDates { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 8px; font-size:.75rem; color:var(--map-muted); }
+.mapExperience .rainPeriod select { max-width:100%; min-height:40px; padding:4px 8px; background:var(--map-surface); color:var(--map-ink); border:1px solid var(--map-border); border-radius:4px; }
+.mapExperience .mapRainUnavailable { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; color:#773a2d; }
+.mapExperience .mapRainUnavailable p { margin:0; }
+.atlasMain .mapExperience .mapOptions, .atlasMain .mapExperience .mapCaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; padding:10px 14px; margin:0; }
+.atlasMain .mapExperience .mapCaption { font-size:.72rem; color:var(--map-muted); }
+
+/* inspector */
+.atlasMain .mapExperience .wardDetails { background:var(--map-surface); color:var(--map-ink); padding:22px; border:0; border-left:1px solid var(--map-border); border-radius:0; display:block; min-width:0; transform:none; }
+.mapExperience .wardDetails :where(.wardMetricList,.primaryMetric,.supplySummary,.dataNote,.forecastLink) { color:var(--map-ink); }
+.atlasMain .mapExperience .wardDetails .forecastLink { display:block; width:100%; text-align:left; color:#254861; }
+.mapExperience .wardDetails .riskLabel { max-width:100%; white-space:normal; }
+.mapExperience .primaryMetric strong i { display:inline-block; width:14px; height:14px; margin-right:8px; border:1px solid var(--map-ink); }
+.mapExperience .mapRainInspector { margin:14px 0; border-top:1px solid var(--map-border); border-bottom:1px solid var(--map-border); padding:12px 0; }
+.mapExperience .mapBadges { display:flex; flex-wrap:wrap; gap:6px; }
+.mapExperience .mapRainInspector p, .mapExperience .mapRainSparkline small { margin:8px 0; color:var(--map-muted); font-size:.8rem; line-height:1.45; }
+.mapExperience .mapRainSparkline small { display:block; }
+.mapExperience .mapRainValue { display:block; font-size:2.5rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.mapExperience .mapRainValue small { font-size:1rem; color:var(--map-muted); }
+.mapExperience .mapRainInspector dl { margin:10px 0; }
+.mapExperience .mapRainInspector dl div { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--map-border); font-size:.8rem; }
+.mapExperience .mapRainInspector dt { color:var(--map-muted); }
+.mapExperience .mapRainInspector dd { margin:0; font-weight:600; text-align:right; }
+.mapExperience .mapSparkSlider:focus-visible { outline:3px solid #2c6b57; outline-offset:2px; }
+.mapExperience .mapRainBars { display:block; width:100%; margin:8px 0 0; cursor:crosshair; }
+.mapExperience .mapSparkSplit { stroke:var(--map-ink); stroke-width:.7; stroke-dasharray:2 2; }
+.atlasMain .mapExperience .mapRainSparkline .mapSparkReadout { margin:4px 0; min-height:2.9em; color:var(--map-ink); font-weight:600; }
+.mapExperience :is(.mapRainTable,.mapScenarioDetails) summary { cursor:pointer; min-height:36px; padding-block:7px; font-size:.85rem; text-decoration:underline; text-underline-offset:4px; }
+.mapExperience .mapRainTable > div { max-height:220px; overflow:auto; }
+.mapExperience .mapRainTable table { width:100%; border-collapse:collapse; font-size:.75rem; }
+.mapExperience .mapRainTable :is(th,td) { padding:4px 6px 4px 0; text-align:left; font-weight:400; border-bottom:1px solid var(--map-border); }
+.mapExperience .mapRainTable thead th { font-weight:700; }
+.mapExperience .mapRainTable tr[aria-current] { background:#e5d9ba; }
+.mapExperience .mapScenarioDetails { margin-bottom:12px; }
+
+/* fullscreen dialog */
+body.map-is-expanded .chatPanel { visibility:hidden; }
+.atlasMain .mapExperience .mapWorkspace.mapExpanded {
+  display:grid; grid-template-columns:minmax(0,1fr) 340px; grid-auto-rows:max-content; align-content:start; align-items:start; gap:0;
+  position:fixed; inset:0; z-index:110; width:100%; max-width:none; height:100vh; height:100dvh; padding:0; overflow:auto; overscroll-behavior:contain;
+  border:0; transform:none; animation:none; background:var(--map-paper);
+}
+.atlasMain .mapExperience .mapExpanded .largeMap { flex:0 0 auto; height:clamp(300px,calc(100dvh - 190px),1100px); min-height:0; }
+.mapExperience .mapFullscreenBar { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:880; grid-column:1/-1; background:var(--map-surface); padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left)); border-bottom:1px solid var(--map-border); }
+.mapExperience .mapFullscreenBar button { display:flex; gap:7px; align-items:center; min-height:40px; background:var(--map-surface); color:var(--map-ink); padding:0 10px; border:1px solid var(--map-ink); border-radius:4px; }
+/* one scrolling row each, so the geometry starts within the first screen */
+.atlasMain .mapExperience .mapExpanded :is(.wardShortcuts,.mapToolbar .mapControlGroup) { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+.atlasMain .mapExperience .mapExpanded :is(.wardShortcuts > *,.mapToolbar .mapControlGroup button) { flex:0 0 auto; }
+
+@media(max-width:1100px){
+  .atlasMain .mapExperience :is(.mapWorkspace,.mapWorkspace.mapExpanded) { grid-template-columns:minmax(0,1fr); }
+  .atlasMain .mapExperience .wardDetails { border-left:0; border-top:1px solid var(--map-border); }
+  .atlasMain .mapExperience .largeMap { height:clamp(420px,62svh,760px); }
+  .atlasMain .mapExperience .mapExpanded .largeMap { height:clamp(300px,calc(100dvh - 240px),920px); }
+}
+/* Tablet: the title and its explanation stack, and the layer switch and ward search share wrapping rows. */
+@media(max-width:900px){
+  .atlasMain .mapExperience .sectionHeader { display:grid; }
+}
+@media(min-width:601px) and (max-width:780px){
+  .atlasMain .mapExperience .mapToolbar { flex-direction:row; flex-wrap:wrap; align-items:center; }
+}
+@media(max-width:600px){
+  body .atlasMain .mapSection.mapExperience > .wrap { width:calc(100% - 24px); }
+  .atlasMain .mapExperience .largeMap { height:clamp(420px,62svh,640px); }
+  .atlasMain .mapExperience .mapToolbar { padding:8px; align-items:stretch; }
+  .atlasMain .mapExperience .mapUtilityControls { max-width:none; width:100%; min-width:0; flex:0 0 auto; }
+  .atlasMain .mapExperience .mapExpanded .mapToolbar .mapControlGroup { width:100%; }
+  .atlasMain .mapExperience :is(.mapControlGroup,.horizonControls,.tierControls) button, .atlasMain .mapExperience .mapRainToolbar > button { min-height:44px; }
+  .atlasMain .mapExperience .mapControlGroup button { flex:1 0 auto; }
+  .atlasMain .mapExperience .wardShortcuts { padding-inline:8px; }
+  .mapExperience .mapTimelineCurrent { margin-left:0; width:100%; justify-content:space-between; }
+  .mapExperience .mapWheelHint { display:none; }
+  .mapExperience .mapNotices { top:12px; }
+  /* sit above the attribution, which can wrap to two lines */
+  .atlasMain .mapExperience .atlasLegend { bottom:42px; max-height:calc(100% - 108px); }
+}
+@media(max-height:520px){
+  .atlasMain .mapExperience .mapExpanded .largeMap { height:max(260px,calc(100dvh - 60px)); }
+  .atlasMain .mapExperience .mapExpanded .largeMap { order:-1; }
+}
+@media(pointer:coarse){ .mapExperience .mapWheelHint { display:none; } }
+@media(prefers-reduced-motion:reduce){
+  .atlasMain .mapExperience *, .atlasMain .mapExperience .leaflet-overlay-pane path.leaflet-interactive { transition:none; animation:none; }
+}
+
+/* Phones: every map control is at least 44px high. */
+@media(max-width:600px){
+  .atlasMain .mapExperience .mapSearch { height:44px; }
+  .atlasMain .mapExperience .mapSearch input { height:42px; }
+  .atlasMain .mapExperience .wardShortcuts button { min-height:44px; min-width:44px; }
+  .atlasMain .mapExperience .largeMap > .expandMapButton { width:44px; height:44px; }
+  .atlasMain .mapExperience .leaflet-control-zoom a { width:44px; height:44px; line-height:44px; }
+  .atlasMain .mapExperience .atlasLegend summary { min-height:44px; }
+  .mapExperience .atlasOverlays label { min-height:44px; }
+  .atlasMain .mapExperience .mapRainToolbar > button { min-width:44px; }
+  .atlasMain .mapExperience .rainPeriod select, .atlasMain .mapExperience .mapScrub input { min-height:44px; }
+  .mapExperience .mapFullscreenBar button { min-height:44px; }
+  .atlasMain .mapExperience :is(.mapRainTable,.mapScenarioDetails,.dataNote) summary { min-height:44px; padding-block:11px; }
+  .atlasMain .mapExperience .wardDetails .forecastLink, .atlasMain .mapExperience .sectionHeader a { display:flex; align-items:center; min-height:44px; }
+}
+.atlasMain .mapExperience .mapHelp { margin:0 0 8px; font-size:13px; color:var(--map-muted); }

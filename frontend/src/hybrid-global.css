@@ -1,0 +1,388 @@
+/*
+ * HydroPulse shared design system. The base atlas palette and favicon stay as they are.
+ *
+ * Tokens    --editorial-width (1240px), --application-width (1480px), --hybrid-gutters
+ *           --hybrid-surface, --hybrid-surface-strong, --hybrid-divider, --hybrid-control-border
+ *           --nav-ground, --nav-text, --nav-aqua (navy surfaces only), --font-display, --font-meta
+ * Layout    .hp-container, .hp-container--wide, .hp-table-scroll, .hp-measure
+ * Type      .hp-meta (uppercase mono caption), .hp-rule-label (ruled section label), .hp-data (mono dates and IDs)
+ * Actions   .hp-btn (outline), .hp-btn.hp-btn--primary, .hybrid-cta-large
+ * Surfaces  .hp-panel, .hp-dark (scoped dark token set, also applied by .edDark)
+ * Dark ground colours stay scoped; these layout, type and action classes apply inside .atlasMain.
+ */
+:root {
+  --editorial-width: 1240px;
+  --application-width: 1480px;
+  --hybrid-gutters: 48px;
+  --nav-ground: #1e3047;
+  --nav-text: #f4ead3;
+  --nav-aqua: #5fd0b0;
+  --nav-button: #43678c;
+  --nav-button-hover: #4d7197;
+  --hybrid-surface: color-mix(in srgb, var(--ink) 4%, transparent);
+  --hybrid-surface-strong: color-mix(in srgb, var(--ink) 8%, transparent);
+  --hybrid-divider: color-mix(in srgb, var(--ink) 18%, transparent);
+  --hybrid-control-border: color-mix(in srgb, var(--ink) 62%, transparent);
+  --font-display: Manrope, 'Segoe UI', system-ui, sans-serif;
+  --font-meta: 'DM Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+}
+.edDark, .hp-dark {
+  --hybrid-surface: rgba(244,234,211,.05);
+  --hybrid-surface-strong: rgba(244,234,211,.10);
+  --hybrid-divider: rgba(244,234,211,.18);
+  --hybrid-control-border: rgba(244,234,211,.55);
+  --wordmark-accent: #5fd0b0;
+}
+html { scroll-padding-top: 96px; }
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html body {
+  font-family: var(--font-display);
+  line-height: 1.55;
+}
+body .atlasMain :is(.atlasHome,.atlasEditorial,.atlasStory) {
+  width: min(var(--editorial-width), calc(100% - var(--hybrid-gutters)));
+}
+body .atlasMain .mapSection > .wrap {
+  width: min(var(--application-width), calc(100% - var(--hybrid-gutters)));
+}
+body .atlasMain :is(.atlasStory:has(.publishedHistory),.atlasStory:has(.scenarioDemo)) {
+  width: min(var(--application-width), calc(100% - var(--hybrid-gutters)));
+}
+
+/* Type. Editorial pages (.edPage) keep their own heading scale. */
+body .atlasMain :is(h1,.sectionHeader h1):not(:where(.edPage *)) {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 6.6vw, 104px);
+  line-height: .98;
+  letter-spacing: -.04em;
+  font-weight: 800;
+}
+body .atlasMain :is(.atlasStory h1,.sectionHeader h1) { font-size: clamp(40px, 5vw, 80px); }
+body .atlasMain :is(h2,h3):not(:where(.edPage *)) { line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+body .atlasMain :is(h1,h2,h3,h4) { overflow-wrap: break-word; }
+body .atlasMain :is(.record h2,.workPanel h2) { font-weight: 700; line-height: 1.04; }
+body .atlasMain :is(.lead,.heroCopy > p:not(.kicker)) { max-width: 46ch; line-height: 1.55; }
+body .atlasMain :is(.atlasStory > p,.record p,.workPanel p,.hp-measure) { max-width: 62ch; }
+body .atlasMain :is(.kicker,.eyebrow,.plate figcaption,.workPanel small,.hp-meta,.hp-rule-label) {
+  font-family: var(--font-meta);
+  font-size: .72rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+body .atlasMain :is(.kicker,.sectionHeader .eyebrow,.hp-rule-label) {
+  padding-block-end: .65rem;
+  border-block-end: 1px solid var(--hybrid-divider);
+}
+body .atlasMain .recordSource,
+body .atlasMain .recordSource time {
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+body .atlasMain :is(time,code,.hp-data) { font-family: var(--font-meta); font-size: .92em; }
+
+/* Layout and surfaces */
+body .atlasMain .hp-container { width: min(var(--editorial-width), calc(100% - var(--hybrid-gutters))); margin-inline: auto; }
+body .atlasMain .hp-container--wide { width: min(var(--application-width), calc(100% - var(--hybrid-gutters))); margin-inline: auto; }
+.hp-table-scroll { max-width: 100%; overflow-x: auto; }
+body .atlasMain .publishedHistory { max-width: none; }
+body .atlasMain .record :is(li,td,th,dd) { overflow-wrap: anywhere; }
+body .atlasMain :is(.record,.workPanel) { border-color: var(--hybrid-divider); }
+body .atlasMain :is(.record table,.indexList,.scenarioDemo > summary) { background-color: var(--hybrid-surface); }
+.hp-panel {
+  padding: clamp(16px,2.4vw,28px);
+  border: 1px solid var(--hybrid-divider);
+  border-radius: 6px;
+  background: var(--hybrid-surface);
+}
+
+/* Actions: sharp corners, one height, a filled primary and an outline that adapts to its ground. */
+body .atlasMain :is(.atlasAction,.atlasExport,.analyticsTabs a,.mapCaption button,.hp-btn),
+body .atlasMain :is(.record,.atlasStory) button:not(:where(.scenarioDemo *,.leaflet-container *)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 20px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+body .atlasMain :is(.mapCaption button,.hp-btn),
+body .atlasMain :is(.record,.atlasStory) button:not(:where(.scenarioDemo *,.leaflet-container *)) {
+  border: 1px solid var(--hybrid-control-border);
+  background: transparent;
+  color: inherit;
+}
+body .atlasMain :is(.mapCaption button,.hp-btn):hover:not(:disabled),
+body .atlasMain :is(.record,.atlasStory) button:not(:where(.scenarioDemo *,.leaflet-container *)):hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+body .atlasMain :is(.record,.atlasStory) button:is([type=submit],[aria-pressed=true]):not(:where(.scenarioDemo *,.leaflet-container *)),
+body .atlasMain .hp-btn.hp-btn--primary {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+body .atlasMain :is(.record,.atlasStory) button:is([type=submit],[aria-pressed=true]):not(:where(.scenarioDemo *,.leaflet-container *)):hover:not(:disabled),
+body .atlasMain .hp-btn.hp-btn--primary:hover:not(:disabled),
+body .atlasMain :is(.atlasAction,.atlasExport):hover:not(:disabled) {
+  background: #2f5c4c;
+  color: #fff;
+}
+body .atlasMain .heroActions .atlasAction,
+body .atlasMain .hybrid-cta-large { min-height: 56px; padding-inline: 28px; font-size: 15px; }
+body .atlasMain :is(.atlasAction,.atlasExport,.hp-btn,.analyticsTabs a,.record button,.atlasStory button):focus-visible {
+  outline: 3px solid #427b67;
+  outline-offset: 3px;
+}
+body .atlasMain :is(button,.hp-btn):active:not(:disabled) { transform: scale(.98); }
+body .atlasMain button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+body .atlasMain :is(.record,.atlasStory) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range])):not(:where(.scenarioDemo *)) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--hybrid-control-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+body .atlasMain :is(.record,.atlasStory) summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+
+.hydro-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  white-space: nowrap;
+  font: 800 19px/1 var(--font-display);
+  letter-spacing: -.02em;
+}
+.hydro-wordmark > span > span,
+.hydro-wordmark svg { color: var(--wordmark-accent, #397963); }
+
+/* Floating inset navigation */
+.atlasHeader.hybrid-header {
+  display: block;
+  height: auto;
+  margin-top: 14px;
+  padding: 0 24px;
+  top: 14px;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: var(--nav-text);
+  pointer-events: none;
+  transition: transform 360ms var(--ease), opacity 240ms ease;
+}
+.atlasHeader.hybrid-header.is-tucked:not(:focus-within) { transform: translateY(calc(-100% - 22px)); opacity: 0; }
+.atlasHeader.hybrid-header.is-tucked:not(:focus-within) .hybrid-header-inner { pointer-events: none; }
+.hybrid-header-inner {
+  --wordmark-accent: var(--nav-aqua);
+  position: relative;
+  z-index: 1;
+  width: min(1360px, 100%);
+  min-height: 60px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 18px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 999px;
+  color: var(--nav-text);
+  background: var(--nav-ground);
+  box-shadow: 0 12px 30px -14px rgba(10,18,32,.6);
+  pointer-events: auto;
+}
+.atlasHeader.hybrid-header a.atlasLogo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--nav-text);
+  border-radius: 22px;
+}
+.atlasHeader.hybrid-header .atlasLogo svg { width: 22px; height: 22px; stroke-width: initial; }
+.atlasHeader.hybrid-header nav.hybrid-primary {
+  position: static;
+  inset: auto;
+  flex-direction: row;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+}
+.atlasHeader.hybrid-header nav a.hybrid-link {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 44px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  white-space: nowrap;
+  color: #e2dbc9;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+}
+.atlasHeader.hybrid-header nav a.hybrid-link:hover { color: var(--nav-text); background-color: rgba(255,255,255,.08); }
+/* The fill marks the current page. The inset ring and weight keep the cue without colour. */
+.atlasHeader.hybrid-header nav a.hybrid-link[aria-current] {
+  color: #fff;
+  background-color: rgba(255,255,255,.14);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28);
+  font-weight: 800;
+}
+.atlasHeader.hybrid-header :is(a,button):focus-visible { outline: 2px solid var(--nav-aqua); outline-offset: 2px; }
+.atlasHeader.hybrid-header a.atlasSkip { left: 24px; margin: 0; pointer-events: auto; color: #162a3d; border-radius: 999px; }
+.atlasHeader.hybrid-header a.atlasSkip:focus { z-index: 3; }
+.atlasHeader.hybrid-header a.hybrid-map-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 18px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background-color: var(--nav-button);
+  font-size: 14px;
+  font-weight: 700;
+}
+.atlasHeader.hybrid-header a.hybrid-map-cta:hover { background-color: var(--nav-button-hover); }
+.hybrid-publication {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding-inline: 4px;
+  font: 500 .68rem/1.4 var(--font-meta);
+  letter-spacing: .04em;
+  color: var(--nav-text);
+  white-space: nowrap;
+}
+.hybrid-publication i { width: 8px; height: 8px; border-radius: 50%; background: #c1bcae; }
+.hybrid-publication[data-status=connecting] i { background: transparent; box-shadow: inset 0 0 0 2px var(--nav-aqua); }
+.hybrid-publication[data-status=current] i { background: var(--nav-aqua); animation: hybrid-status-pulse 2.4s ease-out 2; }
+.hybrid-publication[data-status=offline] i { background: #d9c27a; border-radius: 2px; }
+.hybrid-publication[data-status=unavailable] i { background: #f3af99; border-radius: 2px; }
+.hybrid-publication-short { display: none; }
+@keyframes hybrid-status-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(95,208,176,.6); }
+  70%,100% { box-shadow: 0 0 0 7px rgba(95,208,176,0); }
+}
+/* Loading and failure states */
+.hybridRouteLoading { display: grid; place-items: center; min-block-size: min(85svh,44rem); padding: 24px 16px; }
+.hybridRouteNotice { max-width: 46ch; text-align: center; }
+.hybridRouteActions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; margin-top: 16px; }
+.hybridRouteActions button { min-height: 46px; padding: 8px 20px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font-weight: 600; }
+.hybridRouteActions a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Assistant: an icon button in the bar. Its visible label appears on hover and keyboard focus. */
+.atlasHeader.hybrid-header button.hybrid-assistant {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px; height: 44px; min-height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  color: var(--nav-text);
+}
+.atlasHeader.hybrid-header button.hybrid-assistant:hover,
+.atlasHeader.hybrid-header button.hybrid-assistant[aria-expanded=true] { background: rgba(255,255,255,.18); }
+.hybrid-assistant > span {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--nav-ground);
+  box-shadow: 0 8px 20px -10px rgba(10,18,32,.7);
+  color: var(--nav-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hybrid-assistant:is(:hover,:focus-visible)[aria-expanded=false] > span { opacity: 1; visibility: visible; }
+.hybridApp .chatPanel { top: 86px; bottom: auto; right: 12px; z-index: 90; height: min(470px, calc(100dvh - 100px)); }
+.hybridApp .chatHead button, .hybridApp .chatInput button { min-width: 44px; min-height: 44px; }
+.hybridApp .chatInput { background: #fffaf0; border-color: #7d766033; }
+.hybridApp .chatInput:focus-within { outline: 3px solid #427b67; outline-offset: 1px; }
+.hybridApp .chatInput input::placeholder { color: #52686a; }
+.hybridApp .hybridToast {
+  width: max-content;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@media (max-width: 1420px) {
+  .atlasHeader.hybrid-header a.hybrid-map-cta { display: none; }
+  .atlasHeader.hybrid-header nav a.hybrid-link { padding-inline: 8px; font-size: 13.5px; }
+}
+/* Not enough room for one row: every tab stays on the bar, on its own line(s). */
+@media (max-width: 1180px) {
+  html { scroll-padding-top: 150px; }
+  .hybrid-header-inner { flex-wrap: wrap; row-gap: 2px; border-radius: 26px; }
+  .hybrid-header .hybrid-publication { margin-inline-start: auto; }
+  .atlasHeader.hybrid-header nav.hybrid-primary { order: 1; flex: 0 0 100%; flex-wrap: wrap; gap: 2px; }
+  .hybridApp .chatPanel { top: 142px; height: min(470px, calc(100dvh - 156px)); }
+}
+@media (max-width: 560px) {
+  html { scroll-padding-top: 200px; }
+  .atlasHeader.hybrid-header nav a.hybrid-link { padding-inline: 7px; font-size: 13px; }
+  .hybridApp .chatPanel { top: 188px; height: min(470px, calc(100dvh - 200px)); }
+}
+@media (max-width: 860px) {
+  :root { --hybrid-gutters: 40px; }
+  .atlasHeader.hybrid-header { padding-inline: 16px; }
+}
+@media (max-width: 420px) {
+  .atlasHeader.hybrid-header { padding-inline: 10px; }
+  .hybrid-header-inner { gap: 6px; padding-inline-start: 10px; }
+  .hybrid-header .hydro-wordmark { font-size: 18px; }
+  .hybrid-publication-long { display: none; }
+  .hybrid-publication-short { display: inline; }
+  body .atlasMain nav.analyticsTabs { gap: 6px; }
+  body .atlasMain nav.analyticsTabs a { padding-inline: 12px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlasHeader.hybrid-header, .atlasHeader.hybrid-header a { transition: none; }
+  .atlasHeader.hybrid-header.is-tucked { transform: none; opacity: 1; }
+  .hybrid-publication i { animation: none !important; }
+  body .atlasMain :is(button,.hp-btn):active:not(:disabled) { transform: none; }
+}
+
+/* Account form: the same panel language as the other records, without the browser's fieldset frame. */
+body .atlasMain .record fieldset { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+body .atlasMain .record fieldset label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+body .atlasMain .record fieldset input { min-height: 46px; width: min(280px, 100%); padding: 8px 12px; border: 1px solid var(--hybrid-control-border); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-weight: 400; }

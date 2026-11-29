@@ -968,12 +968,6 @@ input[type='range'] {
   pointer-events: none;
 }
 
-.jd-leaflet-tooltip {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
 .jd-tooltip {
   background: #041330f2;
   border: 1px solid #4a82d1;
@@ -2283,8 +2277,6 @@ footer { background:#0b0708; border-color:#48232a; }
 .mapPanel.fullscreen .mapTopHead { flex-shrink:0; }
 .mapPanel.fullscreen .mapControlsRow,.mapPanel.fullscreen .mapControlsSub,.mapPanel.fullscreen .quickChips,.mapPanel.fullscreen .mapFoot { flex-shrink:0; }
 body.map-is-expanded { overflow:hidden; }
-.chatLauncher { position:fixed; right:24px; bottom:24px; z-index:80; display:flex; align-items:center; gap:9px; padding:13px 17px; border:1px solid #c36372; border-radius:999px; background:#68111f; color:#fff; box-shadow:0 10px 35px #0007; transition:transform .2s,background .2s; }
-.chatLauncher:hover { transform:translateY(-3px) scale(1.02); background:#852235; }
 .chatPanel { position:fixed; right:24px; bottom:82px; z-index:79; width:min(370px,calc(100vw - 32px)); height:min(470px,calc(100dvh - 120px)); display:flex; flex-direction:column; background:#1b1114; border:1px solid #79404a; box-shadow:0 20px 65px #0009; opacity:0; transform:translateY(14px) scale(.98); pointer-events:none; transition:opacity .22s,transform .22s; }
 .chatPanel.open { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
 .chatHead { display:flex; justify-content:space-between; padding:17px; border-bottom:1px solid #49262d; }
@@ -2311,7 +2303,7 @@ body.map-is-expanded { overflow:hidden; }
 .hero h1 em,.sectionTitle h2 em,.scenario h3 em,.cta h2 em { color:#df8792; text-shadow:0 0 30px #9d233633; }
 .primary { border-color:#b84e60; background:#761729; box-shadow:0 10px 30px #68111f30; }
 .primary:hover { box-shadow:0 15px 35px #68111f66; }
-@media(max-width:780px) { .journey { grid-template-columns:1fr; gap:16px; padding-top:35px; } .hydro-path { overflow-x:auto; justify-content:flex-start; gap:20px; } .hydro-path button { flex-direction:column; min-width:55px; font-size:10px; } .hydro-path-track { display:none; } .mapContainer { height:64vh; min-height:410px; } .mapPanel.fullscreen { inset:0; } .mapPanel.fullscreen .mapTopHead { padding-right:115px; } .chatLauncher { right:14px; bottom:14px; } .chatPanel { right:12px; bottom:72px; } }
+@media(max-width:780px) { .journey { grid-template-columns:1fr; gap:16px; padding-top:35px; } .hydro-path { overflow-x:auto; justify-content:flex-start; gap:20px; } .hydro-path button { flex-direction:column; min-width:55px; font-size:10px; } .hydro-path-track { display:none; } .mapContainer { height:64vh; min-height:410px; } .mapPanel.fullscreen { inset:0; } .mapPanel.fullscreen .mapTopHead { padding-right:115px; } .chatPanel { right:12px; bottom:72px; } }
 @media(max-width:520px) { .mapContainer { height:58vh; min-height:350px; } .mapTopHead { padding-right:0; padding-bottom:54px; } .expandMap { top:auto; bottom:12px; left:14px; right:auto; } .mapPanel.fullscreen .mapTopHead { padding-right:0; } }
 @media(prefers-reduced-motion:reduce) { .hydro-path-track span { animation:none; } }
 
@@ -2453,8 +2445,6 @@ body { background:var(--page); color:var(--ink); font-family:Manrope,-apple-syst
 .siteFooter .logoicon { display:none; }
 .siteFooter .logo > span:last-child { color:var(--secondary); }
 .siteFooter p { margin:0; color:var(--quiet); font-size:10px; line-height:16px; text-align:right; }
-.chatLauncher { right:20px; bottom:20px; padding:11px 14px; border:1px solid #594148; border-radius:7px; background:#211619; color:var(--ink); box-shadow:none; transition:background-color .16s; }
-.chatLauncher:hover { transform:none; background:#302024; }
 .chatPanel { background:var(--surface); border:1px solid var(--hairline); box-shadow:0 12px 40px #0008; transition:opacity 180ms cubic-bezier(.16,1,.3,1),transform 180ms cubic-bezier(.16,1,.3,1); }
 .chatPanel:not(.open) { transform:translateY(8px) scale(.985); }
 .chatPanel.open { transform:translateY(0) scale(1); }
@@ -2471,7 +2461,7 @@ body { background:var(--page); color:var(--ink); font-family:Manrope,-apple-syst
 button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid #c27582; outline-offset:2px; }
 @media(max-width:1000px) { .mapWorkspace { grid-template-columns:minmax(0,1fr) 270px; gap:12px; } .forecastSection .forecastLayout { grid-template-columns:minmax(0,1fr) 260px; } .cityStatus { min-width:270px; } }
 @media(max-width:780px) { .siteHeaderInner,.pageIntro,.mapSection > .wrap,.forecastSection > .section.wrap,.siteFooter .wrap { width:calc(100% - 32px); } .siteHeader .menuButton { display:grid; } .siteNav { display:none; position:absolute; top:63px; left:0; right:0; z-index:70; padding:8px 16px 12px; border-bottom:1px solid var(--hairline); background:var(--page); } .siteNav.open { display:flex; } .headerMeta { gap:8px; } .headerMeta > span { display:none; } .pageIntro { align-items:flex-start; flex-direction:column; padding:32px 0 24px; gap:20px; } .pageIntro h1 { font-size:36px; } .cityStatus { min-width:0; padding:0; border:0; } .mapWorkspace { grid-template-columns:1fr; } .wardDetails { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; } .wardDetailHeading,.primaryMetric,.wardMetricList,.supplySummary,.dataNote,.forecastLink { grid-column:1/-1; } .mapToolbar { align-items:flex-start; flex-direction:column; } .mapUtilityControls { width:100%; } .mapSearch { flex:1; } .largeMap { height:62vh; min-height:400px; } .forecastSection .sectionTitle { flex-direction:column; align-items:flex-start; } .forecastSection .forecastLayout { grid-template-columns:1fr; } .forecastSection .chart { height:270px; } .forecastSection .horizonSummary { grid-template-columns:repeat(4,1fr); } .forecastSection .scenario { position:static; } .mapExpanded { inset:0!important; } }
-@media(max-width:520px) { .siteHeaderInner { gap:10px; } .exportButton { font-size:0!important; gap:0!important; width:36px; justify-content:center; padding:0!important; } .pageIntro h1 { font-size:32px; } .cityStatus > div { gap:5px; } .cityStatus strong,.cityStatus b { margin-left:5px; font-size:18px; } .mapControlGroup { width:100%; overflow-x:auto; } .mapControlGroup button { padding:0 8px; font-size:11px; } .mapOptions { align-items:flex-start; flex-direction:column; padding:6px 0; } .wardDetails { display:block; padding:14px; } .largeMap { height:56vh; min-height:340px; } .mapCaption { flex-direction:column; gap:4px; } .forecastSection .panelHead { align-items:flex-start; flex-direction:column; gap:10px; } .forecastSection .chart { height:240px; } .forecastSection .horizonSummary { grid-template-columns:repeat(2,1fr); } .siteFooter .wrap { align-items:flex-start; flex-direction:column; } .siteFooter p { text-align:left; } .chatLauncher { right:12px; bottom:12px; } .mapWorkspace.mapExpanded { inset:0; padding:8px; } .mapExpanded .largeMap { min-height:360px; } }
+@media(max-width:520px) { .siteHeaderInner { gap:10px; } .exportButton { font-size:0!important; gap:0!important; width:36px; justify-content:center; padding:0!important; } .pageIntro h1 { font-size:32px; } .cityStatus > div { gap:5px; } .cityStatus strong,.cityStatus b { margin-left:5px; font-size:18px; } .mapControlGroup { width:100%; overflow-x:auto; } .mapControlGroup button { padding:0 8px; font-size:11px; } .mapOptions { align-items:flex-start; flex-direction:column; padding:6px 0; } .wardDetails { display:block; padding:14px; } .largeMap { height:56vh; min-height:340px; } .mapCaption { flex-direction:column; gap:4px; } .forecastSection .panelHead { align-items:flex-start; flex-direction:column; gap:10px; } .forecastSection .chart { height:240px; } .forecastSection .horizonSummary { grid-template-columns:repeat(2,1fr); } .siteFooter .wrap { align-items:flex-start; flex-direction:column; } .siteFooter p { text-align:left; } .mapWorkspace.mapExpanded { inset:0; padding:8px; } .mapExpanded .largeMap { min-height:360px; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 
 /* HydroPulse nine-stage editorial story */
@@ -2629,7 +2619,6 @@ html,body { background:var(--page); color:var(--ink); }
 .hpClose .hpPrimary { border-color:#b8a85d; background:#b8a85d; color:#1c393f; }
 .siteFooter { background:#f7e5c1; }
 .siteFooter .logo,.siteFooter .logo > span:last-child,.siteFooter p { color:#52686a; }
-.chatLauncher { border-color:#87916d; background:#1c393f; color:#f7e5c1; }
 .chatPanel { border-color:#c8b87f; background:#fff0d3; color:#1c393f; }
 .chatHead,.chatInput { border-color:#d6c69e; }
 .chatMessages p { border-color:#b8a85d; background:#ead8ae; color:#1c393f; }

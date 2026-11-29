@@ -1,0 +1,176 @@
+/* Functional pages and charts. Tokens come from atlas.css and hybrid-global.css.
+   This file loads before them, so selectors carry the extra `main` element. */
+body main.atlasMain .atlasStory :is(h2, h3, h4, h5) { font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+body main.atlasMain :is(.record h3, .record h4) { font-weight: 700; line-height: 1.2; }
+body main.atlasMain .atlasStory :is(th, dt, .evaluationFigure small, .chartAxisNote) {
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: .72rem;
+  letter-spacing: 0;
+  color: var(--sub);
+}
+body main.atlasMain .atlasStory dd { margin-inline-start: 0; overflow-wrap: anywhere; }
+
+/* Subtle panels at page level only, so nested and editorial records keep their own surface. */
+body main.atlasMain .atlasStory > :is(.record, .evaluationFigure) {
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 1.25rem;
+  padding: clamp(16px, 2.4vw, 32px);
+  border: 1px solid var(--hybrid-divider);
+  border-radius: 4px;
+  background: var(--surface);
+}
+body main.atlasMain .atlasStory .record .record {
+  padding: 16px;
+  border: 1px solid var(--hybrid-divider);
+  border-radius: 4px;
+  background: var(--hybrid-surface);
+}
+body main.atlasMain .atlasStory .record p { max-width: 68ch; font-size: 1rem; }
+
+/* Sharper controls. */
+body main.atlasMain .atlasStory :is(input:not([type=checkbox], [type=radio], [type=range]), select) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--hybrid-divider);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+body main.atlasMain .atlasStory :is(.record, .chartState) button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--forest);
+  border-radius: 4px;
+  font-weight: 600;
+}
+body main.atlasMain .atlasStory .record button:not(.bg-\[var\(--forest\)\]) { background: transparent; color: var(--ink); }
+body main.atlasMain .atlasStory .record button[aria-pressed=true] { background: var(--forest); color: #fff; }
+body main.atlasMain .atlasStory .record button:disabled { opacity: .5; }
+body main.atlasMain .atlasStory summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 600; }
+body main.atlasMain .atlasStory .stationRanked label,
+body main.atlasMain .atlasStory .stationDiscovery label { min-height: 44px; align-content: center; }
+body main.atlasMain .atlasStory .stationFilters { align-items: end; }
+body main.atlasMain .atlasStory .stationFilters label { display: grid; gap: 4px; }
+body main.atlasMain .atlasStory .stationComparison article {
+  padding: 16px;
+  border: 1px solid var(--hybrid-divider);
+  border-radius: 4px;
+  background: var(--hybrid-surface);
+}
+body main.atlasMain .atlasStory :is(.observedAssessment dl, .stationComparison dl) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 8px 16px;
+}
+/* Current readings: figures side by side, each under its plain label. */
+body main.atlasMain .atlasStory .observedAssessment dl {
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px 20px;
+  margin-block: 20px;
+  padding-block: 16px;
+  border-block: 1px solid var(--hybrid-divider);
+}
+body main.atlasMain .atlasStory .observedAssessment dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+body main.atlasMain .stationDates { margin-block: 4px; font-size: 13px; color: var(--sub); }
+@media (max-width: 760px) {
+  body main.atlasMain .atlasStory .observedAssessment dl { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  body main.atlasMain .atlasStory .observedAssessment dd { margin-block-end: 10px; }
+}
+body main.atlasMain .stationStatusLine { font-weight: 700; color: var(--ink); }
+body main.atlasMain .verificationNote {
+  padding: 12px 16px;
+  border: 1px dashed #8a7140;
+  border-radius: 4px;
+  background: #f4ead3;
+  color: #14282c;
+}
+body main.atlasMain .stationPosition { margin-block: 12px; padding-block: 4px; border-block: 1px solid var(--hybrid-divider); }
+body main.atlasMain .publishedHistory li { overflow-wrap: anywhere; }
+body main.atlasMain .evaluationCard { margin-block: 16px; padding-block-start: 8px; border-block-start: 1px solid var(--hybrid-divider); }
+.tableScroll { max-width: 100%; overflow-x: auto; }
+
+/* Availability states. */
+.chartState {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--hybrid-divider, #bdc8bb);
+  border-radius: 4px;
+  background: var(--hybrid-surface, transparent);
+}
+.chartState > span { min-width: 0; flex: 1 1 14rem; }
+.chartState[data-state=loading] { border-style: dotted; }
+.chartState[data-state=unavailable] { border-color: #9a5a45; background: #f7ebe3; color: #4a261b; }
+.chartState[data-state=partial] { border-style: dashed; border-color: #8a7140; background: #f4ead3; color: #14282c; }
+
+/* Measured history. */
+body main.atlasMain .depthHistory { margin-inline: 0; min-width: 0; }
+.depthHistory figcaption { font-weight: 700; margin-block-end: 8px; }
+.chartKey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; padding: 0; list-style: none; font-size: .8rem; }
+.chartKey li { display: inline-flex; align-items: center; gap: 6px; }
+.chartKeyDot { width: 8px; height: 8px; border-radius: 50%; background: #193d45; }
+.chartKeyLine { width: 22px; border-top: 2.5px solid #193d45; }
+.chartKeyGap { width: 22px; height: 3px; background: linear-gradient(90deg, #193d45 0 35%, transparent 35% 65%, #193d45 65%); }
+.depthChartFrame { position: relative; width: 100%; min-width: 0; overflow: hidden; touch-action: pan-y; }
+body main.atlasMain .depthHistory svg { display: block; width: 100%; max-width: 100%; height: 260px; }
+body main.atlasMain .depthHistory svg text { fill: #544e43; font: 11px 'DM Mono', ui-monospace, monospace; }
+body main.atlasMain .depthHistory svg .chartAxisTitle { font-size: 10px; }
+.chartGrid { stroke: #8f8a7c; stroke-width: 1; stroke-dasharray: 2 5; }
+.chartAxis { stroke: #827769; stroke-width: 1; }
+.chartLine { fill: none; stroke: #193d45; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chartMarker { fill: #193d45; stroke: #f4ead3; stroke-width: 1; }
+.chartTooltip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #827769;
+  border-radius: 4px;
+  background: #f4ead3;
+  color: #14282c;
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+/* Illustrative scenario panel. */
+body main.atlasMain .forecastSection .scenarioHeadline { gap: .4rem; margin-block-end: 16px; padding: clamp(16px, 2.4vw, 28px); }
+body main.atlasMain .forecastSection .scenarioHeadline strong {
+  font-size: clamp(26px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+body main.atlasMain .forecastSection .scenarioHeadline p { margin: 0; color: #14282c; font-size: 1rem; }
+body main.atlasMain .forecastSection .panel { min-width: 0; border-radius: 4px; }
+body main.atlasMain .forecastSection .panelHead { flex-wrap: wrap; gap: 8px 16px; }
+body main.atlasMain .forecastSection .tabs button { min-height: 44px; padding-inline: 12px; border-radius: 4px; }
+body main.atlasMain .forecastSection .chartLegend { font-size: .75rem; }
+body main.atlasMain .forecastSection .chartLegend span { display: inline-flex; align-items: center; gap: 6px; color: #385257; }
+.legendMark { display: inline-block; width: 22px; border-top: 2.5px solid currentColor; }
+.legendMark.dashed { border-top-style: dashed; }
+.legendMark.band { height: 10px; border-top-width: 1px; background: color-mix(in srgb, currentColor 16%, transparent); }
+
+@media (max-width: 760px) {
+  body main.atlasMain .forecastSection .forecastLayout { grid-template-columns: minmax(0, 1fr); }
+  body main.atlasMain .forecastSection > .section.wrap { width: 100%; padding-inline: 0; }
+  body main.atlasMain .forecastSection .horizonSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  body main.atlasMain .atlasStory :is(.observedAssessment dl, .stationComparison dl) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  body main.atlasMain .atlasStory :is(.observedAssessment, .stationComparison) dd { margin-block-end: 8px; }
+  body main.atlasMain .atlasStory :is(.record th, .record td) { padding-inline: 4px; font-size: 13px; }
+}

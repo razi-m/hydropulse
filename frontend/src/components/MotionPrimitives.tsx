@@ -23,6 +23,9 @@ export function ScrollProgressBar() {
   );
 }
 
+/** Without an observer a reveal could never finish, so content renders in its final state. */
+const canObserve = typeof IntersectionObserver !== 'undefined';
+
 const wordVariants = {
   hidden: { y: '100%', opacity: 0 },
   visible: (i: number) => ({
@@ -50,7 +53,7 @@ export function WordReveal({
   const reduce = useReducedMotion();
   const words = text.split(' ');
 
-  if (reduce) {
+  if (reduce || !canObserve) {
     return (
       <span className={className}>
         {words.map((w, i) => (
@@ -107,7 +110,7 @@ export function RevealBlock({
   y?: number;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  if (reduce || !canObserve) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
@@ -132,8 +135,10 @@ export function TiltCard({
   const ref = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduce || !ref.current) return;
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || !ref.current || e.pointerType !== 'mouse') return;
+    // Hold the card still while the pointer is on a form control.
+    if ((e.target as Element).closest('input,select,textarea')) return;
     const rect = ref.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -149,8 +154,8 @@ export function TiltCard({
     <motion.div
       ref={ref}
       className={`tiltCard ${className}`}
-      onMouseMove={onMove}
-      onMouseLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })}
+      onPointerMove={onMove}
+      onPointerLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })}
       animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
       transition={{ type: 'spring', stiffness: 260, damping: 24 }}
       style={{

@@ -187,10 +187,10 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
           <dt>Resting measurement date</dt><dd><time dateTime={draft.restingDate}>{draft.restingDate}</time></dd>
         </div>}
       </dl>
-      <p>{stationName ? 'Nearby station context · ' + stationName + '. ' : 'Station context unavailable. '}
+      <p>{stationName ? 'Station context · ' + stationName + '. Its distance from your well has not been checked. ' : 'Station context unavailable. '}
         Station readings describe the surrounding groundwater. Private-well levels come from your own measurements.</p>
       {!draft.restingLevel.trim() && <p>Add a dated resting depth to water to prepare for an assessment.</p>}
-      {!draft.pumpingLevel.trim() && <p>Pumping drawdown is unknown.</p>}
+      {!draft.pumpingLevel.trim() && <p>Pumping drawdown is unknown, so the real risk is higher than a resting level alone suggests.</p>}
       <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
         <dt>Water column and pump margin</dt><dd>Not assessed</dd>
         <dt>14-day risk</dt><dd>Unavailable</dd>
@@ -198,6 +198,7 @@ export function BorewellCheck({ stationName }: { stationName?: string }) {
       </dl>
       <p>A well assessment needs a matched station reading and an approved calculation. The 14-day result also needs a released station forecast.</p>
       <p>In hard rock, water moves through fractures, so nearby wells can behave differently. Measurement timing and pumping conditions affect water levels. Mechanical faults are outside this assessment.</p>
+      <p>General guidance, not an engineering survey.</p>
     </section>}
   </section>;
 }

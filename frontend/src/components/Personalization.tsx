@@ -82,7 +82,7 @@ export function Personalization({service, session = null}: {
         </form>
       </article>
       <article className="record"><h2>Privacy and alerts</h2>
-        <p>WhatsApp alerts are optional. You can withdraw consent here.</p>
+        <p>WhatsApp alerts are optional. You can withdraw consent here. A Watch that needs verification sends no automatic alert.</p>
         <label><input type="checkbox" disabled={!service || pending} checked={account.alertsEnabled} onChange={event=>{
           const enabled=event.target.checked;
           void run(async adapter=>setAccount(await adapter.changeAlertConsent(enabled)));

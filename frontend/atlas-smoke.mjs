@@ -108,6 +108,8 @@ try {
   const click = selector => dom('document.querySelector('+JSON.stringify(selector)+').click()');
   const nav = route => call('Page.navigate',{url:origin+route});
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
+  // The startup film plays once per session on the home view. These checks cover the page itself.
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:"try{sessionStorage.setItem('hydropulse:intro-seen','yes')}catch{}"});
   await call('Fetch.enable',{patterns:[{urlPattern:'https://*'},{urlPattern:'*/assets/retrospective-*.json'}]});
   if (databasePort) {
     simulateEmptyPublication=true;
@@ -180,15 +182,15 @@ try {
   await check('!document.querySelector(".mapExpanded")');
   await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b=>b.textContent==="Rainfall").click()');
   await check('document.querySelector(".rainPeriod").innerText.includes("Rainfall unavailable")');
-  await click('.atlasMenu');await click('#atlas-nav a[href="/forecast"]');await check('location.pathname==="/forecast"');
+  await click('#atlas-nav a[href="/#forecast"]');await check('location.hash==="#forecast" && document.querySelector(".scenarioDemo")');
   await click('.scenarioDemo summary');await check('document.querySelector(".scenarioDemo").open && document.querySelector(".recharts-surface")');
   await dom('history.back()');await check('location.pathname==="/map" && !document.querySelector(".mapSection").parentNode.hidden');
   assert.equal(await dom('document.querySelector(".wardDetailHeading h3").textContent'),ward);
-  await dom('history.forward()');await check('location.pathname==="/forecast"');
+  await dom('history.forward()');await check('location.hash==="#forecast" && document.querySelector(".scenarioDemo")');
   wetResponse=true;await nav('/map');await check('document.querySelectorAll(".leaflet-overlay-pane path").length>140');
   await dom('[...document.querySelectorAll(".mapControlGroup button")].find(b=>b.textContent==="Rainfall").click()');
   await check('document.querySelector(".rainPeriod select")');
-  for(const [index,color] of [[0,'#ad5148'],[1,'#89908c'],[11,'#35745e']]){
+  for(const [index,color] of [[0,'#c4402f'],[1,'#89908c'],[11,'#157a46']]){
     await dom('(()=>{const s=document.querySelector(".rainPeriod select");s.selectedIndex='+index+';s.dispatchEvent(new Event("change",{bubbles:true}));})()');
     await check('document.querySelector(".leaflet-overlay-pane path[fill=\''+color+'\']")');
   }

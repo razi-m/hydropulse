@@ -1,15 +1,18 @@
+import { refreshPublicationState, reportPublicationState } from '../data/publicationState';
 import { ActionPlanner } from './ActionPlanner';
 import {parsePublication,type OfflinePublication} from '../data/offlinePublication';
 import { createContext,useCallback,useContext,useEffect,useState } from 'react';
-import { DepthHistory } from './DepthHistory';
-import { coordinateLabel, StationDiscovery,type DiscoveryStation } from './StationDiscovery';
+import { ChartState, DepthHistory } from './DepthHistory';
+import { StationDiscovery,type DiscoveryStation } from './StationDiscovery';
 import { BorewellCheck } from './BorewellCheck';
-import { evidence } from '../data/stationStatus';
+import { coordinateLabel, evidence, statusLabel, watchVerificationNote } from '../data/stationStatus';
 
 interface Station extends DiscoveryStation {
   station_id: string;
   display_name: string;
   coord_status: string;
+  coord_note?: string | null;
+  coord_source?: string | null;
   effective_status: string;
   status: string | null;
   station_stale: boolean;
@@ -91,7 +94,7 @@ function station(value:unknown): value is Station {
     typeof value.station_stale === 'boolean' && typeof value.input_stale === 'boolean' &&
     ['latest_depth_m','observed_change_m','observed_duration_days','missing_days_28'].every(k =>
       value[k] === undefined || value[k] === null || (typeof value[k] === 'number' && Number.isFinite(value[k]))) &&
-    ['evidence_reason','status_reason'].every(k => value[k] === undefined || value[k] === null || typeof value[k] === 'string') &&
+    ['evidence_reason','status_reason','coord_note','coord_source'].every(k => value[k] === undefined || value[k] === null || typeof value[k] === 'string') &&
     ['measured_at','last_measured_at','published_at'].every(k => value[k] === null ||
       (typeof value[k] === 'string' && Number.isFinite(Date.parse(value[k] as string))));
 }
@@ -110,9 +113,9 @@ function Days({id}: {id:string}) {
   const {result,retry} = useRows('daily_levels',new URLSearchParams({
     station_id:'eq.'+id,select:'day,median_depth_m,n_readings,n_flagged',order:'day.desc',limit:'400'
   }).toString(),day);
-  if (result.loading) return <p role="status">Loading daily levels…</p>;
-  if ('error' in result) return <p role="alert">Daily levels unavailable. <button onClick={retry}>Retry</button></p>;
-  if (!result.data.length) return <p>No recorded daily levels.</p>;
+  if (result.loading) return <ChartState state="loading">Loading daily levels…</ChartState>;
+  if ('error' in result) return <ChartState state="unavailable" onRetry={retry}>Daily levels unavailable.</ChartState>;
+  if (!result.data.length) return <ChartState state="unavailable">No recorded daily levels.</ChartState>;
   const latestDay = Date.parse(result.data[0].day);
   const cutoff = latestDay - (Number(range)-1)*millisecondsPerDay;
   const visible = range === 'all' ? result.data : result.data.filter(row=>Date.parse(row.day)>=cutoff);
@@ -122,24 +125,25 @@ function Days({id}: {id:string}) {
     <label>History window <select value={range} onChange={event=>setRange(event.target.value)}>
       {rangeOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
     </select></label>
-    <p>{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</p>
+    {missingDays>0 ? <ChartState state="partial">{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</ChartState> :
+      <p>{visible.length} measured days · {missingDays} days without a published daily value between the first and last displayed dates.</p>}
     <DepthHistory rows={visible.map(day=>({day:day.day,depth:day.median_depth_m}))}/>
-    <details><summary>Daily measurement table ({visible.length})</summary><table>
+    <details><summary>Daily measurement table ({visible.length})</summary>
+      <div className="tableScroll" tabIndex={0} role="region" aria-label="Daily measurement table"><table>
       <caption>Published daily medians, newest first</caption>
       <thead><tr>{['IST date','Depth (m below ground)','Valid readings','Flagged readings'].map(heading=><th key={heading} scope="col">{heading}</th>)}</tr></thead>
       <tbody>{visible.map(day=><tr key={day.day}><td><time dateTime={day.day}>{day.day}</time></td>
         <td>{day.median_depth_m.toFixed(3)}</td><td>{day.n_readings}</td><td>{day.n_flagged}</td></tr>)}</tbody>
-    </table></details>
+    </table></div></details>
   </>;
 }
 const columns = [
-  'station_id','display_name','coord_status','effective_status','status','station_stale','input_stale',
+  'station_id','display_name','coord_status','coord_note','coord_source','effective_status','status','station_stale','input_stale',
   'published_at','publication_id','measured_at','last_measured_at','observed_evidence','forecast_evidence',
   'outlook_unavailable_reason','outlook_available','outlook_active','is_rolled_back','has_newer_readings',
   'district','severity_band','trigger','observed_state','forecast_state','latest_depth_m','l0_stress',
   'evidence_band','action_text','observed_change_m','observed_duration_days','missing_days_28','evidence_reason','status_reason'
 ].join(',');
-const labels: Record<string,string> = {watch:'Watch',insufficient_data:'Insufficient data',no_unusual_decline:'No unusual decline'};
 function timestamp(value:string | null) {
   return value ? new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}).format(new Date(value))+' IST' : 'Unavailable';
 }
@@ -151,10 +155,10 @@ function card(value:unknown): value is Card {
 }
 function Cards({id}: {id:string}) {
   const {result,retry} = useRows('v_report_card','select=outcome,outcome_reason,mae_xgb_m,mae_persistence_m,n_cutoffs_eval&station_id=eq.'+id+'&order=id',card);
-  if(result.loading) return <p role="status">Loading evaluations…</p>;
-  if('error' in result) return <p role="alert">Model evaluations unavailable. <button onClick={retry}>Retry</button></p>;
-  if(!result.data.length) return <p>No evaluation published for this station.</p>;
-  return <>{result.data.map((e,i)=><section key={i}><h3>Evaluation · {e.outcome.replace('_',' ')}</h3>
+  if(result.loading) return <ChartState state="loading">Loading evaluations…</ChartState>;
+  if('error' in result) return <ChartState state="unavailable" onRetry={retry}>Model evaluations unavailable.</ChartState>;
+  if(!result.data.length) return <ChartState state="unavailable">No evaluation published for this station.</ChartState>;
+  return <>{result.data.map((e,i)=><section key={i} className="evaluationCard"><h3>Evaluation · {e.outcome.replace('_',' ')}</h3>
     <p>{e.outcome_reason}</p><p>Scored cutoffs · {e.n_cutoffs_eval ?? 'Unavailable'}. Model MAE · {e.mae_xgb_m===null?'Unavailable':e.mae_xgb_m+' m'}.
     Persistence MAE · {e.mae_persistence_m===null?'Unavailable':e.mae_persistence_m+' m'}.</p></section>)}</>;
 }
@@ -200,7 +204,7 @@ function ObservedAssessment({station}: {station: Station}) {
   const change = station.observed_change_m;
   const observedChange = change == null ? 'Unavailable' : change === 0 ? 'No change' :
     (change > 0 ? 'Fell ' : 'Rose ') + Math.abs(change).toFixed(3) + ' m';
-  return <section aria-label="Observed groundwater and evidence">
+  return <section aria-label="Observed groundwater and evidence" className="observedAssessment">
     <dl>
       <dt>Station depth at warning input</dt><dd>{station.latest_depth_m == null ? 'Unavailable' : station.latest_depth_m.toFixed(3)+' m below ground'}</dd>
       <dt>Observed water-level change</dt><dd>{observedChange}
@@ -222,29 +226,39 @@ function StationBrowser({path}: {path:string}) {
   const {snapshot} = useContext(Source);
   const [selected,setSelected] = useState('');
   const [showSources,setShowSources] = useState(false);
-  if (result.loading) return <p role="status">Loading published stations…</p>;
-  if ('error' in result) return <p role="alert">Published stations unavailable. <button onClick={retry}>Retry</button></p>;
+  if (result.loading) return <ChartState state="loading">Loading published stations…</ChartState>;
+  if ('error' in result) return <ChartState state="unavailable" onRetry={retry}>Published stations unavailable.</ChartState>;
   const publishedStations = result.data.filter(s=>s.publication_id !== null && s.published_at !== null);
   if (!publishedStations.length) {
     return <article className="record publishedHistory"><h2>Groundwater publication</h2>
       <p role="status">No groundwater publication is available yet. The historical evaluation below can still be viewed.</p>
       <button type="button" onClick={retry}>Check for publication</button></article>;
   }
-  const row = publishedStations.find(s=>s.station_id===selected) ?? publishedStations[0];
+  // Open on a usable record with the fewest missing days. Every station stays selectable.
+  const usable = publishedStations.filter(s=>s.latest_depth_m != null && s.status != null && s.status !== 'insufficient_data')
+    .sort((a,b)=>(a.missing_days_28 ?? 99)-(b.missing_days_28 ?? 99));
+  const row = publishedStations.find(s=>s.station_id===selected) ?? usable[0] ?? publishedStations[0];
   return <article className="record publishedHistory"><h2>{path==='/report'?'Published model evaluations':path==='/forecast'?'Published station assessment':'Published measurements'}</h2>
-    {snapshot && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}. Sources: {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}.</p>}
+    {snapshot && <p>Historical example from {timestamp(snapshot.publishedAt)} · Publication {snapshot.publicationId}.</p>}
     <StationDiscovery stations={publishedStations} selectedId={row.station_id} onSelect={setSelected}/>
-    <p>Coordinate status · {coordinateLabel(row.coord_status)}. {snapshot ? "Status using historical inputs today" : "Current status"} · {labels[row.effective_status] ?? 'Unavailable'}.</p>
-    {row.status==='watch' && <p>This measured Watch is provisional pending individual station quality review.</p>}
-    <p>Issued status · {labels[row.status ?? ''] ?? 'Unavailable'}. Published {timestamp(row.published_at)}.</p>
+    <p className="stationStatusLine" data-testid="station-status">{snapshot ? "Status using historical inputs today" : "Current status"} · {statusLabel(row.effective_status)}.</p>
+    {(row.status==='watch' || row.effective_status==='watch') &&
+      <p className="verificationNote" data-testid="watch-verification">{watchVerificationNote}</p>}
+    <p className="stationDates">Issued status · {statusLabel(row.status)}. Published {timestamp(row.published_at)}.</p>
+    <p className="stationDates">Last station measurement · {timestamp(row.last_measured_at)}{row.station_stale && ' · stale or missing'}.<br/>
+      Warning input · {timestamp(row.measured_at)}{row.input_stale && ' · stale or missing'}.</p>
     {row.is_rolled_back && <p role="status">This publication was restored to an earlier version.</p>}
     {row.has_newer_readings && <p>Newer station readings are available than those used for this warning.</p>}
-    <p>Last station measurement · {timestamp(row.last_measured_at)}{row.station_stale && ' · stale or missing'}.<br/>
-      Warning input · {timestamp(row.measured_at)}{row.input_stale && ' · stale or missing'}.</p>
     {path==='/history' ? <Days key={row.station_id} id={row.station_id}/> : path==='/report' ?
       <Cards key={row.station_id} id={row.station_id}/> : <ObservedAssessment station={row}/>}
+    <div className="stationPosition" data-testid="station-position">
+      <p>Station position · {coordinateLabel(row.coord_status)}.</p>
+      {row.coord_note && <p>{row.coord_note}</p>}
+      {row.coord_source && <p>Position source · {row.coord_source}</p>}
+      <p>Readings describe this monitoring station. They are not ward-wide conditions or a borewell level.</p>
+    </div>
     <details onToggle={event=>setShowSources(event.currentTarget.open)}><summary>Data sources and refresh activity</summary>
-      {showSources && <Provenance/>}</details>
+      {showSources && <>{snapshot && <p>Source IDs in this snapshot · {snapshot.snapshots.map(s=>String(s.resource_id)).join(', ')}</p>}<Provenance/></>}</details>
     {path==='/forecast' && <details><summary>Action Planner</summary><ActionPlanner areaName={row.display_name}/></details>}
     {path==='/forecast' && <details><summary>Borewell Check</summary>
       <BorewellCheck stationName={row.display_name}/></details>}
@@ -256,7 +270,7 @@ export function PublishedHistory({path}: {path:string}) {
   const [snapshot,setSnapshot] = useState<OfflinePublication|null>(null);
   const [failed,setFailed] = useState(false);
   const [attempt,setAttempt] = useState(0);
-  const switchToOffline = useCallback(()=>setOffline(true),[]);
+  const switchToOffline = useCallback(()=>{reportPublicationState('offline');setOffline(true);},[]);
   useEffect(()=>{
     if (!offline) return;
     const controller = new AbortController();
@@ -268,10 +282,10 @@ export function PublishedHistory({path}: {path:string}) {
     }).catch(()=>{if (!controller.signal.aborted) setFailed(true);});
     return ()=> controller.abort();
   },[offline,attempt]);
-  if (offline && !snapshot) return failed ? <p role="alert">Historical snapshot unavailable. <button onClick={()=>setAttempt(a=>a+1)}>Retry</button></p> :
-    <p role="status">Loading historical publication…</p>;
+  if (offline && !snapshot) return failed ? <ChartState state="unavailable" onRetry={()=>setAttempt(a=>a+1)}>Historical snapshot unavailable.</ChartState> :
+    <ChartState state="loading">Loading historical publication…</ChartState>;
   return <Source.Provider value={{snapshot,fallback: !offline && hasSnapshot ? switchToOffline : undefined}}>
-    {snapshot && onlineConfigured && <button type="button" onClick={()=>{setSnapshot(null);setOffline(false);}}>Reconnect to live data</button>}
+    {snapshot && onlineConfigured && <button type="button" onClick={()=>{void refreshPublicationState();setSnapshot(null);setOffline(false);}}>Reconnect to live data</button>}
     <StationBrowser key={offline?'offline':'online'} path={path}/>
   </Source.Provider>;
 }

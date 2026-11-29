@@ -1,4 +1,4 @@
-import { DepthHistory } from './DepthHistory';
+import { ChartState, DepthHistory } from './DepthHistory';
 import { useEffect, useState } from 'react';
 import { loadReport, type HistoricalStation } from '../data/reportArchive';
 import { evidence, rankStations, warningLabel, gateTitle } from '../data/stationStatus';
@@ -26,10 +26,10 @@ function dateLabel(value: string) {
 }
 
 function History({station}: {station: HistoricalStation}) {
-  return <><h2>Daily median depth</h2><DepthHistory rows={station.history}/><table><caption>Measurements included in the historical report</caption>
+  return <><h2>Daily median depth</h2><DepthHistory rows={station.history}/><div className="tableScroll"><table><caption>Measurements included in the historical report</caption>
     <thead><tr><th scope="col">Date (IST)</th><th scope="col">Metres below ground</th></tr></thead>
     <tbody>{station.history.map(row => <tr key={row.day}><td><time dateTime={row.day}>{dateLabel(row.day)}</time></td>
-      <td>{row.depth?.toFixed(3) ?? 'Unavailable'}</td></tr>)}</tbody></table>
+      <td>{row.depth?.toFixed(3) ?? 'Unavailable'}</td></tr>)}</tbody></table></div>
     <p>Dates between reported measurements have no published readings here.</p></>;
 }
 
@@ -49,12 +49,12 @@ export function StationRecords({path}: {path: string}) {
   const [query,setQuery] = useState('');
   const [verifiedOnly,setVerifiedOnly] = useState(false);
   const [selected,setSelected] = useState('');
-  if (state.kind === 'loading') return <p role="status">Loading historical station report…</p>;
-  if (state.kind !== 'loaded') return <p role="alert">Historical report unavailable. <button onClick={retry}>Retry</button></p>;
+  if (state.kind === 'loading') return <ChartState state="loading">Loading historical station report…</ChartState>;
+  if (state.kind !== 'loaded') return <ChartState state="unavailable" onRetry={retry}>Historical report unavailable.</ChartState>;
   const {archive, offline} = state.result;
   const stations = [...archive.stations].sort(rankStations);
   const station = stations.find(s => s.id === selected) ?? stations[0];
-  if (!station) return <p role="status">No station records available.</p>;
+  if (!station) return <ChartState state="unavailable">No station records available.</ChartState>;
   const results = stations.filter(s => (!verifiedOnly || s.coordinateStatus === "confirmed") && s.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   if (path === '/impact') {
     const e = station.evaluation;

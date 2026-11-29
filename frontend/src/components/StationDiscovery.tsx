@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { evidence } from '../data/stationStatus';
+import { coordinateLabel, evidence, statusLabel, statusLabels, watchVerificationNote } from '../data/stationStatus';
 
 export interface DiscoveryStation {
   station_id: string;
@@ -20,16 +20,6 @@ export interface DiscoveryStation {
 }
 
 const groups: Record<string, number> = {watch:0, insufficient_data:1, no_unusual_decline:2};
-const labels: Record<string, string> = {watch:'Provisional Watch', insufficient_data:'Insufficient data', no_unusual_decline:'No unusual decline'};
-export function coordinateLabel(status: string) {
-  switch (status) {
-    case 'confirmed': return 'Independently confirmed';
-    case 'plausible': return 'Plausible · not independently confirmed';
-    case 'conflict': return 'Coordinates conflict';
-    case 'unverified': return 'Coordinates unverified';
-    default: return 'Coordinate status unavailable';
-  }
-}
 function scores(row: DiscoveryStation) {
   const observed = row.observed_evidence ?? -1, forecast = row.forecast_evidence ?? -1;
   if (row.trigger === 'forecast') return [forecast, observed];
@@ -75,16 +65,18 @@ export function StationDiscovery({stations,selectedId,onSelect}: {
         <label>Station or district <input type="search" value={query} onChange={event=>setQuery(event.target.value)}/></label>
         <label>Current status <select value={status} onChange={event=>setStatus(event.target.value)}>
           <option value="">All statuses</option>
-          {Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          {Object.entries(statusLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
         </select></label>
         <label><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)}/> Confirmed coordinates only</label>
       </div>
       <p role="status">{results.length} of {stations.length} stations</p>
-      <p>Watch entries are provisional pending individual station checks. Evidence quality describes the supporting data.</p>
+      {confirmed && !stations.some(s=>s.coord_status==='confirmed') &&
+        <p>No station position in these records is independently confirmed.</p>}
+      <p data-testid="watch-note">{watchVerificationNote} Evidence quality describes the supporting data.</p>
       <ol className="stationRanked">
         {results.map(row=><li key={row.station_id}>
           <button type="button" aria-pressed={selectedId===row.station_id} onClick={()=>onSelect(row.station_id)}>{row.display_name}</button>
-          <span>{labels[row.effective_status] ?? 'Unavailable'} · {coordinateLabel(row.coord_status)}</span>
+          <span>{statusLabel(row.effective_status)} · {coordinateLabel(row.coord_status)}</span>
           <label><input type="checkbox" checked={comparison.includes(row.station_id)}
             disabled={comparison.length>=2 && !comparison.includes(row.station_id)}
             onChange={event=>setComparison(current=>event.target.checked ? [...current,row.station_id].slice(0,2) : current.filter(id=>id!==row.station_id))}/>
@@ -92,8 +84,10 @@ export function StationDiscovery({stations,selectedId,onSelect}: {
         </li>)}
       </ol>
       {compared.length>0 && <div className="stationComparison"><h3>Station comparison</h3>
-        <p>Depths refer to each warning’s measurement day. Greater depth means a lower water level.</p>
+        <p>Depths refer to each warning’s measurement day. Greater depth means a lower water level. Each is a reading at one monitoring station, not a ward or borewell level.</p>
         {compared.map(row=><article key={row.station_id}><h4>{row.display_name}</h4><dl>
+          <dt>Current status</dt><dd>{statusLabel(row.effective_status)}</dd>
+          <dt>Station position</dt><dd>{coordinateLabel(row.coord_status)}</dd>
           <dt>Depth below ground</dt><dd>{row.latest_depth_m == null ? 'Unavailable' : row.latest_depth_m+' m'}</dd>
           <dt>Measurement day</dt><dd>{dateLabel(row.measured_at)}</dd>
           <dt>Observed evidence at issue</dt><dd>{evidence(row.observed_evidence ?? null)}</dd>

@@ -60,6 +60,12 @@ export function ModulesSection({
       : 'Normal monsoon';
   const scenarioColor =
     scenario === 'dry' ? '#1c393f' : scenario === 'wet' ? '#687c72' : '#8e824c';
+  const tooltipProps = {
+    contentStyle: { background: '#f4ead3', border: '1px solid #827769', borderRadius: 4, color: '#14282c', fontSize: 12 },
+    labelStyle: { color: '#14282c', fontWeight: 700 },
+    itemStyle: { color: '#14282c' },
+    formatter: (value: number, name: string) => [`${value} m below ground`, name] as [string, string],
+  };
 
   const shortTermData = useMemo(
     () => buildShortTermForecast(selectedWard, rain),
@@ -70,6 +76,10 @@ export function ModulesSection({
     () => buildAnnualTrajectory(selectedWard, rain),
     [selectedWard, rain]
   );
+
+  const startDepth=selectedWard.depthM;
+  const endDepth=(forecastMode==='short' ? shortTermData[shortTermData.length-1]?.sarima : annualData[annualData.length-1]?.projected) ?? null;
+  const depthChange=endDepth===null ? null : endDepth-startDepth;
 
   const selectedBw =
     BOREWELL_SAMPLES.find((b) => b.id === selectedBwId) || BOREWELL_SAMPLES[0];
@@ -101,11 +111,11 @@ export function ModulesSection({
       <section className="section wrap" id="ward-scenarios">
         <div className="sectionTitle">
           <div>
-            <label>Groundwater forecast</label>
-            <h2>7, 15 &amp; 30-day groundwater outlook</h2>
+            <label>Illustrative scenario</label>
+            <h2>7, 15 &amp; 30-day illustrative depth curves</h2>
           </div>
           <p>
-            Illustrative groundwater depth projections for <strong>{selectedWard.name}</strong>, {selectedWard.zone}.
+            Illustrative groundwater depth curves for <strong>{selectedWard.name}</strong>, {selectedWard.zone}. Not a forecast or a measurement.
           </p>
         </div>
 
@@ -137,6 +147,15 @@ export function ModulesSection({
           </div>
         </RevealBlock>}
 
+        <div className="scenarioHeadline" data-testid="scenario-headline" aria-live="polite">
+          <small>Illustrative scenario, not a forecast · {scenarioName} · {forecastMode==='short'?'today to +30 days':'October reference to December'}</small>
+          {endDepth!==null && depthChange!==null && <strong key={endDepth} className="waterMeasure">
+            {startDepth.toFixed(2)} m → {endDepth.toFixed(2)} m below ground
+          </strong>}
+          {depthChange!==null && <p>{Math.abs(depthChange)<.005?'Depth stays about the same in this scenario.':
+            'In this scenario, water is about '+Math.abs(depthChange).toFixed(2)+' m '+(depthChange>0?'deeper.':'shallower.')}</p>}
+        </div>
+
         <div className="forecastLayout">
           <RevealBlock className="panel chartPanel">
             <div className="panelHead">
@@ -144,8 +163,8 @@ export function ModulesSection({
                 <small>{selectedWard.fullName} · depth below ground</small>
                 <h3>
                   {forecastMode === 'short'
-                    ? 'Groundwater depth projection'
-                    : '12-Month Seasonal Aquifer Trajectory'}
+                    ? 'Illustrative groundwater depth curve'
+                    : '12-month illustrative seasonal curve'}
                 </h3>
               </div>
               <div className="tabs inlineTabs">
@@ -167,22 +186,23 @@ export function ModulesSection({
             </div>
 
             <div className="chartLegend">
-              <span>— Illustrative history (m bgl)</span>
+              <span><i className="legendMark" style={{ color: '#193d45' }} aria-hidden="true" />Illustrative history</span>
               {forecastMode === 'short' && (
-                <span style={{ color: '#94a3b8' }}>- - Linear Baseline</span>
+                <span><i className="legendMark dashed" style={{ color: '#68737a' }} aria-hidden="true" />Linear baseline</span>
               )}
-              <span style={{ color: scenarioColor }}>
-                — Scenario / {scenarioName}
-              </span>
-              <span>▰ Illustrative range</span>
+              <span><i className="legendMark" style={{ color: scenarioColor }} aria-hidden="true" />Scenario · {scenarioName}</span>
+              {forecastMode === 'short' && (
+                <span><i className="legendMark band" style={{ color: scenarioColor }} aria-hidden="true" />Illustrative range edge</span>
+              )}
             </div>
+            <p className="chartAxisNote">Depth in metres below ground. The axis is inverted: deeper water is drawn lower.</p>
 
             <div className="chart">
               <ResponsiveContainer width="100%" height="100%">
                 {forecastMode === 'short' ? (
                   <ComposedChart
                     data={shortTermData}
-                    margin={{ top: 12, right: 16, left: -14, bottom: 0 }}
+                    margin={{ top: 12, right: 16, left: -8, bottom: 0 }}
                   >
                     <defs>
                       <linearGradient id="sarimaFill" x1="0" y1="0" x2="0" y2="1">
@@ -199,34 +219,26 @@ export function ModulesSection({
                       </linearGradient>
                     </defs>
                     <CartesianGrid
-                      stroke="#353537"
-                      strokeDasharray="3 5"
+                      stroke="#b9b5a7"
+                      strokeDasharray="2 5"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="day"
-                      tick={{ fill: '#969193', fontSize: 10 }}
+                      tick={{ fill: '#544e43', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <YAxis
+                    <YAxis reversed unit=" m"
                       domain={[
                         (dataMin: number) => Math.floor(dataMin - 1.5),
                         (dataMax: number) => Math.ceil(dataMax + 1.5),
                       ]}
-                      tick={{ fill: '#969193', fontSize: 10 }}
+                      tick={{ fill: '#544e43', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        background: '#202022',
-                        border: '1px solid #454447',
-                        borderRadius: 9,
-                        color: '#f0eeee',
-                        fontSize: 12,
-                      }}
-                    />
+                    <Tooltip {...tooltipProps} />
                     <ReferenceLine
                       x="Today"
                       stroke="#c0bbbc"
@@ -234,6 +246,7 @@ export function ModulesSection({
                     />
                     <Area
                       dataKey="upper"
+                      name="Illustrative range edge"
                       type="monotone"
                       stroke="transparent"
                       fill={scenarioColor}
@@ -243,29 +256,33 @@ export function ModulesSection({
                     />
                     <Area
                       dataKey="sarima"
+                      name="Scenario depth"
                       type="monotone"
                       stroke={scenarioColor}
-                      strokeWidth={3}
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5, fill: '#f4ead3', stroke: scenarioColor, strokeWidth: 2 }}
                       fill="url(#sarimaFill)"
                       isAnimationActive={false}
                       connectNulls
                     />
                     <Line
                       dataKey="linear"
+                      name="Linear baseline"
                       type="monotone"
-                      stroke="#cbd5e1"
+                      stroke="#68737a"
                       strokeWidth={2}
                       strokeDasharray="6 4"
-                      dot={{ r: 2.5, fill: '#cbd5e1' }}
+                      dot={{ r: 2.5, fill: '#68737a' }}
                       isAnimationActive={false}
                       connectNulls
                     />
                     <Line
                       dataKey="actual"
+                      name="Illustrative history"
                       type="monotone"
-                      stroke="#f0eeee"
+                      stroke="#193d45"
                       strokeWidth={2.5}
-                      dot={{ r: 3.5, fill: '#f0eeee' }}
+                      dot={{ r: 3.5, fill: '#193d45' }}
                       isAnimationActive={false}
                       connectNulls
                     />
@@ -273,7 +290,7 @@ export function ModulesSection({
                 ) : (
                   <ComposedChart
                     data={annualData}
-                    margin={{ top: 12, right: 16, left: -14, bottom: 0 }}
+                    margin={{ top: 12, right: 16, left: -8, bottom: 0 }}
                   >
                     <defs>
                       <linearGradient id="annFill" x1="0" y1="0" x2="0" y2="1">
@@ -290,34 +307,26 @@ export function ModulesSection({
                       </linearGradient>
                     </defs>
                     <CartesianGrid
-                      stroke="#353537"
-                      strokeDasharray="3 5"
+                      stroke="#b9b5a7"
+                      strokeDasharray="2 5"
                       vertical={false}
                     />
                     <XAxis
                       dataKey="m"
-                      tick={{ fill: '#969193', fontSize: 10 }}
+                      tick={{ fill: '#544e43', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <YAxis
+                    <YAxis reversed unit=" m"
                       domain={[
                         (dataMin: number) => Math.floor(dataMin - 1.5),
                         (dataMax: number) => Math.ceil(dataMax + 1.5),
                       ]}
-                      tick={{ fill: '#969193', fontSize: 10 }}
+                      tick={{ fill: '#544e43', fontSize: 10 }}
                       axisLine={false}
                       tickLine={false}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        background: '#202022',
-                        border: '1px solid #454447',
-                        borderRadius: 9,
-                        color: '#f0eeee',
-                        fontSize: 12,
-                      }}
-                    />
+                    <Tooltip {...tooltipProps} />
                     <ReferenceLine
                       x="Oct"
                       stroke="#c0bbbc"
@@ -325,16 +334,20 @@ export function ModulesSection({
                     />
                     <Area
                       dataKey="projected"
+                      name="Scenario depth"
                       type="monotone"
                       stroke={scenarioColor}
-                      strokeWidth={3}
+                      strokeWidth={2.5}
+                      dot={{ r: 3, fill: '#f4ead3', stroke: scenarioColor, strokeWidth: 2 }}
                       fill="url(#annFill)"
+                      isAnimationActive={false}
                     />
                     <Line
                       dataKey="actual"
+                      name="Illustrative history"
                       type="monotone"
-                      stroke="#f0eeee"
-                      strokeWidth={2.2}
+                      stroke="#193d45"
+                      strokeWidth={2.5}
                       dot={false}
                       isAnimationActive={false}
                       connectNulls
@@ -346,19 +359,19 @@ export function ModulesSection({
 
             <div className="horizonSummary">
               <div>
-                <small>CURRENT DEPTH</small>
+                <small>ILLUSTRATIVE START</small>
                 <b>{selectedWard.depthM} m</b>
               </div>
               <div>
-                <small>+7 DAY EST.</small>
+                <small>+7 DAY SCENARIO</small>
                 <b>{shortTermData[4].sarima} m</b>
               </div>
               <div>
-                <small>+15 DAY EST.</small>
+                <small>+15 DAY SCENARIO</small>
                 <b>{shortTermData[5].sarima} m</b>
               </div>
               <div>
-                <small>+30 DAY EST.</small>
+                <small>+30 DAY SCENARIO</small>
                 <b>{shortTermData[6].sarima} m</b>
               </div>
             </div>
@@ -368,12 +381,16 @@ export function ModulesSection({
             <TiltCard className="panel scenario">
               <small>Rainfall assumption</small>
               <h3>
-                Monsoon outlook for <em>{selectedWard.name}</em>
+                Monsoon scenario for <em>{selectedWard.name}</em>
               </h3>
               <p>
-                Change the assumed rainfall to see how the scenario curve changes.
+                Change the assumed rainfall to see how the illustrative curve changes.
               </p>
 
+              <div className="scenarioPresets" role="group" aria-label="Illustrative rainfall presets">
+                {([[20,'Dry'],[50,'Normal'],[80,'Wet']] as const).map(([value,label])=><button key={value}
+                  type="button" aria-pressed={rain===value} onClick={()=>setRain(value)}>{label}</button>)}
+              </div>
               <div className="rain">
                 <CloudRain size={25} />
                 <div>
@@ -383,6 +400,7 @@ export function ModulesSection({
               </div>
 
               <input
+                aria-label="Illustrative rainfall assumption"
                 type="range"
                 min="10"
                 max="90"
@@ -404,7 +422,7 @@ export function ModulesSection({
                 <small>ACTIVE SCENARIO</small>
                 <b style={{ color: scenarioColor }}>{scenarioName}</b>
                 <div>
-                  <span>+30d projected depth</span>
+                  <span>+30d scenario depth</span>
                   <strong>{shortTermData[6].sarima} m bgl</strong>
                 </div>
                 <div>
@@ -426,8 +444,8 @@ export function ModulesSection({
               </div>
 
               <p className="disclaimer">
-                ⓘ Illustrative baseline-calibrated model. Forecast intervals widen with
-                distance from piezometers.
+                ⓘ Illustrative formula, not a forecast. The range edge shows no
+                measured or statistical uncertainty.
               </p>
             </TiltCard>
           </RevealBlock>

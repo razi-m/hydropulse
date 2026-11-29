@@ -10,6 +10,27 @@ export interface Assessment {
   headlineEvidence?: number | null;
 }
 
+// D-09: presentation only. Issued status, severity and evidence stay as published.
+export const statusLabels: Record<string,string> = {
+  watch:'Watch · needs verification', insufficient_data:'Insufficient data', no_unusual_decline:'No unusual decline'
+};
+export function statusLabel(status: string | null | undefined) {
+  return statusLabels[status ?? ''] ?? 'Unavailable';
+}
+export const watchVerificationNote =
+  'Every current Watch needs verification and is not an alert. Its issued status, severity and evidence are unchanged.';
+
+// D-08: a plausible position is the source's report, not a confirmed one.
+export function coordinateLabel(status: string) {
+  switch (status) {
+    case 'confirmed': return 'Independently confirmed';
+    case 'plausible': return 'Position as reported by the source · not independently verified';
+    case 'conflict': return 'Coordinates conflict · not mapped';
+    case 'unverified': return 'Location not verified · not mapped';
+    default: return 'Coordinate status unavailable';
+  }
+}
+
 export function warningLabel(row: Assessment, staleDay?: string) {
   if (staleDay) return 'Insufficient data: no new readings since ' + staleDay;
   if (row.observed === 'unusual' && row.forecast === 'unusual') return 'Watch: observed and forecast decline';

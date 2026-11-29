@@ -1,0 +1,3 @@
+# Backend runtime. Installs the ML pins it reuses, plus the database driver.
+-r ../ml/requirements.txt
+psycopg[binary]==3.3.9
